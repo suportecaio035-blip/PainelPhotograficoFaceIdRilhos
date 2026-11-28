@@ -114,6 +114,73 @@ Total: 88 testes passando
 
 ---
 
+## ✅ Concluído: Motion/UX Enhancements (Fase 1)
+
+### Scroll Animations (`static/js/motion.js` + `static/css/main.css` + `variables.css`)
+
+#### 1. IntersectionObserver Scroll Animations
+- ✅ Fade-up/slide-up ao entrar no viewport (`data-scroll-animate`)
+- ✅ Variantes: `fade`, `slide-up`, `slide-down`, `slide-left`, `slide-right`, `scale`
+- ✅ Staggered animation para grids (`data-stagger` + `data-stagger-item`)
+- ✅ Hero parallax sutil no event_list (`data-parallax` + `data-parallax-bg`)
+- ✅ Scroll progress indicator (top bar)
+- ✅ Navbar scroll hide/show (auto-hide on scroll down, show on scroll up)
+
+#### 2. View Transitions API
+- ✅ Navegação SPA-like com `document.startViewTransition()`
+- ✅ Transições nomeadas para: brand (`gw-brand`), navbar (`gw-navbar`), main (`gw-main`), sections (`gw-section-N`)
+- ✅ Compatível com HTMX (`htmx:afterSwap` re-adds transition names)
+- ✅ Skip HTMX links, external links, anchor links
+
+#### 3. Micro-interações
+- ✅ Button press (scale 0.98) + hover lift
+- ✅ Card hover: lift + glow + border amber + image zoom (1.02x)
+- ✅ Photo card image zoom on hover
+- ✅ Form focus: wrapper `.focused` class
+- ✅ Focus ring para keyboard navigation (`body.keyboard-nav`)
+- ✅ Theme toggle: rotate + scale animation
+- ✅ Smooth scroll para anchor links
+
+#### 4. Lightbox / Photo Modal
+- ✅ Zoom from thumbnail entrance
+- ✅ Keyboard navigation (arrows, escape)
+- ✅ Prev/next navigation with disabled states
+- ✅ Counter + caption display
+- ✅ Backdrop blur + overlay animation
+- ✅ Mobile responsive adjustments
+- ✅ Global `window.GWLightbox.open(photos, index)` API
+
+#### 5. Page Loader
+- ✅ Spinner overlay on full page loads
+- ✅ Auto-hide on `window.load`
+- ✅ Shows on non-HTMX navigation
+
+#### 6. Design Tokens Atualizados (`variables.css`)
+- ✅ Easings: `--gw-easing-spring`, `--gw-easing-ease-out`, `--gw-easing-ease-in-out`, `--gw-easing-material`
+- ✅ All transitions use design tokens
+
+### Templates com Scroll Animations
+- ✅ `event_list.html`: Hero parallax, hero content slide-up, search card slide-up, events grid stagger (100ms)
+- ✅ `photographer_dashboard.html`: Container fade, header slide-up, stats cards stagger (80ms), events table slide-up, recent orders slide-up
+- ✅ `photo_list.html`: Container fade, header slide-up, filters slide-up, photo grid stagger (80ms), pagination fade, empty state fade
+
+### Testes Validados
+
+```
+✅ pytest: 72/72 passando (5.79s)
+✅ Playwright: 16/16 passando
+```
+
+### Acessibilidade & Performance
+- ✅ `prefers-reduced-motion`: TODAS as animações desabilitadas (CSS + JS)
+- ✅ `will-change` otimizado (parallax bg, navbar)
+- ✅ GPU acceleration: apenas transform/opacity
+- ✅ Sem layout thrashing (requestAnimationFrame + ticking pattern)
+- ✅ ARIA labels em todos controles interativos
+- ✅ Focus management no lightbox
+
+---
+
 ## 📋 Decisões Técnicas Registradas
 
 | Data | Decisão | Justificativa |

@@ -20,6 +20,111 @@ html {
     html { scroll-behavior: auto; }
 }
 
+/* --- Scroll Animations (IntersectionObserver) --- */
+[data-scroll-animate] {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity var(--gw-transition-spring), transform var(--gw-transition-spring);
+}
+
+[data-scroll-animate].in-view {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Stagger children */
+[data-stagger] [data-stagger-item] {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity var(--gw-transition-base), transform var(--gw-transition-base);
+}
+
+[data-stagger] [data-stagger-item].in-view {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Fade variants */
+[data-scroll-animate="fade"] {
+    transform: none;
+}
+[data-scroll-animate="fade"].in-view {
+    opacity: 1;
+}
+
+/* Slide variants */
+[data-scroll-animate="slide-up"] { transform: translateY(40px); }
+[data-scroll-animate="slide-down"] { transform: translateY(-40px); }
+[data-scroll-animate="slide-left"] { transform: translateX(40px); }
+[data-scroll-animate="slide-right"] { transform: translateX(-40px); }
+[data-scroll-animate="slide-up"].in-view,
+[data-scroll-animate="slide-down"].in-view,
+[data-scroll-animate="slide-left"].in-view,
+[data-scroll-animate="slide-right"].in-view {
+    transform: translate(0);
+}
+
+/* Scale variant */
+[data-scroll-animate="scale"] {
+    transform: scale(0.95);
+}
+[data-scroll-animate="scale"].in-view {
+    transform: scale(1);
+}
+
+/* Parallax */
+[data-parallax] {
+    position: relative;
+    overflow: hidden;
+}
+
+[data-parallax-bg] {
+    will-change: transform;
+    transition: transform 0.1s linear;
+}
+
+/* Scroll Progress Bar */
+.scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 100%;
+    background: linear-gradient(90deg, var(--gw-accent-amber), var(--gw-accent-crimson));
+    transform-origin: left center;
+    transform: scaleX(0);
+    z-index: var(--gw-z-fixed);
+    pointer-events: none;
+}
+
+/* Navbar scroll hide/show */
+.navbar {
+    transition: transform var(--gw-transition-base), box-shadow var(--gw-transition-base);
+    will-change: transform;
+}
+
+/* View Transitions */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation-duration: var(--gw-transition-spring);
+    animation-timing-function: var(--gw-easing-spring);
+}
+
+::view-transition-old(gw-brand),
+::view-transition-new(gw-brand) {
+    animation-duration: var(--gw-transition-slow);
+}
+
+::view-transition-old(gw-navbar),
+::view-transition-new(gw-navbar) {
+    animation-duration: var(--gw-transition-slow);
+}
+
+::view-transition-old(gw-main),
+::view-transition-new(gw-main) {
+    animation-duration: var(--gw-transition-spring);
+}
+
 body {
     background-color: var(--gw-bg);
     color: var(--gw-text);

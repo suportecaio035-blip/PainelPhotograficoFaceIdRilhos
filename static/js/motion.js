@@ -1,13 +1,214 @@
 /**
- * GhostWire Photo - Motion Layer
- * Micro-animations: hover lift, press, focus rings, card loops, hero entrance
- * Following taste-skill 2.5 rules
+ * GhostWire Photo - Motion Layer v2
+ * Micro-animations, scroll-triggered, view transitions, staggered grids
+ * Following taste-skill 2.5 rules: one system, spring physics, reduced-motion respect
  */
 (function() {
     'use strict';
 
     // Reduced motion check
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // --- Design Tokens (synced with variables.css) ---
+    const TIMING = {
+        fast: 120,
+        base: 200,
+        slow: 300,
+        spring: 400
+    };
+    const EASING = {
+        spring: 'cubic-bezier(0.34, 1.56, 0.64, 1)',
+        easeOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',
+        material: 'cubic-bezier(0.2, 0, 0.38, 0.9)'
+    };
+
+    // --- IntersectionObserver for Scroll Animations ---
+    function initScrollAnimations() {
+        if (prefersReducedMotion) return;
+
+        const observerOptions = {
+            root: null,
+            rootMargin: '0px 0px -10% 0px',
+            threshold: 0.1
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('in-view');
+                    // Stagger children if parent has data-stagger
+                    const stagger = entry.target.dataset.stagger;
+                    if (stagger) {
+                        const children = entry.target.querySelectorAll('[data-stagger-item]');
+                        children.forEach((child, i) => {
+                            child.style.transitionDelay = `${i * parseInt(stagger)}ms`;
+                            child.classList.add('in-view');
+                        });
+                    }
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        // Observe all elements with data-scroll-animate
+        document.querySelectorAll('[data-scroll-animate]').forEach(el => observer.observe(el));
+
+        // Also observe stagger containers
+        document.querySelectorAll('[data-stagger]').forEach(el => observer.observe(el));
+    }
+
+    // --- Hero Parallax ---
+    function initHeroParallax() {
+        if (prefersReducedMotion) return;
+
+        const hero = document.querySelector('[data-parallax]');
+        if (!hero) return;
+
+        const bg = hero.querySelector('[data-parallax-bg]') || hero;
+        let ticking = false;
+
+        function updateParallax() {
+            const scrollY = window.scrollY;
+            const heroRect = hero.getBoundingClientRect();
+            const heroHeight = heroRect.height;
+
+            if (heroRect.bottom >= 0 && heroRect.top <= window.innerHeight) {
+                const progress = Math.max(0, Math.min(1, (window.innerHeight - heroRect.top) / (window.innerHeight + heroHeight)));
+                const translateY = progress * 100; // Max 100px movement
+                bg.style.transform = `translateY(${translateY}px)`;
+            }
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                requestAnimationFrame(updateParallax);
+                ticking = true;
+            }
+        }, { passive: true });
+    }
+
+    // --- Scroll Progress Indicator ---
+    function initScrollProgress() {
+        if (prefersReducedMotion) return;
+
+        const progressBar = document.createElement('div');
+        progressBar.className = 'scroll-progress';
+        progressBar.setAttribute('role', 'progressbar');
+        progressBar.setAttribute('aria-valuenow', '0');
+        progressBar.setAttribute('aria-valuemin', '0');
+        progressBar.setAttribute('aria-valuemax', '100');
+        document.body.appendChild(progressBar);
+
+        let ticking = false;
+        function updateProgress() {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const progress = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
+            progressBar.style.transform = `scaleX(${progress / 100})`;
+            progressBar.setAttribute('aria-valuenow', Math.round(progress));
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                requestAnimationFrame(updateProgress);
+                ticking = true;
+            }
+        }, { passive: true });
+    }
+
+    // --- Navbar Scroll Hide/Show ---
+    function initNavbarScroll() {
+        if (prefersReducedMotion) return;
+
+        const navbar = document.querySelector('.navbar');
+        if (!navbar) return;
+
+        let lastScrollY = window.scrollY;
+        let ticking = false;
+        const threshold = 100; // Start hiding after 100px scroll
+
+        function updateNavbar() {
+            const currentScrollY = window.scrollY;
+
+            if (currentScrollY > threshold) {
+                if (currentScrollY > lastScrollY) {
+                    // Scrolling down - hide navbar
+                    navbar.style.transform = 'translateY(-100%)';
+                } else {
+                    // Scrolling up - show navbar
+                    navbar.style.transform = 'translateY(0)';
+                }
+            } else {
+                // Near top - always show
+                navbar.style.transform = 'translateY(0)';
+            }
+
+            lastScrollY = currentScrollY;
+            ticking = false;
+        }
+
+        window.addEventListener('scroll', () => {
+            if (!ticking) {
+                requestAnimationFrame(updateNavbar);
+                ticking = true;
+            }
+        }, { passive: true });
+    }
+
+    // --- View Transitions API Support ---
+    function initViewTransitions() {
+        if (!document.startViewTransition || prefersReducedMotion) return;
+
+        // Handle navigation with view transitions
+        document.addEventListener('click', (e) => {
+            const link = e.target.closest('a[href]');
+            if (!link) return;
+
+            const href = link.getAttribute('href');
+            if (!href || href.startsWith('#') || href.startsWith('javascript:') || link.target === '_blank') return;
+
+            // Skip HTMX links
+            if (link.hasAttribute('hx-get') || link.hasAttribute('hx-post') ||
+                link.closest('[hx-get], [hx-post], [hx-put], [hx-delete]')) return;
+
+            // Skip external links
+            if (href.startsWith('http') && !href.startsWith(window.location.origin)) return;
+
+            e.preventDefault();
+
+            document.startViewTransition(() => {
+                window.location.href = href;
+            });
+        });
+
+        // Add view-transition-name to key elements for smooth transitions
+        function addTransitionNames() {
+            // Logo/brand
+            const brand = document.querySelector('.navbar-brand');
+            if (brand) brand.style.viewTransitionName = 'gw-brand';
+
+            // Navbar
+            const navbar = document.querySelector('.navbar');
+            if (navbar) navbar.style.viewTransitionName = 'gw-navbar';
+
+            // Main content
+            const main = document.querySelector('main');
+            if (main) main.style.viewTransitionName = 'gw-main';
+
+            // Hero sections
+            document.querySelectorAll('section[aria-labelledby]').forEach((section, i) => {
+                section.style.viewTransitionName = `gw-section-${i}`;
+            });
+        }
+
+        addTransitionNames();
+
+        // Re-add on HTMX swaps
+        document.body.addEventListener('htmx:afterSwap', addTransitionNames);
+    }
 
     // --- Hero Entrance (data-enter) ---
     function initHeroEntrance() {
@@ -16,7 +217,7 @@
 
         hero.style.opacity = '0';
         hero.style.transform = 'translateY(20px)';
-        hero.style.transition = 'opacity 600ms cubic-bezier(0.34, 1.56, 0.64, 1), transform 600ms cubic-bezier(0.34, 1.56, 0.64, 1)';
+        hero.style.transition = `opacity ${TIMING.spring}ms ${EASING.spring}, transform ${TIMING.spring}ms ${EASING.spring}`;
 
         requestAnimationFrame(() => {
             hero.style.opacity = '1';

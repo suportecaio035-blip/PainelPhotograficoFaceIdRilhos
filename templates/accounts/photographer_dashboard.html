@@ -13,8 +13,8 @@
 {% endblock %}
 
 {% block content %}
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+<div class="container py-4" data-scroll-animate="fade">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3" data-scroll-animate="slide-up">
         <div>
             <h1 class="fw-bold mb-1">Painel do Fotógrafo</h1>
             <p class="text-muted mb-0">Gerencie seus eventos e acompanhe vendas</p>
@@ -25,9 +25,9 @@
     </div>
 
     <!-- Stats Cards -->
-    <div class="row g-3 mb-4">
+    <div class="row g-3 mb-4" data-stagger="80">
         <div class="col-md-3">
-            <div class="card border-warning h-100 stat-card">
+            <div class="card border-warning h-100 stat-card" data-stagger-item>
                 <div class="card-body text-center">
                     <div class="stat-icon bg-warning text-dark mb-2">
                         <i class="bi bi-calendar-event" style="font-size: 1.5rem;"></i>
@@ -38,7 +38,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-success h-100 stat-card">
+            <div class="card border-success h-100 stat-card" data-stagger-item>
                 <div class="card-body text-center">
                     <div class="stat-icon bg-success mb-2">
                         <i class="bi bi-globe2" style="font-size: 1.5rem;"></i>
@@ -49,7 +49,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-info h-100 stat-card">
+            <div class="card border-info h-100 stat-card" data-stagger-item>
                 <div class="card-body text-center">
                     <div class="stat-icon bg-info mb-2">
                         <i class="bi bi-images" style="font-size: 1.5rem;"></i>
@@ -60,7 +60,7 @@
             </div>
         </div>
         <div class="col-md-3">
-            <div class="card border-secondary h-100 stat-card">
+            <div class="card border-secondary h-100 stat-card" data-stagger-item>
                 <div class="card-body text-center">
                     <div class="stat-icon bg-secondary mb-2">
                         <i class="bi bi-bag" style="font-size: 1.5rem;"></i>
@@ -73,7 +73,7 @@
     </div>
 
     <!-- Events Table -->
-    <div class="card">
+    <div class="card" data-scroll-animate="slide-up">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Meus Eventos</h5>
             <a href="{% url 'events:event_create' %}" class="btn btn-sm btn-outline-warning">
@@ -185,7 +185,7 @@
 
     <!-- Recent Orders -->
     {% if recent_orders %}
-        <div class="card mt-4">
+        <div class="card mt-4" data-scroll-animate="slide-up">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">Pedidos Recentes</h5>
                 <a href="{% url 'orders:order_list' %}" class="btn btn-sm btn-outline-light">Ver todos</a>

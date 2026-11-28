@@ -14,9 +14,9 @@
 {% endblock %}
 
 {% block content %}
-<div class="container py-4">
+<div class="container py-4" data-scroll-animate="fade">
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3" data-scroll-animate="slide-up">
         <div>
             <h1 class="fw-bold mb-1">Fotos do Evento</h1>
             <p class="text-muted mb-0">{{ photos.paginator.count }} foto(s) total</p>
@@ -29,7 +29,7 @@
     </div>
 
     <!-- Filters -->
-    <div class="card mb-4">
+    <div class="card mb-4" data-scroll-animate="slide-up" style="transition-delay: 100ms;">
         <div class="card-body">
             <form method="get" class="row g-3 align-items-end">
                 <div class="col-md-4">
@@ -66,9 +66,9 @@
 
     <!-- Photos Grid -->
     {% if photos %}
-        <div class="photo-grid">
+        <div class="photo-grid" data-stagger="80">
             {% for photo in photos %}
-                <article class="photo-card">
+                <article class="photo-card" data-stagger-item>
                     {% if photo.preview_file %}
                         <img src="{{ photo.preview_url }}" alt="{{ photo.filename }}" loading="lazy">
                     {% else %}
@@ -118,7 +118,7 @@
 
         <!-- Pagination -->
         {% if is_paginated %}
-            <nav class="mt-4" aria-label="Paginação">
+            <nav class="mt-4" aria-label="Paginação" data-scroll-animate="fade">
                 <ul class="pagination justify-content-center">
                     {% if page_obj.has_previous %}
                         <li class="page-item">
@@ -145,7 +145,7 @@
             </nav>
         {% endif %}
     {% else %}
-        <div class="text-center py-5">
+        <div class="text-center py-5" data-scroll-animate="fade">
             <div class="empty-state">
                 <i class="bi bi-images text-muted" style="font-size: 4rem;"></i>
                 <h3 class="mt-3">Nenhuma foto encontrada</h3>

@@ -180,19 +180,19 @@
 
 {% block content %}
 <!-- Hero Section -->
-<section class="hero-section" aria-labelledby="hero-title">
-    <div class="wrap">
-        <div class="hero-content">
-            <h1 id="hero-title" class="hero-title">
+<section class="hero-section" aria-labelledby="hero-title" data-parallax>
+    <div class="wrap" data-parallax-bg>
+        <div class="hero-content" data-scroll-animate="slide-up">
+            <h1 id="hero-title" class="hero-title" data-scroll-animate="slide-up">
                 Suas fotos, <span class="highlight">encontradas</span>
             </h1>
-            <p class="hero-subtitle">
+            <p class="hero-subtitle" data-scroll-animate="slide-up" style="transition-delay: 100ms;">
                 Busca inteligente por reconhecimento facial em eventos publicados.
                 Sem cadastro complexo, apenas sua conta Google.
             </p>
 
             <!-- Search Card -->
-            <div class="search-card">
+            <div class="search-card" data-scroll-animate="slide-up" style="transition-delay: 200ms;">
                 <form method="get" class="search-input-wrapper">
                     <i class="bi bi-search search-icon" aria-hidden="true"></i>
                     <input
@@ -220,9 +220,9 @@
         </header>
 
         {% if events %}
-            <div class="grid" role="list">
+            <div class="grid" role="list" data-stagger="100">
                 {% for event in events %}
-                    <article class="event-card" role="listitem">
+                    <article class="event-card" role="listitem" data-stagger-item>
                         {% if event.cover_image and event.cover_image.preview_url %}
                             <a href="{% url 'events:event_public' event.pk %}" class="d-block" aria-label="Ver {{ event.title }}">
                                 <img src="{{ event.cover_image.preview_url }}" alt="" class="event-card-image" loading="lazy">
