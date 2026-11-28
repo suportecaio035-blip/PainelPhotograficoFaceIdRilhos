@@ -1,0 +1,156 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}Fotos - {{ SITE_NAME }}{% endblock %}
+
+{% block page_title %}Fotos{% endblock %}
+
+{% block content %}
+<div data-enter>
+    <!-- Header -->
+    <div class="admin-page-header">
+        <h1><i class="bi bi-images me-2"></i>Fotos</h1>
+    </div>
+
+    <!-- Filters -->
+    <form class="filter-form row g-3" method="get">
+        <div class="col-md-3">
+            <label for="id_event" class="form-label visually-hidden">Evento</label>
+            <select name="event" id="id_event" class="form-select" hx-get="{% url 'admin_panel:photo_list' %}" hx-trigger="change" hx-target="#gallery-filter" hx-include="[name='event']">
+                <option value="">Todos os eventos</option>
+                {% for event in events %}
+                <option value="{{ event.pk }}" {% if event.pk|stringformat:"s" == current_event %}selected{% endif %}>{{ event.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3" id="gallery-filter">
+            <label for="id_gallery" class="form-label visually-hidden">Galeria</label>
+            <select name="gallery" id="id_gallery" class="form-select">
+                <option value="">Todas as galerias</option>
+                {% for gallery in galleries %}
+                <option value="{{ gallery.pk }}" {% if gallery.pk|stringformat:"s" == current_gallery %}selected{% endif %}>{{ gallery.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <select name="published" id="id_published" class="form-select">
+                <option value="">Publicadas</option>
+                <option value="true" {% if current_published == 'true' %}selected{% endif %}>Sim</option>
+                <option value="false" {% if current_published == 'false' %}selected{% endif %}>Não</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-warning w-100">
+                <i class="bi bi-funnel me-1"></i>Filtrar
+            </button>
+        </div>
+        <div class="col-md-2">
+            <a href="{% url 'admin_panel:photo_list' %}" class="btn btn-ghost w-100" title="Limpar filtros">
+                <i class="bi bi-x-circle"></i>
+            </a>
+        </div>
+    </form>
+
+    <!-- Photos Grid -->
+    <div class="card">
+        <div class="card-body p-0">
+            {% if photos %}
+                <div class="row g-3 p-4 photo-grid">
+                    {% for photo in photos %}
+                    <div class="col-6 col-md-4 col-lg-3 col-xl-2">
+                        <div class="photo-card" data-photo-id="{{ photo.pk }}">
+                            <img src="{{ photo.preview_url }}" alt="Foto {{ forloop.counter }}" class="photo-card-image" loading="lazy">
+                            <div class="photo-card-body">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <span class="badge {% if photo.is_published %}bg-success{% else %}bg-secondary{% endif %} badge-status">
+                                        {% if photo.is_published %}Publicada{% else %}Privada{% endif %}
+                                    </span>
+                                    <span class="text-muted small">R$ {{ photo.price|floatformat:2 }}</span>
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-calendar me-1"></i>{{ photo.uploaded_at|date:"d/m/Y" }}
+                                </div>
+                                <div class="text-muted small">
+                                    <i class="bi bi-tag me-1"></i>{{ photo.event.title|truncatechars:20 }}
+                                </div>
+                                {% if photo.gallery %}
+                                <div class="text-muted small">
+                                    <i class="bi bi-folder me-1"></i>{{ photo.gallery.name|truncatechars:20 }}
+                                </div>
+                                {% endif %}
+                                <div class="mt-2 d-flex gap-1">
+                                    <a href="{{ photo.preview_url }}" target="_blank" class="btn btn-sm btn-ghost flex-fill" title="Ver original">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="{% url 'admin_panel:photo_delete' photo.pk %}" class="btn btn-sm btn-ghost text-danger flex-fill" title="Excluir">
+                                        <i class="bi bi-trash"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">
+                        Página {{ page_obj.number }} de {{ paginator.num_pages }} ({{ paginator.count }} fotos)
+                    </div>
+                    <nav aria-label="Paginação">
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_event %}&event={{ current_event }}{% endif %}{% if current_gallery %}&gallery={{ current_gallery }}{% endif %}{% if current_published %}&published={{ current_published }}{% endif %}">Anterior</a>
+                            </li>
+                            {% endif %}
+                            {% for num in paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if current_event %}&event={{ current_event }}{% endif %}{% if current_gallery %}&gallery={{ current_gallery }}{% endif %}{% if current_published %}&published={{ current_published }}{% endif %}">{{ num }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_event %}&event={{ current_event }}{% endif %}{% if current_gallery %}&gallery={{ current_gallery }}{% endif %}{% if current_published %}&published={{ current_published }}{% endif %}">Próxima</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="admin-empty">
+                    <i class="bi bi-images"></i>
+                    <h5 class="mt-3">Nenhuma foto encontrada</h5>
+                    <p class="text-muted">{% if current_event or current_gallery or current_published %}Tente ajustar os filtros.{% else %}As fotos aparecerão aqui quando fotógrafos fizerem upload.{% endif %}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+{% block extra_scripts %}
+<script>
+// Update gallery filter when event changes
+document.getElementById('id_event')?.addEventListener('change', function() {
+    const eventId = this.value;
+    const gallerySelect = document.getElementById('id_gallery');
+
+    if (!eventId) {
+        // Reset to all galleries
+        gallerySelect.innerHTML = '<option value="">Todas as galerias</option>' +
+            Array.from(gallerySelect.options).slice(1).map(opt => opt.outerHTML).join('');
+        return;
+    }
+
+    // Filter galleries by event (simplified - in production would use HTMX)
+    // For now, just submit the form
+    this.form.submit();
+});
+</script>
+{% endblock %}

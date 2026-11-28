@@ -1,0 +1,133 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}Pedidos - {{ SITE_NAME }}{% endblock %}
+
+{% block page_title %}Pedidos{% endblock %}
+
+{% block content %}
+<div data-enter>
+    <!-- Header -->
+    <div class="admin-page-header">
+        <h1><i class="bi bi-cart-check me-2"></i>Pedidos</h1>
+    </div>
+
+    <!-- Filters -->
+    <form class="filter-form row g-3" method="get">
+        <div class="col-md-3">
+            <label for="id_event" class="form-label visually-hidden">Evento</label>
+            <select name="event" id="id_event" class="form-select">
+                <option value="">Todos os eventos</option>
+                {% for event in events %}
+                <option value="{{ event.pk }}" {% if event.pk|stringformat:"s" == current_event %}selected{% endif %}>{{ event.title }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <select name="status" id="id_status" class="form-select">
+                <option value="">Todos os status</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if value == current_status %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-warning w-100">
+                <i class="bi bi-funnel me-1"></i>Filtrar
+            </button>
+        </div>
+        <div class="col-md-2">
+            <a href="{% url 'admin_panel:order_list' %}" class="btn btn-ghost w-100" title="Limpar filtros">
+                <i class="bi bi-x-circle"></i>
+            </a>
+        </div>
+    </form>
+
+    <!-- Orders Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            {% if orders %}
+                <div class="table-responsive">
+                    <table class="admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Cliente</th>
+                                <th>Evento</th>
+                                <th>Itens</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Data</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                            <tr>
+                                <td>
+                                    <code class="text-muted">#{{ order.pk }}</code>
+                                </td>
+                                <td>
+                                    <div class="fw-semibold">{{ order.customer.get_short_name|default:order.customer.email }}</div>
+                                    <small class="text-muted">{{ order.customer.email }}</small>
+                                </td>
+                                <td>{{ order.event.title }}</td>
+                                <td>{{ order.items.count }} foto{{ order.items.count|pluralize }}</td>
+                                <td class="fw-semibold">R$ {{ order.total_amount|floatformat:2 }}</td>
+                                <td>
+                                    <span class="badge-status badge-{{ order.status }}">{{ order.get_status_display }}</span>
+                                </td>
+                                <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+                                <td>
+                                    <a href="{% url 'admin_panel:order_detail' order.pk %}" class="btn btn-sm btn-ghost" title="Ver detalhes">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">
+                        Página {{ page_obj.number }} de {{ paginator.num_pages }} ({{ paginator.count }} pedidos)
+                    </div>
+                    <nav aria-label="Paginação">
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if current_event %}&event={{ current_event }}{% endif %}">Anterior</a>
+                            </li>
+                            {% endif %}
+                            {% for num in paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if current_status %}&status={{ current_status }}{% endif %}{% if current_event %}&event={{ current_event }}{% endif %}">{{ num }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if current_event %}&event={{ current_event }}{% endif %}">Próxima</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="admin-empty">
+                    <i class="bi bi-cart-x"></i>
+                    <h5 class="mt-3">Nenhum pedido encontrado</h5>
+                    <p class="text-muted">{% if current_status or current_event %}Tente ajustar os filtros.{% else %}Pedidos aparecerão aqui quando clientes comprarem.{% endif %}</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

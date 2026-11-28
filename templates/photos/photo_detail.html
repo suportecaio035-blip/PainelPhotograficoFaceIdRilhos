@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ photo.filename }} - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                <div>
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item"><a href="{% url 'accounts:photographer_dashboard' %}">Painel</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'events:event_detail' event.pk %}">{{ event.title }}</a></li>
+                            <li class="breadcrumb-item"><a href="{% url 'photos:photo_list' event.pk %}">Fotos</a></li>
+                            <li class="breadcrumb-item active">{{ photo.filename }}</li>
+                        </ol>
+                    </nav>
+                    <h1 class="fw-bold mb-1">{{ photo.filename }}</h1>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{% url 'photos:photo_list' event.pk %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i>Voltar
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Preview -->
+            <div class="card mb-4">
+                <div class="card-body text-center p-0">
+                    {% if photo.preview_file %}
+                        <img src="{{ photo.preview_url }}" alt="{{ photo.filename }}" class="img-fluid" style="max-height: 70vh;">
+                    {% else %}
+                        <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 400px;">
+                            <i class="bi bi-image text-muted" style="font-size: 4rem;"></i>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Actions -->
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="button" class="btn btn-warning" 
+                                hx-post="{% url 'photos:photo_reprocess' photo.pk %}"
+                                hx-target="#reprocess-result"
+                                hx-swap="innerHTML">
+                            <i class="bi bi-arrow-repeat me-2"></i>Reprocessar (Prévia + Facial)
+                        </button>
+                        <button type="button" class="btn btn-outline-danger" 
+                                data-confirm="Excluir esta foto permanentemente? Isso não pode ser desfeito."
+                                data-confirm-title="Confirmar Exclusão"
+                                hx-post="{% url 'photos:photo_delete' photo.pk %}"
+                                hx-target="body"
+                                hx-swap="innerHTML">
+                            <i class="bi bi-trash me-2"></i>Excluir
+                        </button>
+                    </div>
+                    <div id="reprocess-result" class="mt-2"></div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <!-- Info Panel -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informações</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-0">
+                        <dt class="col-sm-4 text-muted">Arquivo</dt>
+                        <dd class="col-sm-8">{{ photo.filename }}</dd>
+                        
+                        <dt class="col-sm-4 text-muted">Tipo</dt>
+                        <dd class="col-sm-8">{{ photo.mime_type }}</dd>
+                        
+                        <dt class="col-sm-4 text-muted">Tamanho</dt>
+                        <dd class="col-sm-8">{{ photo.file_size|filesizeformat }}</dd>
+                        
+                        <dt class="col-sm-4 text-muted">Dimensões</dt>
+                        <dd class="col-sm-8">{{ photo.width }} x {{ photo.height }} px</dd>
+                        
+                        <dt class="col-sm-4 text-muted">Status</dt>
+                        <dd class="col-sm-8">
+                            <span class="badge bg-{{ photo.processing_status|default:'secondary' }}">
+                                {{ photo.get_processing_status_display }}
+                            </span>
+                        </dd>
+                        
+                        {% if photo.processing_error %}
+                            <dt class="col-sm-4 text-muted">Erro</dt>
+                            <dd class="col-sm-8 text-danger small">{{ photo.processing_error }}</dd>
+                        {% endif %}
+                        
+                        <dt class="col-sm-4 text-muted">Preço</dt>
+                        <dd class="col-sm-8 fw-bold text-warning fs-5">R$ {{ photo.price|floatformat:2 }}</dd>
+                        
+                        <dt class="col-sm-4 text-muted">Disponível</dt>
+                        <dd class="col-sm-8">
+                            {% if photo.is_available %}
+                                <span class="badge bg-success">Sim</span>
+                            {% else %}
+                                <span class="badge bg-secondary">Não</span>
+                            {% endif %}
+                        </dd>
+                        
+                        <dt class="col-sm-4 text-muted">Galeria</dt>
+                        <dd class="col-sm-8">{{ photo.gallery.name|default:"—" }}</dd>
+                        
+                        <dt class="col-sm-4 text-muted">Criado em</dt>
+                        <dd class="col-sm-8">{{ photo.created_at|date:"d/m/Y H:i" }}</dd>
+                        
+                        <dt class="col-sm-4 text-muted">Storage Key</dt>
+                        <dd class="col-sm-8"><code class="small">{{ photo.original_storage_key }}</code></dd>
+                    </dl>
+                </div>
+            </div>
+            
+            <!-- Face References -->
+            {% if photo.face_references.exists %}
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0"><i class="bi bi-person-video2 me-2"></i>Rostos Detectados</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group list-group-flush">
+                            {% for face in photo.face_references.all %}
+                                <li class="list-group-item bg-transparent border-secondary d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <code>{{ face.provider_face_id }}</code>
+                                        <div class="text-muted small">Status: {{ face.get_processing_status_display }}</div>
+                                    </div>
+                                    <span class="badge bg-{{ face.processing_status|default:'secondary' }}">{{ face.processing_status }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

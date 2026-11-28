@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Excluir Conta - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-header bg-danger bg-opacity-25">
+                    <h4 class="mb-0 text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Excluir Conta Permanentemente</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-danger">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Esta ação é irreversível!</strong>
+                    </div>
+                    
+                    <p>Ao confirmar, os seguintes dados serão removidos:</p>
+                    <ul class="mb-4">
+                        <li>Sua conta e dados cadastrais</li>
+                        <li>Selfies e dados biométricos (vetores faciais)</li>
+                        <li>Histórico de buscas faciais</li>
+                        <li>Carrinhos e preferências</li>
+                    </ul>
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Dados mantidos por obrigação legal:</strong>
+                        <ul class="mb-0 mt-2 small">
+                            <li>Registros de pagamento e pedidos (5 anos - legislação fiscal)</li>
+                            <li>Logs de auditoria de segurança (1 ano)</li>
+                        </ul>
+                    </div>
+                    
+                    <p class="mb-3">Para confirmar, digite <strong>DELETE</strong> no campo abaixo:</p>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <div class="mb-3">
+                            <input type="text" name="confirm" class="form-control" 
+                                   placeholder="DELETE" required autocomplete="off">
+                        </div>
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-danger">
+                                <i class="bi bi-trash me-2"></i>Sim, Excluir Minha Conta
+                            </button>
+                            <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-x me-2"></i>Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

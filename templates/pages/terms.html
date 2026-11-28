@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Termos de Uso - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Termos de uso do GhostWire Photo. Regras para uso da plataforma de comercialização de fotografias.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <i class="bi bi-file-text text-warning" style="font-size: 4rem;"></i>
+                <h1 class="display-3 fw-bold mt-3">Termos de Uso</h1>
+                <p class="lead text-muted">Versão 1.0 • Última atualização: {% now "d/m/Y" %}</p>
+            </div>
+            
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                Ao usar esta plataforma, você concorda com estes termos. Leia atentamente antes de criar sua conta.
+            </div>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">1. Objeto</h3>
+                    <p class="text-muted">
+                        O <strong>{{ SITE_NAME }}</strong> é uma plataforma web que conecta fotógrafos de eventos a participantes, 
+                        permitindo a busca de fotografias por reconhecimento facial, visualização de prévias protegidas, 
+                        compra e download seguro dos arquivos originais.
+                    </p>
+                    <p class="text-muted">
+                        <strong>Não somos:</strong> plataforma de venda de ingressos, sistema de check-in, 
+                        gerenciador de eventos ou bilheteria. O foco exclusivo é fotografia.
+                    </p>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">2. Definições</h3>
+                    <dl class="text-muted">
+                        <dt class="fw-bold">Fotógrafo</dt>
+                        <dd>Usuário que cria eventos, faz upload de fotos e define preços.</dd>
+                        
+                        <dt class="fw-bold">Participante/Cliente</dt>
+                        <dd>Pessoa que busca fotos em eventos, envia selfie para reconhecimento facial e compra fotos.</dd>
+                        
+                        <dt class="fw-bold">Evento</dt>
+                        <dd>Conjunto de fotografias de uma mesma ocasião, gerenciado por um fotógrafo.</dd>
+                        
+                        <dt class="fw-bold">Reconhecimento Facial</dt>
+                        <dd>Processamento biométrico via Amazon Rekognition para indexar rostos nas fotos e buscar correspondências com a selfie do participante.</dd>
+                        
+                        <dt class="fw-bold">Prévia</dt>
+                        <dd>Versão da foto com marca-d'água e resolução reduzida, para visualização antes da compra.</dd>
+                        
+                        <dt class="fw-bold">Arquivo Original</dt>
+                        <dd>Foto em resolução total, sem marca-d'água, liberada apenas após pagamento confirmado.</dd>
+                    </dl>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">3. Cadastro e Conta</h3>
+                    <ul class="text-muted">
+                        <li>Cadastro gratuito, válido por tempo indeterminado.</li>
+                        <li>E-mail verificado obrigatório (confirmação por link).</li>
+                        <li>Uma conta por pessoa (CPF/e-mail único).</li>
+                        <li>Você é responsável por manter sua senha segura.</li>
+                        <li>Menores de 18 anos precisam de autorização dos responsáveis.</li>
+                        <li>Podemos suspender contas que violem estes termos.</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">4. Responsabilidades do Fotógrafo</h3>
+                    <ul class="text-muted">
+                        <li>Garantir que tem direitos autorais ou autorização para comercializar as fotos enviadas.</li>
+                        <li>Não enviar fotos de pessoas que não consentiram com o reconhecimento facial (quando aplicável).</li>
+                        <li>Definir preços claros por foto.</li>
+                        <li>Publicar eventos apenas quando as fotos estiverem processadas.</li>
+                        <li>Responder a solicitações de direitos dos titulares (LGPD) referentes às suas fotos.</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">5. Reconhecimento Facial e Consentimento</h3>
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Leia com atenção:</strong> O reconhecimento facial trata <strong>dados biométricos</strong>, 
+                        que são <strong>dados pessoais sensíveis</strong> (LGPD Art. 5º, II).
+                    </div>
+                    <ul class="text-muted">
+                        <li>O participante <strong>deve consentir explicitamente</strong> antes de enviar a selfie.</li>
+                        <li>A selfie é usada <strong>apenas</strong> para buscar fotos no evento selecionado.</li>
+                        <li>Não reutilizamos dados biométricos entre eventos sem novo consentimento.</li>
+                        <li>Resultados são <strong>probabilísticos</strong> (similaridade), não identificação infalível.</li>
+                        <li>O participante pode reportar correspondências incorretas.</li>
+                        <li>Selfies são excluídas automaticamente após {{ SELFIE_RETENTION_DAYS }} dias.</li>
+                        <li>Dados biométricos (vetores faciais) são excluídos após {{ BIOMETRIC_RETENTION_DAYS }} dias sem uso.</li>
+                        <li>Você pode solicitar exclusão imediata a qualquer momento.</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">6. Compras e Pagamentos</h3>
+                    <ul class="text-muted">
+                        <li>Preços definidos pelo fotógrafo por foto individual.</li>
+                        <li>Pagamento via <strong>Mercado Pago</strong> (PIX ou cartão).</li>
+                        <li>Pedido criado somente após seleção das fotos.</li>
+                        <li><strong>Download liberado apenas após confirmação de pagamento</strong> (webhook validado).</li>
+                        <li>Não há reembolso automático para arquivos digitais já baixados (exceto falha na entrega).</li>
+                        <li>Comprovante de pagamento disponível na área do cliente.</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">7. Download e Licença de Uso</h3>
+                    <ul class="text-muted">
+                        <li>Ao comprar, você recebe licença <strong>pessoal, não exclusiva, intransferível</strong> para uso privado.</li>
+                        <li>Uso comercial, revenda, redistribuição ou sublicenciamento <strong>não são permitidos</strong>.</li>
+                        <li>Downloads via URLs assinadas, válidas por 1 hora, registrados em log.</li>
+                        <li>Máximo de 5 downloads por foto comprada (proteção contra compartilhamento).</li>
+                        <li>O fotógrafo mantém os direitos autorais da obra.</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">8. Propriedade Intelectual</h3>
+                    <ul class="text-muted">
+                        <li>Fotos: direitos do fotógrafo (autor) ou de quem ele autorizou.</li>
+                        <li>Plataforma, código, marca, design: propriedade do {{ SITE_NAME }}.</li>
+                        <li>Marca-d'água nas prévias é medida de proteção, não elimina direitos autorais.</li>
+                        <li>Denúncias de violação: <a href="mailto:dmca@ghostwire.photo" class="text-warning">dmca@ghostwire.photo</a></li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">9. Limitação de Responsabilidade</h3>
+                    <ul class="text-muted">
+                        <li>Reconhecimento facial <strong>pode falhar</strong> (falsos positivos/negativos). Não garantimos precisão 100%.</li>
+                        <li>Não nos responsabilizamos por fotos enviadas sem autorização do fotógrafo.</li>
+                        <li>Indisponibilidade temporária da plataforma (manutenção, falhas de provedores).</li>
+                        <li>Danos indiretos, lucros cessantes ou perda de dados não são cobertos.</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">10. Privacidade e LGPD</h3>
+                    <p class="text-muted">
+                        O tratamento de dados segue nossa <a href="{% url 'privacy_policy' %}" class="text-warning">Política de Privacidade</a>. 
+                        Dados biométricos têm tratamento especial conforme descrito na seção 5 acima.
+                    </p>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">11. Vigência e Rescisão</h3>
+                    <ul class="text-muted">
+                        <li>Termos válidos por tempo indeterminado.</li>
+                        <li>Você pode excluir sua conta a qualquer momento (exceto dados com obrigação legal de retenção).</li>
+                        <li>Podemos encerrar contas inativas por > 2 anos (com aviso prévio de 30 dias).</li>
+                        <li>Podemos alterar estes termos com 30 dias de antecedência (notificação por e-mail).</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">12. Lei Aplicável e Foro</h3>
+                    <p class="text-muted">
+                        Estes termos são regidos pelas leis da República Federativa do Brasil. 
+                        Foro da Comarca de São Paulo/SP para dirimir controvérsias, 
+                        ressalvado foro privilegiado do consumidor (Art. 101, CDC).
+                    </p>
+                </div>
+            </section>
+            
+            <section class="card">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">13. Contato</h3>
+                    <p class="text-muted">
+                        Dúvidas sobre estes termos:<br>
+                        <a href="mailto:legal@ghostwire.photo" class="text-warning">legal@ghostwire.photo</a><br>
+                        GhostWire Photo — Plataforma de Fotografia de Eventos
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}

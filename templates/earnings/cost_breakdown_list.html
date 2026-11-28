@@ -1,0 +1,134 @@
+{% extends 'earnings/base.html' %}
+{% load static %}
+
+{% block title %}Custos Operacionais - GhostWire Earnings{% endblock %}
+
+{% block content %}
+<div class="page-header" data-enter="fade-up">
+    <div class="page-header-content">
+        <h1 class="page-title">Custo Operacional</h1>
+        <p class="page-subtitle">Detalhamento dos custos mensais da sua motocicleta</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'earnings:cost_breakdown_create' %}" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Adicionar Custo
+        </a>
+        <a href="{% url 'earnings:dashboard' %}" class="btn btn-ghost">Voltar</a>
+    </div>
+</div>
+
+<!-- Resumo -->
+<section class="card" data-enter="fade-up" style="--delay: 50ms">
+    <div class="card-body">
+        <div class="stats-row">
+            <div class="stat-item">
+                <span class="stat-value text-blue">R$ {{ total_monthly|floatformat:2 }}</span>
+                <span class="stat-label">Total Mensal</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value text-amber">R$ {{ cost_per_km|floatformat:2 }}</span>
+                <span class="stat-label">Custo/km Atual</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-value">{{ costs|length }}</span>
+                <span class="stat-label">Itens Cadastrados</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Lista de Custos -->
+<section class="card" data-enter="fade-up" style="--delay: 100ms">
+    <div class="card-body p-0">
+        {% if costs %}
+            <div class="table-responsive">
+                <table class="table" role="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Custo</th>
+                            <th scope="col">Valor Mensal</th>
+                            <th scope="col">Valor/km</th>
+                            <th scope="col">% do Total</th>
+                            <th scope="col">Ordem</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cost in costs %}
+                        <tr>
+                            <td>
+                                <div class="cost-name-cell">
+                                    <span class="cost-color-dot" style="background: {% cycle var(--green-500) var(--blue-500) var(--amber-500) var(--red-500) var(--purple-500) var(--pink-500) %};"></span>
+                                    <span class="fw-medium">{{ cost.name }}</span>
+                                </div>
+                            </td>
+                            <td class="fw-semibold">R$ {{ cost.monthly_value|floatformat:2 }}</td>
+                            <td>R$ {{ cost.per_km|floatformat:2 }}</td>
+                            <td>
+                                <div class="progress-mini">
+                                    <div class="progress-mini-fill" style="width: {{ cost.percentage }}%"></div>
+                                </div>
+                                <span class="text-sm text-muted">{{ cost.percentage }}%</span>
+                            </td>
+                            <td>{{ cost.order }}</td>
+                            <td>
+                                {% if cost.is_active %}
+                                    <span class="badge badge-success">Ativo</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Inativo</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="{% url 'earnings:cost_breakdown_update' cost.pk %}" class="btn btn-ghost btn-sm" aria-label="Editar {{ cost.name }}">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                                        </svg>
+                                    </a>
+                                    <a href="{% url 'earnings:cost_breakdown_delete' cost.pk %}" class="btn btn-ghost btn-sm btn-danger" aria-label="Excluir {{ cost.name }}">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polyline points="3 6 5 6 21 6"/>
+                                            <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                        </svg>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                </svg>
+                <h3>Nenhum custo cadastrado</h3>
+                <p>Adicione seus custos operacionais para ver o detalhamento completo.</p>
+                <a href="{% url 'earnings:cost_breakdown_create' %}" class="btn btn-primary mt-4">Adicionar primeiro custo</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Dica -->
+<section class="card card-bordered" data-enter="fade-up" style="--delay: 150ms">
+    <div class="card-body">
+        <div class="tip-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <path d="M12 16v-4M12 8h.01"/>
+            </svg>
+            <div>
+                <strong>Como funciona:</strong> O custo por km é calculado automaticamente dividindo o valor mensal pela quilometragem estimada da sua moto (configurada em <a href="{% url 'earnings:motorcycle_update' %}">Configurar Moto</a>). A soma de todos os custos ativos forma seu custo operacional total por km.
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

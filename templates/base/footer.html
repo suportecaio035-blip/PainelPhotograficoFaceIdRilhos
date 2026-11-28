@@ -1,0 +1,68 @@
+<footer role="contentinfo" class="footer">
+    <div class="container">
+        <div class="row g-6">
+            <div class="col-lg-4">
+                <a href="{% url 'events:event_list' %}" class="d-inline-flex align-items-center gap-2 text-decoration-none mb-3" aria-label="{{ SITE_NAME }} - Início">
+                    <i class="bi bi-camera-video" style="font-size: 1.5rem; color: var(--gw-accent-amber);" aria-hidden="true"></i>
+                    <span class="fw-bold" style="font-size: var(--gw-text-xl);">{{ SITE_NAME }}</span>
+                </a>
+                <p class="text-muted mb-3" style="max-width: 300px; line-height: 1.6;">
+                    Plataforma de comercialização de fotografias de eventos com reconhecimento facial seguro e LGPD compliant.
+                </p>
+                <div class="d-flex gap-3" style="font-size: 1.25rem;">
+                    <a href="#" class="text-muted" aria-label="GitHub" title="GitHub"><i class="bi bi-github"></i></a>
+                    <a href="#" class="text-muted" aria-label="Twitter" title="Twitter"><i class="bi bi-twitter-x"></i></a>
+                    <a href="#" class="text-muted" aria-label="Email" title="Contato"><i class="bi bi-envelope"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <h6 class="fw-bold mb-3 text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em; color: var(--gw-text-muted);">Produto</h6>
+                <ul class="list-unstyled" style="line-height: 2.2;">
+                    <li><a href="{% url 'events:event_list' %}" class="text-muted text-decoration-none">Eventos</a></li>
+                    <li><a href="{% url 'account_signup' %}" class="text-muted text-decoration-none">Cadastrar</a></li>
+                    <li><a href="{% url 'account_login' %}" class="text-muted text-decoration-none">Entrar</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <h6 class="fw-bold mb-3 text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em; color: var(--gw-text-muted);">Legal</h6>
+                <ul class="list-unstyled" style="line-height: 2.2;">
+                    <li><a href="{% url 'privacy_policy' %}" class="text-muted text-decoration-none">Política de Privacidade</a></li>
+                    <li><a href="{% url 'terms' %}" class="text-muted text-decoration-none">Termos de Uso</a></li>
+                    <li><a href="{% url 'privacy:data_request' %}" class="text-muted text-decoration-none">Seus Dados</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 col-md-4">
+                <h6 class="fw-bold mb-3 text-uppercase" style="font-size: 0.75rem; letter-spacing: 0.05em; color: var(--gw-text-muted);">Suporte</h6>
+                <ul class="list-unstyled" style="line-height: 2.2;">
+                    <li><a href="#" class="text-muted text-decoration-none">Central de Ajuda</a></li>
+                    <li><a href="#" class="text-muted text-decoration-none">Contato</a></li>
+                    <li><a href="#" class="text-muted text-decoration-none">Status</a></li>
+                </ul>
+            </div>
+            <div class="col-lg-2 d-none d-lg-block text-lg-end">
+                <p class="text-muted small mb-1">&copy; {% now "Y" %} {{ SITE_NAME }}. Todos os direitos reservados.</p>
+                <p class="text-muted small mb-0">Versão MVP 1.0</p>
+            </div>
+        </div>
+
+        <!-- Mobile copyright -->
+        <div class="row d-lg-none mt-4 pt-4 border-top" style="border-color: var(--gw-border) !important;">
+            <div class="col-12 text-center">
+                <p class="text-muted small mb-1">&copy; {% now "Y" %} {{ SITE_NAME }}. Todos os direitos reservados.</p>
+                <p class="text-muted small mb-0">Versão MVP 1.0</p>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<style>
+.footer {
+    background-color: var(--gw-bg-darker) !important;
+    border-top: 1px solid var(--gw-border);
+    padding: var(--gw-space-12) 0 var(--gw-space-8);
+    margin-top: auto;
+}
+.footer a:hover { color: var(--gw-accent-amber) !important; }
+.footer i { transition: color var(--gw-transition-fast); }
+.footer a:hover i { color: var(--gw-accent-amber); }
+</style>

@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ event.title }} - Buscar Fotos - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Busque suas fotos no evento {{ event.title }} usando reconhecimento facial.{% endblock %}
+
+{% block breadcrumb %}
+<nav class="container" aria-label="Breadcrumb" style="padding-top: var(--gw-space-3); padding-bottom: var(--gw-space-2);">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Eventos</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ event.title|truncatechars:30 }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Event Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="fw-bold">{{ event.title }}</h1>
+            <p class="text-muted">{{ event.description|default:"Evento fotográfico" }}</p>
+            <div class="text-muted small">
+                <i class="bi bi-calendar-event me-1"></i>{{ event.event_date|date:"d/m/Y" }} • 
+                <i class="bi bi-images me-1"></i>{{ event.published_photo_count }} fotos disponíveis
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+            {% if event.cover_image %}
+                <img src="{{ event.cover_image.preview_url }}" alt="{{ event.title }}" class="img-fluid rounded" style="max-height: 150px;">
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Privacy Notice -->
+    <div class="card border-warning mb-4">
+        <div class="card-body">
+            <div class="d-flex align-items-start">
+                <i class="bi bi-shield-lock text-warning fs-3 me-3"></i>
+                <div>
+                    <h5 class="fw-bold mb-2">Reconhecimento Facial e Privacidade</h5>
+                    <p class="text-muted mb-3">
+                        Para encontrar suas fotos, usamos reconhecimento facial (Amazon Rekognition). 
+                        Isso envolve o tratamento de <strong>dados biométricos sensíveis</strong> (sua selfie).
+                    </p>
+                    <ul class="text-muted small mb-3">
+                        <li>Sua selfie é usada <strong>apenas</strong> para buscar fotos neste evento.</li>
+                        <li>Não armazenamos sua selfie permanentemente (excluída em {{ SELFIE_RETENTION_DAYS }} dias).</li>
+                        <li>Resultados são <strong>probabilísticos</strong> — podem haver falsos positivos/negativos.</li>
+                        <li>Você pode solicitar exclusão dos seus dados a qualquer momento.</li>
+                    </ul>
+                    <a href="{% url 'privacy_policy' %}" target="_blank" class="btn btn-sm btn-outline-warning">
+                        <i class="bi bi-file-text me-1"></i>Política de Privacidade Completa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Search Form -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-camera-video me-2"></i>Enviar Selfie para Busca</h5>
+        </div>
+        <div class="card-body">
+            <form id="face-search-form" enctype="multipart/form-data">
+                {% csrf_token %}
+                
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="id_selfie" class="form-label">Sua Selfie <span class="text-danger">*</span></label>
+                        <input type="file" name="selfie" id="id_selfie" accept="image/*" capture="user" class="form-control" required>
+                        <div class="form-text">Tire uma foto do seu rosto agora. Use boa iluminação, sem óculos escuros.</div>
+                        <div id="selfie-preview" class="mt-2 d-none">
+                            <img id="preview-img" src="" alt="Prévia" class="img-thumbnail" style="max-width: 200px;">
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6 d-flex flex-column justify-content-end">
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" id="id_consent" name="consent" required>
+                            <label class="form-check-label" for="id_consent">
+                                <strong>Consinto</strong> o tratamento da minha selfie para reconhecimento facial neste evento, 
+                                conforme a <a href="{% url 'privacy_policy' %}" target="_blank">Política de Privacidade</a>.
+                            </label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input type="checkbox" class="form-check-input" id="id_consent_storage" name="consent_storage">
+                            <label class="form-check-label" for="id_consent_storage">
+                                Autorizo o armazenamento temporário da selfie ({{ SELFIE_RETENTION_DAYS }} dias) para auditoria.
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <button type="submit" class="btn btn-warning btn-lg" id="search-btn">
+                        <i class="bi bi-search me-2"></i>Buscar Minhas Fotos
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Results Area -->
+    <div id="search-results" class="d-none">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-images me-2"></i>Fotos Encontradas</h5>
+                <span class="badge bg-info" id="results-count">0 fotos</span>
+            </div>
+            <div class="card-body">
+                <div class="photo-grid" id="results-grid">
+                    <!-- Preenchido via HTMX/JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Error Area -->
+    <div id="search-error" class="alert alert-danger d-none" role="alert"></div>
+    
+    <!-- Loading -->
+    <div id="search-loading" class="text-center py-5 d-none">
+        <div class="spinner-border text-warning" role="status" style="width: 3rem; height: 3rem;">
+            <span class="visually-hidden">Buscando...</span>
+        </div>
+        <p class="mt-3 text-muted">Analisando sua selfie e buscando correspondências...</p>
+    </div>
+</div>
+
+<script>
+// Preview da selfie
+document.getElementById('id_selfie').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            document.getElementById('preview-img').src = e.target.result;
+            document.getElementById('selfie-preview').classList.remove('d-none');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Submit via HTMX
+document.getElementById('face-search-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const form = this;
+    const formData = new FormData(form);
+    const btn = document.getElementById('search-btn');
+    const loading = document.getElementById('search-loading');
+    const errorDiv = document.getElementById('search-error');
+    const resultsDiv = document.getElementById('search-results');
+    const grid = document.getElementById('results-grid');
+    const count = document.getElementById('results-count');
+    
+    // UI states
+    btn.disabled = true;
+    loading.classList.remove('d-none');
+    errorDiv.classList.add('d-none');
+    resultsDiv.classList.add('d-none');
+    grid.innerHTML = '';
+    
+    // HTMX request
+    fetch("{% url 'recognition:face_search' event.pk %}", {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+            'X-Requested-With': 'XMLHttpRequest',
+        },
+    })
+    .then(response => response.json())
+    .then(data => {
+        loading.classList.add('d-none');
+        btn.disabled = false;
+        
+        if (data.success) {
+            count.textContent = `${data.matches.length} foto${data.matches.length !== 1 ? 's' : ''}`;
+            resultsDiv.classList.remove('d-none');
+            
+            if (data.matches.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-12 text-center py-4">
+                        <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
+                        <h5 class="mt-3">Nenhuma foto encontrada</h5>
+                        <p class="text-muted">Tente uma selfie com melhor iluminação ou ângulo diferente.</p>
+                    </div>
+                `;
+            } else {
+                data.matches.forEach(match => {
+                    const card = document.createElement('div');
+                    card.className = 'photo-card';
+                    card.innerHTML = `
+                        <img src="${match.preview_url}" alt="Foto ${match.photo_id}" loading="lazy">
+                        <div class="photo-card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-warning text-dark">${match.similarity}% similaridade</span>
+                                <span class="text-muted small">R$ ${match.price.toFixed(2)}</span>
+                            </div>
+                            <div class="mt-2">
+                                <button class="btn btn-sm btn-outline-warning w-100 add-to-cart"
+                                        data-photo-id="${match.photo_id}"
+                                        data-price="${match.price}">
+                                    <i class="bi bi-cart-plus me-1"></i>Adicionar ao Pedido
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                // Re-init lightbox for new cards
+                if (window.GWLightbox) {
+                    setTimeout(() => {
+                        const newCards = grid.querySelectorAll('.photo-card');
+                        newCards.forEach(card => {
+                            const img = card.querySelector('img');
+                            if (!img) return;
+                            card.style.cursor = 'zoom-in';
+                            card.addEventListener('click', (e) => {
+                                e.preventDefault();
+                                const photos = Array.from(grid.querySelectorAll('.photo-card img')).map((el, i) => ({
+                                    src: el.src,
+                                    alt: el.alt || `Foto ${i + 1}`,
+                                    caption: el.closest('.photo-card')?.querySelector('.badge')?.textContent || ''
+                                }));
+                                const index = photos.findIndex(p => p.src === img.src);
+                                if (index >= 0) {
+                                    window.GWLightbox.open(photos, index);
+                                }
+                            });
+                        });
+                    }, 0);
+                }
+            }
+        } else {
+            errorDiv.textContent = data.error || 'Erro ao buscar fotos. Tente novamente.';
+            errorDiv.classList.remove('d-none');
+        }
+    })
+    .catch(err => {
+        loading.classList.add('d-none');
+        btn.disabled = false;
+        errorDiv.textContent = 'Erro de conexão. Verifique sua internet e tente novamente.';
+        errorDiv.classList.remove('d-none');
+        console.error(err);
+    });
+});
+
+// Add to cart (simples - depois integra com orders)
+document.addEventListener('click', function(e) {
+    if (e.target.closest('.add-to-cart')) {
+        const btn = e.target.closest('.add-to-cart');
+        const photoId = btn.dataset.photoId;
+        const price = btn.dataset.price;
+
+        // Por enquanto, redireciona para carrinho
+        window.location.href = `{% url 'orders:add_to_cart' photo_pk=0 %}`.replace('/0/', `/${photoId}/`);
+    }
+});
+
+// Prevenção de screenshot/right-click em imagens
+document.addEventListener('contextmenu', function(e) {
+    // Bloqueia botão direito em imagens
+    if (e.target.tagName === 'IMG') {
+        e.preventDefault();
+        return false;
+    }
+});
+
+// Bloqueia teclas comuns de screenshot (PrintScreen, etc) - apenas aviso
+document.addEventListener('keydown', function(e) {
+    // PrintScreen key (não pode ser bloqueado totalmente, mas podemos detectar)
+    if (e.key === 'PrintScreen' || (e.ctrlKey && e.shiftKey && e.key === 'S')) {
+        // Não bloqueamos, apenas logamos para auditoria se necessário
+        console.warn('Tentativa de captura de tela detectada');
+    }
+});
+
+// Desabilita drag de imagens (previne arrastar para nova aba)
+document.addEventListener('dragstart', function(e) {
+    if (e.target.tagName === 'IMG') {
+        e.preventDefault();
+        return false;
+    }
+});
+
+// Desabilita seleção de texto em imagens
+document.addEventListener('selectstart', function(e) {
+    if (e.target.tagName === 'IMG') {
+        e.preventDefault();
+        return false;
+    }
+});
+</script>
+{% endblock %}

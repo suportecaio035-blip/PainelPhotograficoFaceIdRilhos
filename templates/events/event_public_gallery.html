@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ event.title }} - Galeria - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Visualize as fotos do evento {{ event.title }} organizadas por galerias.{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Event Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="fw-bold">{{ event.title }}</h1>
+            <p class="text-muted">{{ event.description|default:"Evento fotográfico" }}</p>
+            <div class="text-muted small">
+                <i class="bi bi-calendar-event me-1"></i>{{ event.event_date|date:"d/m/Y" }} •
+                <i class="bi bi-images me-1"></i>{{ event.published_photo_count }} fotos disponíveis
+            </div>
+        </div>
+        <div class="col-md-4 text-md-end">
+            {% if event.cover_image %}
+                <img src="{{ event.cover_image.preview_url }}" alt="{{ event.title }}" class="img-fluid rounded" style="max-height: 150px;">
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Info Notice -->
+    <div class="alert alert-info mb-4">
+        <i class="bi bi-grid me-2"></i>
+        <strong>Modo Galeria:</strong> Este evento está organizado por pastas/galerias. O reconhecimento facial está desativado.
+    </div>
+
+    <!-- Galerias -->
+    {% if gallery_data %}
+        {% for item in gallery_data %}
+        {% with gallery=item.gallery photos=item.photos %}
+        <section class="mb-5" aria-labelledby="gallery-{{ gallery.pk }}">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 id="gallery-{{ gallery.pk }}" class="h4 fw-bold mb-0">{{ gallery.name }}</h2>
+                <span class="badge bg-warning text-dark">{{ photos.count }} fotos</span>
+            </div>
+            {% if gallery.description %}
+                <p class="text-muted mb-3">{{ gallery.description }}</p>
+            {% endif %}
+
+            <div class="row g-3 photo-grid" data-gallery="{{ gallery.pk }}">
+                {% for photo in photos %}
+                    <div class="col-6 col-md-4 col-lg-3">
+                        <div class="photo-card" data-photo-id="{{ photo.pk }}">
+                            <img src="{{ photo.preview_url }}" alt="Foto {{ forloop.counter }} da galeria {{ gallery.name }}" class="photo-card-image" loading="lazy">
+                            <div class="photo-card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <span class="badge bg-warning text-dark">Galeria: {{ gallery.name }}</span>
+                                    <span class="text-muted small">R$ {{ photo.price|floatformat:2 }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        </section>
+        {% endwith %}
+        {% endfor %}
+    {% endif %}
+
+    <!-- Fotos sem galeria -->
+    {% if unassigned_photos %}
+    <section class="mb-5" aria-labelledby="gallery-other">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 id="gallery-other" class="h4 fw-bold mb-0">Outras Fotos</h2>
+            <span class="badge bg-warning text-dark">{{ unassigned_photos.count }} fotos</span>
+        </div>
+
+        <div class="row g-3 photo-grid" data-gallery="unassigned">
+            {% for photo in unassigned_photos %}
+                <div class="col-6 col-md-4 col-lg-3">
+                    <div class="photo-card" data-photo-id="{{ photo.pk }}">
+                        <img src="{{ photo.preview_url }}" alt="Foto {{ forloop.counter }}" class="photo-card-image" loading="lazy">
+                        <div class="photo-card-body">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="badge bg-secondary">Sem galeria</span>
+                                <span class="text-muted small">R$ {{ photo.price|floatformat:2 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if not gallery_data and not unassigned_photos %}
+        <div class="text-center py-5">
+            <i class="bi bi-images text-muted" style="font-size: 4rem;"></i>
+            <h3 class="mt-3">Nenhuma foto disponível</h3>
+            <p class="text-muted">Este evento ainda não tem fotos processadas para exibição.</p>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Prevenção de screenshot/right-click em imagens -->
+<script>
+document.addEventListener('contextmenu', function(e) {
+    if (e.target.tagName === 'IMG') {
+        e.preventDefault();
+        return false;
+    }
+});
+
+document.addEventListener('dragstart', function(e) {
+    if (e.target.tagName === 'IMG') {
+        e.preventDefault();
+        return false;
+    }
+});
+
+document.addEventListener('selectstart', function(e) {
+    if (e.target.tagName === 'IMG') {
+        e.preventDefault();
+        return false;
+    }
+});
+</script>
+{% endblock %}

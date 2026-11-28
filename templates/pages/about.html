@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Sobre - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Conheça o GhostWire Photo, plataforma de comercialização de fotografias de eventos com reconhecimento facial.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <i class="bi bi-camera-video text-warning" style="font-size: 4rem;"></i>
+                <h1 class="display-3 fw-bold mt-3">{{ SITE_NAME }}</h1>
+                <p class="lead text-muted">Plataforma de comercialização de fotografias de eventos</p>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">Nossa Missão</h3>
+                    <p class="text-muted">
+                        Facilitar a conexão entre fotógrafos de eventos e participantes, 
+                        permitindo que cada pessoa encontre facilmente as fotos em que aparece, 
+                        visualize prévias protegidas e adquira os arquivos originais de forma segura.
+                    </p>
+                </div>
+            </div>
+            
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-person-video text-warning" style="font-size: 2.5rem;"></i>
+                            <h5 class="fw-bold mt-3">Para Participantes</h5>
+                            <ul class="list-unstyled text-muted small mt-3 text-start">
+                                <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Busca por reconhecimento facial</li>
+                                <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Prévias com marca-d'água</li>
+                                <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Compra individual de fotos</li>
+                                <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Download seguro após pagamento</li>
+                                <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Controle de dados pessoais (LGPD)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body text-center">
+                            <i class="bi bi-camera text-warning" style="font-size: 2.5rem;"></i>
+                            <h5 class="fw-bold mt-3">Para Fotógrafos</h5>
+                            <ul class="list-unstyled text-muted small mt-3 text-start">
+                                <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Gestão de eventos e galerias</li>
+                                <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Upload em lote de fotos</li>
+                                <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Processamento facial automático</li>
+                                <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Acompanhamento de vendas</li>
+                                <li class="mb-2"><i class="bi bi-check text-success me-2"></i>Painel de controle completo</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">Tecnologia e Segurança</h3>
+                    <div class="row g-3 text-muted small">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Backend</h6>
+                            <ul class="list-unstyled">
+                                <li>Python 3.11+ / Django 5.0</li>
+                                <li>PostgreSQL 16</li>
+                                <li>Celery + Redis (tarefas assíncronas)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Serviços Externos</h6>
+                            <ul class="list-unstyled">
+                                <li>Amazon Rekognition (reconhecimento facial)</li>
+                                <li>S3-compatível (storage privado)</li>
+                                <li>Mercado Pago (PIX)</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Segurança</h6>
+                            <ul class="list-unstyled">
+                                <li>Autenticação Django + allauth</li>
+                                <li>CSRF, XSS, Rate Limiting</li>
+                                <li>URLs assinadas para download</li>
+                                <li>LGPD compliant</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold">Deploy</h6>
+                            <ul class="list-unstyled">
+                                <li>Docker + Docker Compose</li>
+                                <li>Gunicorn + Nginx</li>
+                                <li>HTTPS obrigatório</li>
+                                <li>Backup automatizado</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card">
+                <div class="card-body text-center">
+                    <h3 class="fw-bold mb-3">Desenvolvido com transparência</h3>
+                    <p class="text-muted mb-4">
+                        Este é um projeto MVP (Minimum Viable Product) em desenvolvimento ativo.
+                        Feedback e contribuições são bem-vindos.
+                    </p>
+                    <a href="https://github.com" target="_blank" class="btn btn-outline-secondary">
+                        <i class="bi bi-github me-2"></i>Ver no GitHub
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

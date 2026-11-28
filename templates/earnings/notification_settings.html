@@ -1,0 +1,226 @@
+{% extends 'earnings/base.html' %}
+{% load static %}
+
+{% block title %}Configurações de Notificação - GhostWire Earnings{% endblock %}
+
+{% block content %}
+<div class="page-header" data-enter="fade-up">
+    <div class="page-header-content">
+        <h1 class="page-title">Configurações de Notificação</h1>
+        <p class="page-subtitle">Personalize como recebe alertas de novas corridas</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'earnings:dashboard' %}" class="btn btn-ghost">Voltar ao Dashboard</a>
+    </div>
+</div>
+
+<form method="post" class="form" novalidate>
+    {% csrf_token %}
+
+    <!-- Card Overlay -->
+    <section class="card" data-enter="fade-up" style="--delay: 50ms">
+        <header class="card-header">
+            <h2 class="card-title">Card na Tela (Overlay)</h2>
+            <p class="card-subtitle">Aparece por cima do app quando chega uma oferta</p>
+        </header>
+        <div class="card-body">
+            <div class="form-grid">
+                <div class="form-group form-check form-check-switch">
+                    {{ form.show_overlay_card }}
+                    <label for="{{ form.show_overlay_card.id_for_label }}" class="form-check-label">{{ form.show_overlay_card.label }}</label>
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.card_type.id_for_label }}" class="form-label">{{ form.card_type.label }}</label>
+                    {{ form.card_type }}
+                    {% if form.card_type.errors %}<span class="form-error">{{ form.card_type.errors }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.card_duration.id_for_label }}" class="form-label">{{ form.card_duration.label }}</label>
+                    {{ form.card_duration }}
+                    {% if form.card_duration.errors %}<span class="form-error">{{ form.card_duration.errors }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.card_opacity.id_for_label }}" class="form-label">{{ form.card_opacity.label }}</label>
+                    {{ form.card_opacity }}
+                    {% if form.card_opacity.errors %}<span class="form-error">{{ form.card_opacity.errors }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.card_font_size.id_for_label }}" class="form-label">{{ form.card_font_size.label }}</label>
+                    {{ form.card_font_size }}
+                    {% if form.card_font_size.errors %}<span class="form-error">{{ form.card_font_size.errors }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.card_font.id_for_label }}" class="form-label">{{ form.card_font.label }}</label>
+                    {{ form.card_font }}
+                    {% if form.card_font.errors %}<span class="form-error">{{ form.card_font.errors }}</span>{% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Badge Colorido -->
+    <section class="card" data-enter="fade-up" style="--delay: 100ms">
+        <header class="card-header">
+            <h2 class="card-title">Badge Colorido (Aceitar/Analisar/Rejeitar)</h2>
+            <p class="card-subtitle">Indicador visual rápido na notificação</p>
+        </header>
+        <div class="card-body">
+            <div class="form-grid">
+                <div class="form-group form-check form-check-switch">
+                    {{ form.show_badge }}
+                    <label for="{{ form.show_badge.id_for_label }}" class="form-check-label">{{ form.show_badge.label }}</label>
+                </div>
+                <div class="form-group form-check form-check-switch">
+                    {{ form.show_badge_reason }}
+                    <label for="{{ form.show_badge_reason.id_for_label }}" class="form-check-label">{{ form.show_badge_reason.label }}</label>
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.badge_size.id_for_label }}" class="form-label">{{ form.badge_size.label }}</label>
+                    {{ form.badge_size }}
+                    {% if form.badge_size.errors %}<span class="form-error">{{ form.badge_size.errors }}</span>{% endif %}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Prioridade de Avisos -->
+    <section class="card" data-enter="fade-up" style="--delay: 150ms">
+        <header class="card-header">
+            <h2 class="card-title">Prioridade de Avisos</h2>
+            <p class="card-subtitle">Arraste para ordenar (implementação futura: drag & drop)</p>
+        </header>
+        <div class="card-body">
+            <div class="form-group">
+                {{ form.warning_priority }}
+                {% if form.warning_priority.errors %}<span class="form-error">{{ form.warning_priority.errors }}</span>{% endif %}
+                <span class="form-hint">JSON array com a ordem de prioridade dos avisos</span>
+            </div>
+            <details class="priority-help">
+                <summary>Ver campos disponíveis</summary>
+                <pre class="code-block">{{ default_fields|json_script:"default-fields" }}</pre>
+            </details>
+        </div>
+    </section>
+
+    <!-- Notificação na Barra do Android -->
+    <section class="card" data-enter="fade-up" style="--delay: 200ms">
+        <header class="card-header">
+            <h2 class="card-title">Notificação na Barra do Android</h2>
+            <p class="card-subtitle">Notificação persistente na área de notificações do sistema</p>
+        </header>
+        <div class="card-body">
+            <div class="form-grid">
+                <div class="form-group form-check form-check-switch">
+                    {{ form.show_android_notification }}
+                    <label for="{{ form.show_android_notification.id_for_label }}" class="form-check-label">{{ form.show_android_notification.label }}</label>
+                </div>
+            </div>
+
+            <div class="notification-fields-config">
+                <h4>Campos da Notificação (máx. 6, ordem = slot)</h4>
+                <div class="fields-grid" id="notificationFieldsContainer">
+                    {% for field in default_fields %}
+                    <label class="field-config-item">
+                        <input type="checkbox" name="notification_fields_{{ field.key }}" value="{{ field.key }}"
+                               {% if field.enabled %}checked{% endif %}
+                               data-slot="{{ field.slot }}">
+                        <span class="field-config-info">
+                            <span class="field-config-label">{{ field.label }}</span>
+                            <span class="field-config-key">{{ field.key }}</span>
+                        </span>
+                        {% if field.slot > 0 %}
+                        <span class="field-slot badge badge-primary">Slot {{ field.slot }}</span>
+                        {% else %}
+                        <span class="field-slot badge badge-secondary">Oculto</span>
+                        {% endif %}
+                    </label>
+                    {% endfor %}
+                </div>
+                <span class="form-hint">Selecione até 6 campos. A ordem dos slots define a posição na notificação.</span>
+            </div>
+
+            {{ form.notification_fields }}
+            {% if form.notification_fields.errors %}<span class="form-error">{{ form.notification_fields.errors }}</span>{% endif %}
+        </div>
+    </section>
+
+    <!-- TTS (Text-to-Speech) -->
+    <section class="card" data-enter="fade-up" style="--delay: 250ms">
+        <header class="card-header">
+            <h2 class="card-title">Leitura em Voz (TTS)</h2>
+            <p class="card-subtitle">O app lê as ofertas em voz alta automaticamente</p>
+        </header>
+        <div class="card-body">
+            <div class="form-grid">
+                <div class="form-group form-check form-check-switch">
+                    {{ form.enable_tts }}
+                    <label for="{{ form.enable_tts.id_for_label }}" class="form-check-label">{{ form.enable_tts.label }}</label>
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.tts_voice.id_for_label }}" class="form-label">{{ form.tts_voice.label }}</label>
+                    {{ form.tts_voice }}
+                    {% if form.tts_voice.errors %}<span class="form-error">{{ form.tts_voice.errors }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.tts_speed.id_for_label }}" class="form-label">{{ form.tts_speed.label }}</label>
+                    {{ form.tts_speed }}
+                    {% if form.tts_speed.errors %}<span class="form-error">{{ form.tts_speed.errors }}</span>{% endif %}
+                </div>
+            </div>
+        </div</section>
+
+    <div class="form-actions form-actions-sticky">
+        <a href="{% url 'earnings:dashboard' %}" class="btn btn-secondary">Cancelar</a>
+        <button type="submit" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                <polyline points="17 21 17 13 7 13 7 21"/>
+                <polyline points="7 3 7 8 15 8"/>
+            </svg>
+            Salvar Configurações
+        </button>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Sincronizar checkboxes de campos com o campo JSON oculto
+const checkboxes = document.querySelectorAll('#notificationFieldsContainer input[type="checkbox"]');
+const jsonField = document.querySelector('#id_notification_fields');
+
+function updateNotificationFields() {
+    const selected = [];
+    checkboxes.forEach(cb => {
+        if (cb.checked) {
+            selected.push({
+                key: cb.value,
+                slot: parseInt(cb.dataset.slot) || 0
+            });
+        }
+    });
+    // Ordenar por slot
+    selected.sort((a, b) => a.slot - b.slot);
+    jsonField.value = JSON.stringify(selected);
+}
+
+// Inicializar a partir do valor atual
+function initFromJson() {
+    try {
+        const current = JSON.parse(jsonField.value || '[]');
+        checkboxes.forEach(cb => {
+            cb.checked = current.some(f => f.key === cb.value);
+        });
+    } catch (e) {
+        // Usar padrões
+    }
+}
+
+checkboxes.forEach(cb => {
+    cb.addEventListener('change', updateNotificationFields);
+});
+
+initFromJson();
+updateNotificationFields();
+</script>
+{% endblock %}

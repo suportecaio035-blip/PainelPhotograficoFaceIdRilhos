@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Erro no Download - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="mb-4">
+                <i class="bi bi-exclamation-octagon text-danger" style="font-size: 5rem;"></i>
+            </div>
+            <h1 class="fw-bold mb-3">Download Não Disponível</h1>
+            <p class="lead text-muted mb-4">{{ error }}</p>
+            
+            <div class="d-grid gap-2">
+                <a href="{% url 'orders:order_list' %}" class="btn btn-warning">
+                    <i class="bi bi-bag me-2"></i>Meus Pedidos
+                </a>
+                <a href="{% url 'events:event_list' %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-house me-2"></i>Início
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

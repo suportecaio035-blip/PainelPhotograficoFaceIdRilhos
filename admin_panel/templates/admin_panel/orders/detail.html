@@ -1,0 +1,154 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}Pedido #{{ object.pk }} - {{ SITE_NAME }}{% endblock %}
+
+{% block page_title %}Pedido #{{ object.pk }}{% endblock %}
+
+{% block content %}
+<div data-enter>
+    <!-- Header -->
+    <div class="admin-page-header">
+        <h1>
+            <i class="bi bi-cart-check me-2"></i>Pedido #{{ object.pk }}
+            <span class="badge-status badge-{{ object.status }} ms-2">{{ object.get_status_display }}</span>
+        </h1>
+        <a href="{% url 'admin_panel:order_list' %}" class="btn btn-ghost">
+            <i class="bi bi-arrow-left me-1"></i>Voltar
+        </a>
+    </div>
+
+    <div class="row g-4">
+        <!-- Order Info -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i>Informações do Pedido</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-3">
+                        <dt class="col-5 text-muted">ID</dt>
+                        <dd class="col-7 fw-semibold">#{{ object.pk }}</dd>
+
+                        <dt class="col-5 text-muted">Data</dt>
+                        <dd class="col-7">{{ object.created_at|date:"d/m/Y H:i" }}</dd>
+
+                        <dt class="col-5 text-muted">Evento</dt>
+                        <dd class="col-7">{{ object.event.title }}</dd>
+
+                        <dt class="col-5 text-muted">Fotógrafo</dt>
+                        <dd class="col-7">{{ object.event.photographer.get_short_name|default:object.event.photographer.email }}</dd>
+
+                        <dt class="col-5 text-muted">Status</dt>
+                        <dd class="col-7">
+                            <span class="badge-status badge-{{ object.status }}">{{ object.get_status_display }}</span>
+                        </dd>
+                    </dl>
+
+                    <hr>
+
+                    <h6 class="fw-bold">Cliente</h6>
+                    <dl class="row mb-3">
+                        <dt class="col-5 text-muted">Nome</dt>
+                        <dd class="col-7">{{ object.customer.get_short_name|default:object.customer.email }}</dd>
+
+                        <dt class="col-5 text-muted">E-mail</dt>
+                        <dd class="col-7">{{ object.customer.email }}</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <!-- Payment Info -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-credit-card me-2"></i>Pagamento</h5>
+                </div>
+                <div class="card-body">
+                    <dl class="row mb-3">
+                        <dt class="col-5 text-muted">Método</dt>
+                        <dd class="col-7">{{ object.get_payment_method_display }}</dd>
+
+                        <dt class="col-5 text-muted">Status</dt>
+                        <dd class="col-7">
+                            <span class="badge-status badge-{{ object.payment_status }}">{{ object.get_payment_status_display }}</span>
+                        </dd>
+
+                        <dt class="col-5 text-muted">Transaction ID</dt>
+                        <dd class="col-7">
+                            <code class="small">{{ object.mercado_pago_id|default:"—" }}</code>
+                        </dd>
+                    </dl>
+                </div>
+            </div>
+        </div>
+
+        <!-- Items & Totals -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-list-check me-2"></i>Itens do Pedido</h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="admin-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Foto</th>
+                                    <th>Preview</th>
+                                    <th>Preço Unit.</th>
+                                    <th>Qtd</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in object.items.all %}
+                                <tr>
+                                    <td>
+                                        <div class="fw-semibold">{{ item.photo.title|default:"Foto" }}</div>
+                                        <small class="text-muted">ID: {{ item.photo.pk }}</small>
+                                    </td>
+                                    <td>
+                                        <img src="{{ item.photo.preview_url }}" alt="" class="rounded" style="width: 60px; height: 60px; object-fit: cover;">
+                                    </td>
+                                    <td>R$ {{ item.unit_price|floatformat:2 }}</td>
+                                    <td>{{ item.quantity }}</td>
+                                    <td class="fw-semibold">R$ {{ item.subtotal|floatformat:2 }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Totals -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-6 text-muted">Subtotal</dt>
+                                <dd class="col-6 fw-semibold">R$ {{ object.items.all|first|subtotal_items:object|floatformat:2 }}</dd>
+
+                                <dt class="col-6 text-muted">Taxa do Mercado Pago</dt>
+                                <dd class="col-6">R$ {{ object.mercado_pago_fee|floatformat:2|default:"0,00" }}</dd>
+                            </dl>
+                        </div>
+                        <div class="col-md-6">
+                            <dl class="row">
+                                <dt class="col-6 text-muted">Total</dt>
+                                <dd class="col-6 fw-bold" style="font-size: 1.25rem;">R$ {{ object.total_amount|floatformat:2 }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block extra_scripts %}
+<!-- Template filter for subtotal -->
+{% load static %}
+{% endblock %}
+{% endblock %}

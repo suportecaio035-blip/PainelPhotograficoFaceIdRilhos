@@ -1,0 +1,118 @@
+{% extends 'earnings/base.html' %}
+{% load static %}
+
+{% block title %}Cotações Particulares - GhostWire Earnings{% endblock %}
+
+{% block content %}
+<div class="page-header" data-enter="fade-up">
+    <div class="page-header-content">
+        <h1 class="page-title">Cotações Particulares</h1>
+        <p class="page-subtitle">Histórico de cotações calculadas para viagens particulares</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'earnings:private_quote_create' %}" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Nova Cotação
+        </a>
+    </div>
+</div>
+
+<section class="card" data-enter="fade-up" style="--delay: 100ms">
+    <div class="card-body p-0">
+        {% if quotes %}
+            <div class="table-responsive">
+                <table class="table" role="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Data</th>
+                            <th scope="col">Viagem (km)</th>
+                            <th scope="col">Km até Passageiro</th>
+                            <th scope="col">Volta Vazia</th>
+                            <th scope="col">Km Total</th>
+                            <th scope="col">Meta R$/km</th>
+                            <th scope="col">Custo Operacional</th>
+                            <th scope="col">Preço Mínimo</th>
+                            <th scope="col">Preço Sugerido</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for quote in quotes %}
+                        <tr>
+                            <td>{{ quote.created_at|date:"d/m/Y H:i" }}</td>
+                            <td>{{ quote.trip_km|floatformat:2 }} km</td>
+                            <td>{{ quote.pickup_km|floatformat:2 }} km</td>
+                            <td>
+                                {% if quote.return_empty %}
+                                    <span class="badge badge-success">Sim</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Não</span>
+                                {% endif %}
+                            </td>
+                            <td class="fw-medium">{{ quote.total_km|floatformat:2 }} km</td>
+                            <td>R$ {{ quote.target_per_km|floatformat:2 }}</td>
+                            <td class="text-red">R$ {{ quote.operational_cost|floatformat:2 }}</td>
+                            <td class="text-red fw-medium">R$ {{ quote.minimum_price|floatformat:2 }}</td>
+                            <td class="text-green fw-bold">R$ {{ quote.suggested_price|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if is_paginated %}
+            <div class="pagination-wrapper">
+                <nav class="pagination" aria-label="Paginação">
+                    {% if page_obj.has_previous %}
+                        <a href="?page=1" class="btn btn-ghost btn-sm" aria-label="Primeira página">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="17 18 11 12 17 6"/>
+                                <polyline points="7 18 11 12 7 6"/>
+                            </svg>
+                        </a>
+                        <a href="?page={{ page_obj.previous_page_number }}" class="btn btn-ghost btn-sm" aria-label="Página anterior">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="15 18 9 12 15 6"/>
+                            </svg>
+                        </a>
+                    {% endif %}
+
+                    <span class="pagination-info">
+                        Página {{ page_obj.number }} de {{ paginator.num_pages }}
+                    </span>
+
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" class="btn btn-ghost btn-sm" aria-label="Próxima página">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="9 18 15 12 9 6"/>
+                            </svg>
+                        </a>
+                        <a href="?page={{ paginator.num_pages }}" class="btn btn-ghost btn-sm" aria-label="Última página">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <polyline points="7 18 13 12 7 6"/>
+                                <polyline points="17 18 13 12 17 6"/>
+                            </svg>
+                        </a>
+                    {% endif %}
+                </nav>
+            </div>
+            {% endif %}
+        {% else %}
+            <div class="empty-state">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                    <polyline points="14 2 14 8 20 8"/>
+                    <line x1="16" y1="13" x2="8" y2="13"/>
+                    <line x1="16" y1="17" x2="8" y2="17"/>
+                    <polyline points="10 9 9 9 8 9"/>
+                </svg>
+                <h3>Nenhuma cotação calculada</h3>
+                <p>Crie sua primeira cotação para viagens particulares.</p>
+                <a href="{% url 'earnings:private_quote_create' %}" class="btn btn-primary mt-4">Nova Cotação</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

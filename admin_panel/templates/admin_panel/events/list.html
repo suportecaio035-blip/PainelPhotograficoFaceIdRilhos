@@ -1,0 +1,167 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}Eventos - {{ SITE_NAME }}{% endblock %}
+
+{% block page_title %}Eventos{% endblock %}
+
+{% block content %}
+<div data-enter>
+    <!-- Header -->
+    <div class="admin-page-header">
+        <h1><i class="bi bi-calendar-event me-2"></i>Eventos</h1>
+        <a href="{% url 'admin_panel:event_create' %}" class="btn btn-warning">
+            <i class="bi bi-plus-circle me-2"></i>Novo Evento
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <form class="filter-form row g-3" method="get">
+        <div class="col-md-4">
+            <label for="id_q" class="form-label visually-hidden">Buscar</label>
+            <input type="text" name="q" id="id_q" class="form-control" placeholder="Buscar eventos..." value="{{ search_query }}">
+        </div>
+        <div class="col-md-3">
+            <select name="status" id="id_status" class="form-select">
+                <option value="">Todos os status</option>
+                {% for value, label in status_choices %}
+                <option value="{{ value }}" {% if value == current_status %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-warning w-100">
+                <i class="bi bi-funnel me-1"></i>Filtrar
+            </button>
+        </div>
+        <div class="col-md-1">
+            <a href="{% url 'admin_panel:event_list' %}" class="btn btn-ghost w-100" title="Limpar filtros">
+                <i class="bi bi-x-circle"></i>
+            </a>
+        </div>
+    </form>
+
+    <!-- Events Table -->
+    <div class="card">
+        <div class="card-body p-0">
+            {% if events %}
+                <div class="table-responsive">
+                    <table class="admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Evento</th>
+                                <th>Fotógrafo</th>
+                                <th>Data</th>
+                                <th>Status</th>
+                                <th>Fotos</th>
+                                <th>Pedidos</th>
+                                <th>Receita</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in events %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center gap-3">
+                                        {% if event.cover_image %}
+                                            <img src="{{ event.cover_image.preview_url }}" alt="" class="rounded" style="width: 48px; height: 48px; object-fit: cover;">
+                                        {% else %}
+                                            <div class="skeleton-avatar"></div>
+                                        {% endif %}
+                                        <div>
+                                            <div class="fw-semibold">{{ event.title }}</div>
+                                            <small class="text-muted">{{ event.description|truncatechars:50|default:"Sem descrição" }}</small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    {{ event.photographer.get_short_name|default:event.photographer.email }}
+                                </td>
+                                <td>{{ event.event_date|date:"d/m/Y" }}</td>
+                                <td>
+                                    <span class="badge-status badge-{{ event.status }}">{{ event.get_status_display }}</span>
+                                </td>
+                                <td>{{ event.photos_count }}</td>
+                                <td>{{ event.orders_count }}</td>
+                                <td class="fw-semibold text-success">
+                                    R$ {% widthratio event.orders_count 1 1|mul:event.price_per_photo|floatformat:2 %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'admin_panel:event_update' event.pk %}" class="btn btn-ghost" title="Editar">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        {% if event.status == 'published' %}
+                                        <form action="{% url 'admin_panel:event_unpublish' event.pk %}" method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-ghost" title="Despublicar">
+                                                <i class="bi bi-eye-slash"></i>
+                                            </button>
+                                        </form>
+                                        {% else %}
+                                        <form action="{% url 'admin_panel:event_publish' event.pk %}" method="post" class="d-inline">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-ghost" title="Publicar">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                        </form>
+                                        {% endif %}
+                                        <a href="{% url 'admin_panel:event_delete' event.pk %}" class="btn btn-ghost text-danger" title="Excluir">
+                                            <i class="bi bi-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                {% if is_paginated %}
+                <div class="card-footer d-flex justify-content-between align-items-center">
+                    <div class="text-muted small">
+                        Página {{ page_obj.number }} de {{ paginator.num_pages }} ({{ paginator.count }} eventos)
+                    </div>
+                    <nav aria-label="Paginação">
+                        <ul class="pagination pagination-sm mb-0">
+                            {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">Anterior</a>
+                            </li>
+                            {% endif %}
+                            {% for num in paginator.page_range %}
+                                {% if page_obj.number == num %}
+                                <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                                {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}{% if current_status %}&status={{ current_status }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">{{ num }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if current_status %}&status={{ current_status }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}">Próxima</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="admin-empty">
+                    <i class="bi bi-calendar-x"></i>
+                    <h5 class="mt-3">Nenhum evento encontrado</h5>
+                    <p class="text-muted">{% if search_query or current_status %}Tente ajustar os filtros.{% else %}Comece criando seu primeiro evento.{% endif %}</p>
+                    {% if not search_query and not current_status %}
+                    <a href="{% url 'admin_panel:event_create' %}" class="btn btn-warning mt-2">
+                        <i class="bi bi-plus-circle me-1"></i>Criar Evento
+                    </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

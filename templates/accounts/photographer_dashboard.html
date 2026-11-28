@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Painel do Fotógrafo - {{ SITE_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<nav class="container" aria-label="Breadcrumb" style="padding-top: var(--gw-space-3); padding-bottom: var(--gw-space-2);">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Eventos</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Painel</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+        <div>
+            <h1 class="fw-bold mb-1">Painel do Fotógrafo</h1>
+            <p class="text-muted mb-0">Gerencie seus eventos e acompanhe vendas</p>
+        </div>
+        <a href="{% url 'events:event_create' %}" class="btn btn-warning">
+            <i class="bi bi-plus-circle me-2"></i>Novo Evento
+        </a>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-3">
+            <div class="card border-warning h-100 stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-warning text-dark mb-2">
+                        <i class="bi bi-calendar-event" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-warning">{{ total_events }}</h3>
+                    <p class="text-muted mb-0">Eventos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-success h-100 stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-success mb-2">
+                        <i class="bi bi-globe2" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-success">{{ published_events }}</h3>
+                    <p class="text-muted mb-0">Publicados</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-info h-100 stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-info mb-2">
+                        <i class="bi bi-images" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 class="fw-bold text-info">{{ total_photos }}</h3>
+                    <p class="text-muted mb-0">Fotos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card border-secondary h-100 stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon bg-secondary mb-2">
+                        <i class="bi bi-bag" style="font-size: 1.5rem;"></i>
+                    </div>
+                    <h3 class="fw-bold">{{ recent_orders|length }}</h3>
+                    <p class="text-muted mb-0">Pedidos Recentes</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Events Table -->
+    <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Meus Eventos</h5>
+            <a href="{% url 'events:event_create' %}" class="btn btn-sm btn-outline-warning">
+                <i class="bi bi-plus me-1"></i>Criar
+            </a>
+        </div>
+        <div class="card-body p-0">
+            {% if events %}
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Evento</th>
+                                <th>Data</th>
+                                <th>Fotos</th>
+                                <th>Status</th>
+                                <th>Publicado</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in events %}
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if event.cover_image %}
+                                                <img src="{{ event.cover_image.preview_url }}" alt="" class="rounded me-3" style="width: 48px; height: 48px; object-fit: cover;">
+                                            {% else %}
+                                                <div class="bg-secondary rounded me-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                                                    <i class="bi bi-camera text-muted"></i>
+                                                </div>
+                                            {% endif %}
+                                            <div>
+                                                <div class="fw-medium">{{ event.title }}</div>
+                                                <small class="text-muted">{{ event.description|truncatechars:50 }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ event.event_date|date:"d/m/Y" }}</td>
+                                    <td>{{ event.photo_count }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ event.processing_status|default:'secondary' }}">
+                                            {{ event.get_processing_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if event.is_published %}
+                                            <span class="badge bg-success"><i class="bi bi-check me-1"></i>Sim</span>
+                                        {% else %}
+                                            <span class="badge bg-secondary"><i class="bi bi-x me-1"></i>Não</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <div class="btn-group btn-group-sm" role="group" aria-label="Ações do evento">
+                                            <a href="{% url 'events:event_detail' event.pk %}" class="btn btn-outline-light" title="Ver evento" aria-label="Ver evento {{ event.title }}">
+                                                <i class="bi bi-eye"></i>
+                                            </a>
+                                            <a href="{% url 'photos:photo_list' event.pk %}" class="btn btn-outline-info" title="Ver fotos" aria-label="Ver fotos do evento {{ event.title }}">
+                                                <i class="bi bi-images"></i>
+                                            </a>
+                                            <a href="{% url 'photos:photo_upload' event.pk %}" class="btn btn-outline-primary" title="Upload de fotos" aria-label="Enviar fotos para {{ event.title }}">
+                                                <i class="bi bi-upload"></i>
+                                            </a>
+                                            <a href="{% url 'events:event_update' event.pk %}" class="btn btn-outline-warning" title="Editar" aria-label="Editar evento {{ event.title }}">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                            {% if not event.is_published %}
+                                                <a href="{% url 'events:event_publish' event.pk %}" class="btn btn-outline-success" title="Publicar" aria-label="Publicar evento {{ event.title }}">
+                                                    <i class="bi bi-globe"></i>
+                                                </a>
+                                            {% else %}
+                                                <a href="{% url 'events:event_unpublish' event.pk %}" class="btn btn-outline-secondary" title="Despublicar" aria-label="Despublicar evento {{ event.title }}">
+                                                    <i class="bi bi-globe2"></i>
+                                                </a>
+                                            {% endif %}
+                                            <!-- Facial Recognition Toggle -->
+                                            <form action="{% url 'events:event_facial_toggle' event.pk %}" method="post" class="d-inline" onsubmit="return confirmFacialToggle(this, event)">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="facial_recognition_password" value="31915">
+                                                {% if event.facial_recognition_enabled %}
+                                                    <button type="submit" class="btn btn-outline-warning" title="Desativar reconhecimento facial (senha: 31915)" aria-label="Desativar reconhecimento facial">
+                                                        <i class="bi bi-face"></i>
+                                                    </button>
+                                                {% else %}
+                                                    <button type="submit" class="btn btn-outline-secondary" title="Ativar reconhecimento facial (senha: 31915)" aria-label="Ativar reconhecimento facial">
+                                                        <i class="bi bi-face"></i>
+                                                    </button>
+                                                {% endif %}
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-calendar-plus text-muted" style="font-size: 3rem;"></i>
+                    <h5 class="mt-3">Nenhum evento criado</h5>
+                    <p class="text-muted">Comece criando seu primeiro evento fotográfico.</p>
+                    <a href="{% url 'events:event_create' %}" class="btn btn-warning mt-2">
+                        <i class="bi bi-plus-circle me-2"></i>Criar Evento
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Recent Orders -->
+    {% if recent_orders %}
+        <div class="card mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">Pedidos Recentes</h5>
+                <a href="{% url 'orders:order_list' %}" class="btn btn-sm btn-outline-light">Ver todos</a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-dark table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>Pedido</th>
+                                <th>Cliente</th>
+                                <th>Evento</th>
+                                <th>Itens</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Data</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in recent_orders %}
+                                <tr>
+                                    <td><code>{{ order.id }}</code></td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>{{ order.event.title }}</td>
+                                    <td>{{ order.items.count }}</td>
+                                    <td>{{ order.total_amount|floatformat:2 }}</td>
+                                    <td><span class="badge bg-{{ order.get_status_badge_class }}">{{ order.get_status_display }}</span></td>
+                                    <td>{{ order.created_at|date:"d/m/Y H:i" }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function confirmFacialToggle(form, event) {
+    const isEnabled = form.querySelector('button[type="submit"]').classList.contains('btn-outline-warning');
+    const action = isEnabled ? 'desativar' : 'ativar';
+    const message = `Tem certeza que deseja ${action} o reconhecimento facial para este evento?\n\n` +
+        `Quando ${action === 'desativar' ? 'desativado' : 'ativado'}, ` +
+        `o evento ${action === 'desativar' ? 'usará galeria de pastas' : 'usará busca facial por selfie'}.`;
+
+    if (confirm(message)) {
+        return true;
+    }
+    return false;
+}
+</script>
+
+<style>
+.stat-card {
+    transition: transform var(--gw-transition-base), box-shadow var(--gw-transition-base), border-color var(--gw-transition-base);
+}
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--gw-shadow-lg);
+}
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: var(--gw-radius-lg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+</style>
+{% endblock %}

@@ -1,0 +1,142 @@
+<nav class="navbar navbar-expand-lg" role="navigation" aria-label="Navegação principal">
+    <div class="container navbar-container">
+        <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'events:event_list' %}" aria-label="{{ SITE_NAME }} - Início">
+            <i class="bi bi-camera-video text-warning" style="font-size: 1.5rem;" aria-hidden="true"></i>
+            <span class="fw-bold">{{ SITE_NAME }}</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Alternar navegação">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav me-auto mb-0">
+                {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link{% if request.resolver_match.url_name == 'event_list' %} active{% endif %}" href="{% url 'events:event_list' %}">
+                            <i class="bi bi-images me-1" aria-hidden="true"></i>Eventos
+                        </a>
+                    </li>
+
+                    {% if user.is_photographer or user.is_admin %}
+                        <li class="nav-item">
+                            <a class="nav-link{% if 'dashboard' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'accounts:photographer_dashboard' %}">
+                                <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Painel
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% if user.is_superuser %}
+                        <li class="nav-item">
+                            <a class="nav-link" href="{% url 'admin:index' %}">
+                                <i class="bi bi-gear me-1" aria-hidden="true"></i>Admin Django
+                            </a>
+                        </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+
+            <ul class="navbar-nav ms-auto align-items-center gap-2">
+                <!-- Theme Toggle -->
+                <li class="nav-item">
+                    <button class="theme-toggle" id="theme-toggle" aria-label="Alternar tema" title="Alternar tema">
+                        <i class="bi bi-sun-fill sun-icon" aria-hidden="true"></i>
+                        <i class="bi bi-moon-fill moon-icon" aria-hidden="true"></i>
+                    </button>
+                </li>
+
+                {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <div class="avatar-sm bg-military d-flex align-items-center justify-content-center rounded-circle">
+                                <span class="fw-bold text-white">{{ user.get_short_name|default:user.email|first|upper }}</span>
+                            </div>
+                            <span class="d-none d-md-inline">{{ user.get_short_name|default:user.email }}</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end" role="menu" style="min-width: 240px;">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'accounts:profile' %}" role="menuitem">
+                                    <i class="bi bi-person"></i>Perfil
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'orders:order_list' %}" role="menuitem">
+                                    <i class="bi bi-bag"></i>Meus Pedidos
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'privacy:data_request' %}" role="menuitem">
+                                    <i class="bi bi-shield-lock"></i>Privacidade
+                                </a>
+                            </li>
+                            {% if user.is_photographer or user.is_admin %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'admin_panel:dashboard' %}" role="menuitem">
+                                    <i class="bi bi-layout-sidebar"></i>Painel do Site
+                                </a>
+                            </li>
+                            {% endif %}
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form action="{% url 'account_logout' %}" method="post" class="d-inline w-100">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item dropdown-item-danger w-100 text-start" role="menuitem">
+                                        <i class="bi bi-box-arrow-right me-2"></i>Sair
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
+                    </li>
+                {% else %}
+                    <li class="nav-item d-none d-sm-block">
+                        <a class="nav-link" href="{% url 'account_login' %}">Entrar</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="btn btn-primary" href="{% url 'account_signup' %}">
+                            <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
+                            <span class="d-none d-sm-inline">Cadastrar</span>
+                        </a>
+                    </li>
+                    {% if request.resolver_match.url_name in 'account_login,account_signup' or request.path == '/' %}
+                    <li class="nav-item d-none d-md-block">
+                        <a class="btn btn-outline-warning" href="{% url 'admin_photographer_login' %}">
+                            <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Administrador
+                        </a>
+                    </li>
+                    {% endif %}
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<style>
+.skip-link {
+    position: absolute;
+    top: -100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--gw-accent-amber);
+    color: #000;
+    padding: var(--gw-space-2) var(--gw-space-4);
+    border-radius: var(--gw-radius-md);
+    font-weight: 600;
+    z-index: var(--gw-z-tooltip);
+    transition: top var(--gw-transition-fast);
+}
+.skip-link:focus {
+    top: var(--gw-space-4);
+    outline: none;
+}
+
+.avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: 0.875rem;
+}
+
+.nav-link i {
+    font-size: 1rem;
+}
+</style>

@@ -1,0 +1,340 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard - {{ SITE_NAME }}{% endblock %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<div data-enter>
+    <!-- Stats Grid -->
+    <div class="row g-4 mb-6">
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="stat-label">Eventos Totais</div>
+                        <div class="stat-value">{{ total_events }}</div>
+                        <div class="stat-change positive">
+                            <i class="bi bi-arrow-up"></i> {{ published_events }} publicados
+                        </div>
+                    </div>
+                    <div class="stat-icon" style="background: linear-gradient(135deg, var(--gw-info), var(--gw-success));">
+                        <i class="bi bi-calendar-event"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="stat-label">Fotos</div>
+                        <div class="stat-value">{{ total_photos }}</div>
+                        <div class="stat-change positive">
+                            <i class="bi bi-arrow-up"></i> {{ published_photos }} publicadas
+                        </div>
+                    </div>
+                    <div class="stat-icon" style="background: linear-gradient(135deg, var(--gw-accent-amber), var(--gw-warning));">
+                        <i class="bi bi-images"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="stat-label">Pedidos</div>
+                        <div class="stat-value">{{ total_orders }}</div>
+                        <div class="stat-change {% if pending_orders > 0 %}negative{% else %}positive{% endif %}">
+                            {% if pending_orders > 0 %}
+                                <i class="bi bi-exclamation-triangle"></i> {{ pending_orders }} pendentes
+                            {% else %}
+                                <i class="bi bi-check-circle"></i> Todos processados
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="stat-icon" style="background: linear-gradient(135deg, var(--gw-success), var(--gw-info));">
+                        <i class="bi bi-cart-check"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="stat-card">
+                <div class="d-flex align-items-start justify-content-between">
+                    <div>
+                        <div class="stat-label">Receita Total</div>
+                        <div class="stat-value">R$ {{ total_revenue|floatformat:2 }}</div>
+                        <div class="stat-change positive">
+                            <i class="bi bi-currency-dollar"></i> Pedidos concluídos
+                        </div>
+                    </div>
+                    <div class="stat-icon" style="background: linear-gradient(135deg, var(--gw-success), var(--gw-accent-amber));">
+                        <i class="bi bi-graph-up"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts & Recent Activity -->
+    <div class="row g-4">
+        <!-- Revenue Chart -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-graph-up me-2"></i>Receita - Últimos 30 dias</h5>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-lightning me-2"></i>Ações Rápidas</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{% url 'admin_panel:event_create' %}" class="btn btn-warning">
+                            <i class="bi bi-plus-circle me-2"></i>Criar Evento
+                        </a>
+                        <a href="{% url 'admin_panel:event_list' %}" class="btn btn-outline-warning">
+                            <i class="bi bi-calendar-event me-2"></i>Gerenciar Eventos
+                        </a>
+                        <a href="{% url 'admin_panel:photo_list' %}" class="btn btn-outline-warning">
+                            <i class="bi bi-images me-2"></i>Gerenciar Fotos
+                        </a>
+                        <a href="{% url 'admin_panel:order_list' %}" class="btn btn-outline-warning">
+                            <i class="bi bi-cart-check me-2"></i>Ver Pedidos
+                        </a>
+                        <a href="{% url 'admin_panel:sales_report' %}" class="btn btn-outline-warning">
+                            <i class="bi bi-graph-up me-2"></i>Relatório de Vendas
+                        </a>
+                        {% if user.is_superuser %}
+                        <a href="{% url 'admin_panel:django_admin_redirect' %}" class="btn btn-ghost" target="_blank">
+                            <i class="bi bi-gear me-2"></i>Django Admin
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Events & Orders -->
+    <div class="row g-4 mt-4">
+        <!-- Recent Events -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Eventos Recentes</h5>
+                    <a href="{% url 'admin_panel:event_list' %}" class="btn btn-sm btn-ghost">Ver todos</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_events %}
+                        <div class="table-responsive">
+                            <table class="admin-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Evento</th>
+                                        <th>Data</th>
+                                        <th>Status</th>
+                                        <th>Fotos</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for event in recent_events %}
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">{{ event.title }}</div>
+                                            <small class="text-muted">{{ event.photographer.get_short_name|default:event.photographer.email }}</small>
+                                        </td>
+                                        <td>{{ event.event_date|date:"d/m/Y" }}</td>
+                                        <td>
+                                            <span class="badge-status badge-{{ event.status }}">{{ event.get_status_display }}</span>
+                                        </td>
+                                        <td>{{ event.photos_count }}</td>
+                                        <td>
+                                            <a href="{% url 'admin_panel:event_update' event.pk %}" class="btn btn-sm btn-ghost" title="Editar">
+                                                <i class="bi bi-pencil"></i>
+                                            </a>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="admin-empty">
+                            <i class="bi bi-calendar-x"></i>
+                            <h5 class="mt-3">Nenhum evento</h5>
+                            <p class="text-muted">Comece criando seu primeiro evento.</p>
+                            <a href="{% url 'admin_panel:event_create' %}" class="btn btn-warning mt-2">
+                                <i class="bi bi-plus-circle me-1"></i>Criar Evento
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Orders -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="bi bi-cart-check me-2"></i>Pedidos Recentes</h5>
+                    <a href="{% url 'admin_panel:order_list' %}" class="btn btn-sm btn-ghost">Ver todos</a>
+                </div>
+                <div class="card-body p-0">
+                    {% if recent_orders %}
+                        <div class="table-responsive">
+                            <table class="admin-table mb-0">
+                                <thead>
+                                    <tr>
+                                        <th>Pedido</th>
+                                        <th>Cliente</th>
+                                        <th>Evento</th>
+                                        <th>Valor</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for order in recent_orders %}
+                                    <tr>
+                                        <td>
+                                            <code class="text-muted">{{ order.pk }}</code>
+                                        </td>
+                                        <td>{{ order.customer.get_short_name|default:order.customer.email }}</td>
+                                        <td>{{ order.event.title }}</td>
+                                        <td class="fw-semibold">R$ {{ order.total_amount|floatformat:2 }}</td>
+                                        <td>
+                                            <span class="badge-status badge-{{ order.status }}">{{ order.get_status_display }}</span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    {% else %}
+                        <div class="admin-empty">
+                            <i class="bi bi-cart-x"></i>
+                            <h5 class="mt-3">Nenhum pedido</h5>
+                            <p class="text-muted">Pedidos aparecerão aqui quando clientes comprarem.</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Revenue Chart
+    const ctx = document.getElementById('revenueChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels|safe }},
+                datasets: [{
+                    label: 'Receita (R$)',
+                    data: {{ chart_data|safe }},
+                    borderColor: 'var(--gw-accent-amber)',
+                    backgroundColor: 'rgba(212, 160, 66, 0.1)',
+                    fill: true,
+                    tension: 0.4,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: 'var(--gw-accent-amber)',
+                    pointBorderColor: 'var(--gw-bg)',
+                    pointBorderWidth: 2
+                }, {
+                    label: 'Pedidos',
+                    data: {{ chart_counts|safe }},
+                    borderColor: 'var(--gw-info)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    fill: false,
+                    tension: 0.4,
+                    pointRadius: 3,
+                    pointHoverRadius: 5,
+                    pointBackgroundColor: 'var(--gw-info)',
+                    yAxisID: 'y1'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: {
+                    mode: 'index',
+                    intersect: false,
+                },
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: {
+                            color: 'var(--gw-text-muted)',
+                            usePointStyle: true,
+                            padding: 20
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'var(--gw-bg-card)',
+                        titleColor: 'var(--gw-text)',
+                        bodyColor: 'var(--gw-text)',
+                        borderColor: 'var(--gw-border)',
+                        borderWidth: 1,
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                if (context.datasetIndex === 0) {
+                                    return 'Receita: R$ ' + context.parsed.y.toFixed(2);
+                                }
+                                return 'Pedidos: ' + context.parsed.y;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: { color: 'var(--gw-border)' },
+                        ticks: { color: 'var(--gw-text-dark)' }
+                    },
+                    y: {
+                        type: 'linear',
+                        position: 'left',
+                        grid: { color: 'var(--gw-border)' },
+                        ticks: {
+                            color: 'var(--gw-text-dark)',
+                            callback: function(value) { return 'R$ ' + value; }
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        position: 'right',
+                        grid: { drawOnChartArea: false },
+                        ticks: { color: 'var(--gw-text-dark)' }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

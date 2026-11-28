@@ -1,0 +1,449 @@
+{% extends 'earnings/base.html' %}
+{% load static %}
+
+{% block title %}Dashboard - GhostWire Earnings{% endblock %}
+
+{% block extra_head %}
+<style>
+    .stat-card { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .chart-container { height: 300px; }
+    .classification-badge { font-size: 0.875rem; font-weight: 600; padding: 0.375rem 0.75rem; border-radius: var(--radius-full); }
+    .classification-badge.good { background: var(--green-100); color: var(--green-700); }
+    .classification-badge.medium { background: var(--amber-100); color: var(--amber-700); }
+    .classification-badge.bad { background: var(--red-100); color: var(--red-700); }
+    .cost-breakdown-item { display: flex; align-items: center; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--border-color); }
+    .cost-breakdown-item:last-child { border-bottom: none; }
+    .cost-color { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .cost-info { flex: 1; min-width: 0; }
+    .cost-label { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .cost-value { font-size: 0.875rem; color: var(--muted); }
+    .cost-percent { font-weight: 600; color: var(--ink); white-space: nowrap; }
+    .progress-ring { transform: rotate(-90deg); }
+    .progress-ring-bg { fill: none; stroke: var(--border-color); stroke-width: 4; }
+    .progress-ring-fill { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; transition: stroke-dashoffset 1s ease; }
+    @media (prefers-reduced-motion: reduce) {
+        .progress-ring-fill { transition: none; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" data-enter="fade-up">
+    <div class="page-header-content">
+        <h1 class="page-title">Dashboard</h1>
+        <p class="page-subtitle">Visão geral dos seus ganhos deste mês</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'earnings:motorcycle_update' %}" class="btn btn-secondary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            </svg>
+            Configurar Moto
+        </a>
+        <a href="{% url 'earnings:ride_create' %}" class="btn btn-primary">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Nova Corrida
+        </a>
+    </div>
+</div>
+
+<!-- Cards de Resumo -->
+<div class="stats-grid" role="region" aria-label="Resumo do mês">
+    <article class="stat-card card" data-enter="fade-up" style="--delay: 0ms">
+        <div class="stat-icon stat-icon-green" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+            </svg>
+        </div>
+        <div class="stat-content">
+            <span class="stat-label">Faturamento Bruto</span>
+            <span class="stat-value text-green">R$ {{ totals.gross|floatformat:2 }}</span>
+        </div>
+    </article>
+
+    <article class="stat-card card" data-enter="fade-up" style="--delay: 50ms">
+        <div class="stat-icon stat-icon-red" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+            </svg>
+        </div>
+        <div class="stat-content">
+            <span class="stat-label">Custos Operacionais</span>
+            <span class="stat-value text-red">R$ {{ totals.cost|floatformat:2 }}</span>
+        </div>
+    </article>
+
+    <article class="stat-card card" data-enter="fade-up" style="--delay: 100ms">
+        <div class="stat-icon stat-icon-blue" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="20" x2="18" y2="10"/>
+                <line x1="12" y1="20" x2="12" y2="4"/>
+                <line x1="6" y1="20" x2="6" y2="16"/>
+            </svg>
+        </div>
+        <div class="stat-content">
+            <span class="stat-label">Lucro Líquido</span>
+            <span class="stat-value text-blue">R$ {{ totals.profit|floatformat:2 }}</span>
+        </div>
+    </article>
+
+    <article class="stat-card card" data-enter="fade-up" style="--delay: 150ms">
+        <div class="stat-icon stat-icon-amber" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"/>
+                <polyline points="12 6 12 12 16 14"/>
+            </svg>
+        </div>
+        <div class="stat-content">
+            <span class="stat-label">Corridas no Mês</span>
+            <span class="stat-value">{{ totals.rides }}</span>
+        </div>
+    </article>
+</div>
+
+<!-- Métricas Principais -->
+<div class="grid grid-2" role="region" aria-label="Métricas principais">
+    <section class="card" data-enter="fade-up" style="--delay: 200ms">
+        <header class="card-header">
+            <h2 class="card-title">Desempenho por KM</h2>
+            <span class="classification-badge {{ month_class }}">{{ month_class_label }}</span>
+        </header>
+        <div class="card-body">
+            <div class="metrics-row">
+                <div class="metric">
+                    <span class="metric-value text-green">R$ {{ totals.avg_gross_per_km|floatformat:2 }}</span>
+                    <span class="metric-label">Faturamento/km</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value text-blue">{{ totals.avg_profit_per_km|floatformat:2 }}</span>
+                    <span class="metric-label">Lucro/km</span>
+                </div>
+            </div>
+            <div class="metric-target">
+                <span class="target-label">Meta: R$ {{ target_per_km|floatformat:2 }}/km</span>
+                <div class="progress-bar" role="progressbar" aria-valuenow="{{ totals.avg_profit_per_km|floatformat:0 }}" aria-valuemin="0" aria-valuemax="{{ target_per_km|floatformat:0 }}">
+                    <div class="progress-fill" style="width: {% widthratio totals.avg_profit_per_km target_per_km 100 %}%"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card" data-enter="fade-up" style="--delay: 250ms">
+        <header class="card-header">
+            <h2 class="card-title">Desempenho por Hora</h2>
+        </header>
+        <div class="card-body">
+            <div class="metrics-row">
+                <div class="metric">
+                    <span class="metric-value text-green">R$ {{ totals.avg_gross_per_hour|floatformat:2 }}</span>
+                    <span class="metric-label">Faturamento/hora</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-value text-blue">{{ totals.avg_profit_per_hour|floatformat:2 }}</span>
+                    <span class="metric-label">Lucro/hora</span>
+                </div>
+            </div>
+            <div class="metric-target">
+                <span class="target-label">Meta: R$ {{ target_per_hour|floatformat:2 }}/h</span>
+                <div class="progress-bar" role="progressbar" aria-valuenow="{{ totals.avg_profit_per_hour|floatformat:0 }}" aria-valuemin="0" aria-valuemax="{{ target_per_hour|floatformat:0 }}">
+                    <div class="progress-fill" style="width: {% widthratio totals.avg_profit_per_hour target_per_hour 100 %}%"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Gráfico + Breakdown -->
+<div class="grid grid-2" role="region" aria-label="Gráfico e detalhes">
+    <section class="card" data-enter="fade-up" style="--delay: 300ms">
+        <header class="card-header">
+            <h2 class="card-title">Últimos 7 Dias</h2>
+        </header>
+        <div class="card-body">
+            <div class="chart-container">
+                <canvas id="weeklyChart" aria-label="Gráfico de lucro e km dos últimos 7 dias"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <section class="card" data-enter="fade-up" style="--delay: 350ms">
+        <header class="card-header">
+            <h2 class="card-title">Custo Operacional por KM</h2>
+            <span class="badge badge-primary">R$ {{ motorcycle.cost_per_km|floatformat:2 }}/km</span>
+        </header>
+        <div class="card-body">
+            {% if cost_breakdown %}
+                <div class="cost-breakdown">
+                    {% for key, cost in cost_breakdown.items %}
+                        <div class="cost-breakdown-item">
+                            <div class="cost-color" style="background: {% cycle var(--green-500) var(--blue-500) var(--amber-500) var(--red-500) var(--purple-500) var(--pink-500) %};"></div>
+                            <div class="cost-info">
+                                <div class="cost-label">{{ cost.label }}</div>
+                                <div class="cost-value">R$ {{ cost.value|floatformat:2 }}/mês • R$ {{ cost.per_km|floatformat:2 }}/km</div>
+                            </div>
+                            <span class="cost-percent">{{ cost.pct }}%</span>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted text-center py-4">Configure sua moto para ver o detalhamento dos custos.</p>
+                <div class="text-center">
+                    <a href="{% url 'earnings:motorcycle_update' %}" class="btn btn-primary">Configurar Moto</a>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+</div>
+
+<!-- Projeções + Ações Rápidas -->
+<div class="grid grid-2" role="region" aria-label="Projeções e ações rápidas">
+    <section class="card" data-enter="fade-up" style="--delay: 400ms">
+        <header class="card-header">
+            <h2 class="card-title">Projeção Mensal</h2>
+        </header>
+        <div class="card-body">
+            <div class="projection-grid">
+                <div class="projection-item">
+                    <span class="projection-value text-green">R$ {{ monthly_proj.revenue|floatformat:2 }}</span>
+                    <span class="projection-label">Faturamento Projetado</span>
+                </div>
+                <div class="projection-item">
+                    <span class="projection-value text-red">R$ {{ monthly_proj.costs|floatformat:2 }}</span>
+                    <span class="projection-label">Custos Projetados</span>
+                </div>
+                <div class="projection-item highlight">
+                    <span class="projection-value text-blue">R$ {{ monthly_proj.profit|floatformat:2 }}</span>
+                    <span class="projection-label">Lucro Projetado</span>
+                </div>
+                <div class="projection-item">
+                    <span class="projection-value">{{ monthly_proj.km|floatformat:0 }} km</span>
+                    <span class="projection-label">Km Estimados</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="card" data-enter="fade-up" style="--delay: 450ms">
+        <header class="card-header">
+            <h2 class="card-title">Ações Rápidas</h2>
+        </header>
+        <div class="card-body">
+            <div class="quick-actions">
+                <a href="{% url 'earnings:ride_create' %}" class="quick-action-btn" data-enter="fade-up">
+                    <div class="quick-action-icon quick-action-green">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"/>
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                        </svg>
+                    </div>
+                    <span>Registrar Corrida</span>
+                </a>
+                <a href="{% url 'earnings:private_quote_create' %}" class="quick-action-btn" data-enter="fade-up" style="--delay: 50ms">
+                    <div class="quick-action-icon quick-action-blue">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                            <line x1="16" y1="13" x2="8" y2="13"/>
+                            <line x1="16" y1="17" x2="8" y2="17"/>
+                            <polyline points="10 9 9 9 8 9"/>
+                        </svg>
+                    </div>
+                    <span>Nova Cotação</span>
+                </a>
+                <a href="{% url 'earnings:cost_breakdown_create' %}" class="quick-action-btn" data-enter="fade-up" style="--delay: 100ms">
+                    <div class="quick-action-icon quick-action-amber">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="20" x2="12" y2="10"/>
+                            <line x1="18" y1="20" x2="18" y2="4"/>
+                            <line x1="6" y1="20" x2="6" y2="16"/>
+                        </svg>
+                    </div>
+                    <span>Adicionar Custo</span>
+                </a>
+                <a href="{% url 'earnings:notification_settings' %}" class="quick-action-btn" data-enter="fade-up" style="--delay: 150ms">
+                    <div class="quick-action-icon quick-action-purple">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                        </svg>
+                    </div>
+                    <span>Notificações</span>
+                </a>
+            </div>
+        </div>
+    </section>
+</div>
+
+<!-- Últimas Corridas -->
+<section class="card" data-enter="fade-up" style="--delay: 500ms">
+    <header class="card-header">
+        <h2 class="card-title">Últimas Corridas</h2>
+        <a href="{% url 'earnings:ride_list' %}" class="btn btn-ghost btn-sm">Ver todas</a>
+    </header>
+    <div class="card-body">
+        {% if recent_rides %}
+            <div class="table-responsive">
+                <table class="table" role="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Data/Hora</th>
+                            <th scope="col">Plataforma</th>
+                            <th scope="col">Distância</th>
+                            <th scope="col">Tempo</th>
+                            <th scope="col">Valor</th>
+                            <th scope="col">Lucro</th>
+                            <th scope="col">Classificação</th>
+                            <th scope="col">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ride in recent_rides %}
+                        <tr>
+                            <td>{{ ride.started_at|date:"d/m/Y H:i" }}</td>
+                            <td>
+                                <span class="badge badge-{{ ride.platform|lower }}">{{ ride.get_platform_display }}</span>
+                            </td>
+                            <td>{{ ride.distance_km|floatformat:2 }} km</td>
+                            <td>{{ ride.duration_min }} min</td>
+                            <td class="text-green fw-semibold">R$ {{ ride.gross_value|floatformat:2 }}</td>
+                            <td class="{% if ride.net_profit >= 0 %}text-blue{% else %}text-red{% endif %} fw-semibold">
+                                R$ {{ ride.net_profit|floatformat:2 }}
+                            </td>
+                            <td>
+                                <span class="classification-badge {{ ride.classification_km }}">
+                                    {{ ride.get_classification_km_display }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{% url 'earnings:ride_detail' ride.pk %}" class="btn btn-ghost btn-sm">Ver</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="text-muted text-center py-4">Nenhuma corrida registrada ainda.</p>
+            <div class="text-center">
+                <a href="{% url 'earnings:ride_create' %}" class="btn btn-primary">Registrar primeira corrida</a>
+            </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Cotações Recentes -->
+{% if recent_quotes %}
+<section class="card" data-enter="fade-up" style="--delay: 550ms">
+    <header class="card-header">
+        <h2 class="card-title">Cotações Recentes</h2>
+        <a href="{% url 'earnings:private_quote_list' %}" class="btn btn-ghost btn-sm">Ver todas</a>
+    </header>
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table" role="table">
+                <thead>
+                    <tr>
+                        <th scope="col">Data</th>
+                        <th scope="col">Viagem (km)</th>
+                        <th scope="col">Km Total</th>
+                        <th scope="col">Preço Sugerido</th>
+                        <th scope="col">Preço Mínimo</th>
+                        <th scope="col">Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for quote in recent_quotes %}
+                    <tr>
+                        <td>{{ quote.created_at|date:"d/m/Y H:i" }}</td>
+                        <td>{{ quote.trip_km|floatformat:2 }} km</td>
+                        <td>{{ quote.total_km|floatformat:2 }} km</td>
+                        <td class="text-green fw-semibold">R$ {{ quote.suggested_price|floatformat:2 }}</td>
+                        <td class="text-muted">R$ {{ quote.minimum_price|floatformat:2 }}</td>
+                        <td>
+                            <span class="badge badge-info">Calculada</span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Weekly Chart
+const weeklyCtx = document.getElementById('weeklyChart');
+if (weeklyCtx) {
+    const labels = {{ daily_labels|safe }};
+    const profitData = {{ daily_profit_data|safe }};
+    const kmData = {{ daily_km_data|safe }};
+
+    new Chart(weeklyCtx, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Lucro (R$)',
+                    data: profitData,
+                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                    borderColor: 'rgb(16, 185, 129)',
+                    borderWidth: 1,
+                    borderRadius: 6,
+                    yAxisID: 'y',
+                },
+                {
+                    label: 'Km',
+                    data: kmData,
+                    type: 'line',
+                    borderColor: 'rgb(59, 130, 246)',
+                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                    borderWidth: 2,
+                    fill: false,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointBackgroundColor: 'rgb(59, 130, 246)',
+                    yAxisID: 'y1',
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+                legend: { position: 'top', labels: { usePointStyle: true, padding: 16 } },
+                tooltip: { backgroundColor: 'rgba(17, 24, 39, 0.9)', padding: 12, titleFont: { size: 13 }, bodyFont: { size: 12 } }
+            },
+            scales: {
+                y: {
+                    type: 'linear',
+                    position: 'left',
+                    beginAtZero: true,
+                    grid: { color: 'rgba(0,0,0,0.05)' },
+                    ticks: { callback: v => 'R$ ' + v.toFixed(2) }
+                },
+                y1: {
+                    type: 'linear',
+                    position: 'right',
+                    beginAtZero: true,
+                    grid: { drawOnChartArea: false },
+                    ticks: { callback: v => v + ' km' }
+                },
+                x: { grid: { display: false } }
+            }
+        }
+    });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pagamento Pendente - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="mb-4">
+                <div class="spinner-border text-warning" role="status" style="width: 5rem; height: 5rem;">
+                    <span class="visually-hidden">Processando...</span>
+                </div>
+            </div>
+            <h1 class="fw-bold mb-3>Pagamento Pendente</h1>
+            <p class="lead text-muted mb-4">
+                Seu pagamento está sendo processado. Isso pode levar alguns minutos.
+            </p>
+            
+            <div class="card mb-4">
+                <div class="card-body text-start">
+                    <h6 class="fw-bold mb-3">O que acontece agora:</h6>
+                    <ul class="text-muted mb-0">
+                        <li>Para <strong>PIX</strong>: o pagamento é confirmado em segundos após o pagamento no app do banco.</li>
+                        <li>Para <strong>Cartão</strong>: a aprovação é geralmente imediata, mas pode levar alguns minutos.</li>
+                        <li>Para <strong>Boleto</strong>: a confirmação ocorre em até 2 dias úteis após o pagamento.</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                Você receberá um e-mail de confirmação assim que o pagamento for aprovado.
+                Também pode verificar o status em <a href="{% url 'orders:order_list' %}" class="text-warning">Meus Pedidos</a>.
+            </div>
+            
+            {% if order %}
+                <a href="{% url 'orders:order_detail' order.pk %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-eye me-1"></i>Ver Pedido
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

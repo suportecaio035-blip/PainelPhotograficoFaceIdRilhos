@@ -1,0 +1,222 @@
+{% extends 'earnings/base.html' %}
+{% load static %}
+
+{% block title %}Nova Cotação Particular - GhostWire Earnings{% endblock %}
+
+{% block content %}
+<div class="page-header" data-enter="fade-up">
+    <div class="page-header-content">
+        <h1 class="page-title">Nova Cotação Particular</h1>
+        <p class="page-subtitle">Calcule o preço ideal para viagens particulares</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'earnings:dashboard' %}" class="btn btn-ghost">Voltar ao Dashboard</a>
+    </div>
+</div>
+
+<section class="card" data-enter="fade-up" style="--delay: 100ms">
+    <div class="card-body">
+        <form method="post" class="form" novalidate id="quoteForm">
+            {% csrf_token %}
+
+            <div class="form-section">
+                <h3 class="form-section-title">Dados da Viagem</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.trip_km.id_for_label }}" class="form-label">{{ form.trip_km.label }}</label>
+                        {{ form.trip_km }}
+                        {% if form.trip_km.errors %}<span class="form-error">{{ form.trip_km.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.pickup_km.id_for_label }}" class="form-label">{{ form.pickup_km.label }}</label>
+                        {{ form.pickup_km }}
+                        {% if form.pickup_km.help_text %}<span class="form-hint">{{ form.pickup_km.help_text }}</span>{% endif %}
+                        {% if form.pickup_km.errors %}<span class="form-error">{{ form.pickup_km.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group form-check form-check-switch">
+                        {{ form.return_empty }}
+                        <label for="{{ form.return_empty.id_for_label }}" class="form-check-label">{{ form.return_empty.label }}</label>
+                        {% if form.return_empty.errors %}<span class="form-error">{{ form.return_empty.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.duration_min.id_for_label }}" class="form-label">{{ form.duration_min.label }}</label>
+                        {{ form.duration_min }}
+                        {% if form.duration_min.errors %}<span class="form-error">{{ form.duration_min.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.wait_min.id_for_label }}" class="form-label">{{ form.wait_min.label }}</label>
+                        {{ form.wait_min }}
+                        {% if form.wait_min.help_text %}<span class="form-hint">{{ form.wait_min.help_text }}</span>{% endif %}
+                        {% if form.wait_min.errors %}<span class="form-error">{{ form.wait_min.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.tolls_extras.id_for_label }}" class="form-label">{{ form.tolls_extras.label }}</label>
+                        {{ form.tolls_extras }}
+                        {% if form.tolls_extras.errors %}<span class="form-error">{{ form.tolls_extras.errors }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="form-section-title">Metas de Ganho</h3>
+                <p class="form-section-hint">Valores baseados na configuração da sua moto. Ajuste se necessário.</p>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.target_per_km.id_for_label }}" class="form-label">{{ form.target_per_km.label }}</label>
+                        {{ form.target_per_km }}
+                        {% if form.target_per_km.errors %}<span class="form-error">{{ form.target_per_km.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for "{{ form.target_per_hour.id_for_label }}" class="form-label">{{ form.target_per_hour.label }}</label>
+                        {{ form.target_per_hour }}
+                        {% if form.target_per_hour.errors %}<span class="form-error">{{ form.target_per_hour.errors }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'earnings:dashboard' %}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                    Calcular Cotação
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Resultado da Cotação (exibido após submit via JS) -->
+<section class="card" id="quoteResult" style="display: none;" data-enter="fade-up">
+    <header class="card-header">
+        <h2 class="card-title">Resultado da Cotação</h2>
+    </header>
+    <div class="card-body">
+        <div class="quote-result-grid">
+            <div class="quote-result-item highlight">
+                <span class="quote-result-label">Preço Sugerido</span>
+                <span class="quote-result-value text-green" id="resultSuggested">R$ 0,00</span>
+            </div>
+            <div class="quote-result-item">
+                <span class="quote-result-label">Preço Mínimo (cobre custos)</span>
+                <span class="quote-result-value text-red" id="resultMinimum">R$ 0,00</span>
+            </div>
+            <div class="quote-result-item">
+                <span class="quote-result-label">Km Total</span>
+                <span class="quote-result-value" id="resultTotalKm">0 km</span>
+            </div>
+            <div class="quote-result-item">
+                <span class="quote-result-label">Custo Operacional</span>
+                <span class="quote-result-value text-red" id="resultCost">R$ 0,00</span>
+            </div>
+        </div>
+
+        <div class="quote-breakdown">
+            <h4>Detalhamento</h4>
+            <dl class="detail-list" id="resultBreakdown">
+                <!-- Preenchido via JS -->
+            </dl>
+        </div>
+
+        <div class="form-actions">
+            <button type="button" class="btn btn-secondary" onclick="document.getElementById('quoteResult').style.display='none'; document.getElementById('quoteForm').reset();">
+                Nova Cotação
+            </button>
+        </div>
+    </div>
+</section>
+
+{% block extra_scripts %}
+<script>
+document.getElementById('quoteForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    const data = Object.fromEntries(formData);
+
+    // Calcular no frontend para feedback imediato
+    const tripKm = parseFloat(data.trip_km) || 0;
+    const pickupKm = parseFloat(data.pickup_km) || 0;
+    const returnEmpty = data.return_empty === 'on';
+    const tollsExtras = parseFloat(data.tolls_extras) || 0;
+    const targetPerKm = parseFloat(data.target_per_km) || 0;
+
+    // Buscar custo/km da moto (do contexto do template)
+    const costPerKm = {{ motorcycle.cost_per_km|floatformat:2 }};
+
+    // Km total = ida + volta (se volta vazia) + km até passageiro
+    let totalKm = tripKm + pickupKm;
+    if (returnEmpty) {
+        totalKm += tripKm;
+    }
+
+    // Custo operacional
+    const operationalCost = totalKm * costPerKm;
+
+    // Preço sugerido baseado na meta por km
+    const suggestedPrice = totalKm * targetPerKm + tollsExtras;
+
+    // Preço mínimo (só cobre custos)
+    const minimumPrice = operationalCost + tollsExtras;
+
+    // Exibir resultados
+    document.getElementById('resultSuggested').textContent = 'R$ ' + suggestedPrice.toFixed(2).replace('.', ',');
+    document.getElementById('resultMinimum').textContent = 'R$ ' + minimumPrice.toFixed(2).replace('.', ',');
+    document.getElementById('resultTotalKm').textContent = totalKm.toFixed(2).replace('.', ',') + ' km';
+    document.getElementById('resultCost').textContent = 'R$ ' + operationalCost.toFixed(2).replace('.', ',');
+
+    // Breakdown
+    const breakdown = document.getElementById('resultBreakdown');
+    breakdown.innerHTML = `
+        <div class="detail-item">
+            <dt>Km da viagem (ida)</dt>
+            <dd>${tripKm.toFixed(2).replace('.', ',')} km</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Km até passageiro</dt>
+            <dd>${pickupKm.toFixed(2).replace('.', ',')} km</dd>
+        </div>
+        ${returnEmpty ? `
+        <div class="detail-item">
+            <dt>Km volta vazia</dt>
+            <dd>${tripKm.toFixed(2).replace('.', ',')} km</dd>
+        </div>
+        ` : ''}
+        <div class="detail-item detail-total">
+            <dt><strong>Km Total</strong></dt>
+            <dd><strong>${totalKm.toFixed(2).replace('.', ',')} km</strong></dd>
+        </div>
+        <div class="detail-item">
+            <dt>Custo/km da moto</dt>
+            <dd>R$ ${costPerKm.toFixed(2).replace('.', ',')}</dd>
+        </div>
+        <div class="detail-item">
+            <dt>Custo operacional total</dt>
+            <dd class="text-red">R$ ${operationalCost.toFixed(2).replace('.', ',')}</dd>
+        </div>
+        ${tollsExtras > 0 ? `
+        <div class="detail-item">
+            <dt>Pedágios/Extras</dt>
+            <dd class="text-amber">R$ ${tollsExtras.toFixed(2).replace('.', ',')}</dd>
+        </div>
+        ` : ''}
+        <div class="detail-item detail-total">
+            <dt><strong>Preço Mínimo (custos + extras)</strong></dt>
+            <dd><strong class="text-red">R$ ${minimumPrice.toFixed(2).replace('.', ',')}</strong></dd>
+        </div>
+        <div class="detail-item">
+            <dt>Meta R$/km</dt>
+            <dd>R$ ${targetPerKm.toFixed(2).replace('.', ',')}</dd>
+        </div>
+        <div class="detail-item detail-total">
+            <dt><strong>Preço Sugerido (meta × km + extras)</strong></dt>
+            <dd><strong class="text-green">R$ ${suggestedPrice.toFixed(2).replace('.', ',')}</strong></dd>
+        </div>
+    `;
+
+    document.getElementById('quoteResult').style.display = 'block';
+    document.getElementById('quoteResult').scrollIntoView({ behavior: 'smooth' });
+});
+</script>
+{% endblock %}

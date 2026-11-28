@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Consentimento Biométrico - {{ event.title }} - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Consentimento para Reconhecimento Facial</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Dados Sensíveis:</strong> O reconhecimento facial trata <strong>dados biométricos</strong>, 
+                        classificados como <strong>dados pessoais sensíveis</strong> pela LGPD (Art. 5º, II).
+                    </div>
+                    
+                    <h5>O que será feito:</h5>
+                    <ul class="text-muted">
+                        <li>Sua selfie será enviada ao Amazon Rekognition para criar um vetor facial.</li>
+                        <li>Este vetor será comparado com os rostos indexados nas fotos do evento <strong>"{{ event.title }}"</strong>.</li>
+                        <li>Você receberá as fotos com similaridade acima de {{ FACE_SIMILARITY_THRESHOLD }}%.</li>
+                        <li>Resultados são <strong>probabilísticos</strong> — podem haver falsos positivos/negativos.</li>
+                    </ul>
+                    
+                    <h5 class="mt-3">Retenção e Exclusão:</h5>
+                    <ul class="text-muted">
+                        <li>Sua selfie (imagem) será excluída automaticamente em <strong>{{ SELFIE_RETENTION_DAYS }} dias</strong>.</li>
+                        <li>O vetor facial (dado biométrico) será excluído em <strong>{{ BIOMETRIC_RETENTION_DAYS }} dias</strong> sem uso.</li>
+                        <li>Você pode solicitar exclusão imediata a qualquer momento.</li>
+                    </ul>
+                    
+                    <h5 class="mt-3">Compartilhamento:</h5>
+                    <ul class="text-muted">
+                        <li>Amazon Web Services (Rekognition) — processamento facial.</li>
+                        <li>Transferência internacional com cláusulas contratuais padrão (SCCs).</li>
+                    </ul>
+                    
+                    <hr>
+                    
+                    {% if consent.is_valid %}
+                        <div class="alert alert-success">
+                            <i class="bi bi-check-circle me-2"></i>
+                            <strong>Consentimento já concedido</strong> em {{ consent.consented_at|date:"d/m/Y H:i" }} (v{{ consent.notice_version }}).
+                        </div>
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="withdraw">
+                            <button type="submit" class="btn btn-outline-danger">
+                                <i class="bi bi-x-circle me-2"></i>Retirar Consentimento
+                            </button>
+                        </form>
+                    {% else %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="give">
+                            
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="consent_terms" name="consent_terms" required>
+                                <label class="form-check-label" for="consent_terms">
+                                    Li a <a href="{% url 'privacy_policy' %}" target="_blank">Política de Privacidade</a> 
+                                    e <strong>consinto</strong> o tratamento dos meus dados biométricos para reconhecimento facial neste evento.
+                                </label>
+                            </div>
+                            
+                            <div class="form-check mb-3">
+                                <input type="checkbox" class="form-check-input" id="consent_storage" name="consent_storage">
+                                <label class="form-check-label" for="consent_storage">
+                                    Autorizo o armazenamento temporário da selfie ({{ SELFIE_RETENTION_DAYS }} dias) para auditoria (opcional).
+                                </label>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-check-circle me-2"></i>Dar Consentimento e Buscar Fotos
+                            </button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="text-center mt-3">
+                <a href="{% url 'events:event_public' event.pk %}" class="btn btn-outline-secondary">
+                    <i class="bi bi-arrow-left me-1"></i>Voltar ao Evento
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

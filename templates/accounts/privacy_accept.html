@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Aceitar Termos de Privacidade - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Termos de Privacidade e Consentimento</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle me-2"></i>
+                        <strong>Versão {{ privacy_version }}</strong> — Por favor, leia atentamente antes de aceitar.
+                    </div>
+                    
+                    <div class="mb-4" style="max-height: 400px; overflow-y: auto;">
+                        <h5>Resumo dos Pontos Principais</h5>
+                        <ul class="text-muted">
+                            <li><strong>Dados cadastrais:</strong> Nome, e-mail (para conta e login).</li>
+                            <li><strong>Dados biométricos (sensíveis):</strong> Selfie para reconhecimento facial — <strong>exige seu consentimento explícito</strong>.</li>
+                            <li><strong>Finalidade:</strong> Buscar suas fotos em eventos aos quais você participou.</li>
+                            <li><strong>Retenção:</strong> Selfie excluída em {{ SELFIE_RETENTION_DAYS }} dias; vetores faciais em {{ BIOMETRIC_RETENTION_DAYS }} dias.</li>
+                            <li><strong>Compartilhamento:</strong> Amazon Rekognition (processamento facial) e S3 (storage) — transferência internacional com proteção adequada.</li>
+                            <li><strong>Seus direitos:</strong> Acesso, correção, exclusão, portabilidade, revogação do consentimento a qualquer momento.</li>
+                        </ul>
+                        
+                        <hr class="border-secondary">
+                        
+                        <h5>Política Completa</h5>
+                        <p class="text-muted">
+                            Para a versão completa, acesse a 
+                            <a href="{% url 'privacy_policy' %}" target="_blank">Política de Privacidade</a>.
+                        </p>
+                    </div>
+                    
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="version" value="{{ privacy_version }}">
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="accept_terms" name="accept_terms" required>
+                            <label class="form-check-label" for="accept_terms">
+                                Li e concordo com a <a href="{% url 'privacy_policy' %}" target="_blank">Política de Privacidade</a> 
+                                e autorizo o tratamento dos meus dados biométricos para reconhecimento facial.
+                            </label>
+                        </div>
+                        
+                        <div class="form-check mb-3">
+                            <input type="checkbox" class="form-check-input" id="accept_marketing" name="accept_marketing">
+                            <label class="form-check-label" for="accept_marketing">
+                                Autorizo receber comunicações sobre novidades e promoções (opcional).
+                            </label>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-check-circle me-2"></i>Aceitar e Continuar
+                            </button>
+                            <a href="{% url 'events:event_list' %}" class="btn btn-outline-secondary">
+                                Voltar (não aceito no momento)
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

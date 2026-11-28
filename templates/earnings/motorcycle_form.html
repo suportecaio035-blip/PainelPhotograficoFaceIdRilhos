@@ -1,0 +1,108 @@
+{% extends 'earnings/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - GhostWire Earnings{% endblock %}
+
+{% block content %}
+<div class="page-header" data-enter="fade-up">
+    <div class="page-header-content">
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">Configure os dados da sua motocicleta para cálculos precisos</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'earnings:dashboard' %}" class="btn btn-ghost">Voltar ao Dashboard</a>
+    </div>
+</div>
+
+<section class="card" data-enter="fade-up" style="--delay: 100ms">
+    <div class="card-body">
+        <form method="post" class="form" novalidate>
+            {% csrf_token %}
+
+            <div class="form-section">
+                <h3 class="form-section-title">Dados da Motocicleta</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+                        {{ form.name }}
+                        {% if form.name.help_text %}<span class="form-hint">{{ form.name.help_text }}</span>{% endif %}
+                        {% if form.name.errors %}<span class="form-error">{{ form.name.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.vehicle_type.id_for_label }}" class="form-label">{{ form.vehicle_type.label }}</label>
+                        {{ form.vehicle_type }}
+                        {% if form.vehicle_type.help_text %}<span class="form-hint">{{ form.vehicle_type.help_text }}</span>{% endif %}
+                        {% if form.vehicle_type.errors %}<span class="form-error">{{ form.vehicle_type.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.license_plate.id_for_label }}" class="form-label">{{ form.license_plate.label }}</label>
+                        {{ form.license_plate }}
+                        {% if form.license_plate.help_text %}<span class="form-hint">{{ form.license_plate.help_text }}</span>{% endif %}
+                        {% if form.license_plate.errors %}<span class="form-error">{{ form.license_plate.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.year.id_for_label }}" class="form-label">{{ form.year.label }}</label>
+                        {{ form.year }}
+                        {% if form.year.help_text %}<span class="form-hint">{{ form.year.help_text }}</span>{% endif %}
+                        {% if form.year.errors %}<span class="form-error">{{ form.year.errors }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="form-section-title">Custos e Metas</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.cost_per_km.id_for_label }}" class="form-label">{{ form.cost_per_km.label }}</label>
+                        {{ form.cost_per_km }}
+                        {% if form.cost_per_km.help_text %}<span class="form-hint">{{ form.cost_per_km.help_text }}</span>{% endif %}
+                        {% if form.cost_per_km.errors %}<span class="form-error">{{ form.cost_per_km.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.min_tariff_per_km.id_for_label }}" class="form-label">{{ form.min_tariff_per_km.label }}</label>
+                        {{ form.min_tariff_per_km }}
+                        {% if form.min_tariff_per_km.help_text %}<span class="form-hint">{{ form.min_tariff_per_km.help_text }}</span>{% endif %}
+                        {% if form.min_tariff_per_km.errors %}<span class="form-error">{{ form.min_tariff_per_km.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.daily_goal.id_for_label }}" class="form-label">{{ form.daily_goal.label }}</label>
+                        {{ form.daily_goal }}
+                        {% if form.daily_goal.help_text %}<span class="form-hint">{{ form.daily_goal.help_text }}</span>{% endif %}
+                        {% if form.daily_goal.errors %}<span class="form-error">{{ form.daily_goal.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.work_days_per_week.id_for_label }}" class="form-label">{{ form.work_days_per_week.label }}</label>
+                        {{ form.work_days_per_week }}
+                        {% if form.work_days_per_week.help_text %}<span class="form-hint">{{ form.work_days_per_week.help_text }}</span>{% endif %}
+                        {% if form.work_days_per_week.errors %}<span class="form-error">{{ form.work_days_per_week.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.hours_online_per_day.id_for_label }}" class="form-label">{{ form.hours_online_per_day.label }}</label>
+                        {{ form.hours_online_per_day }}
+                        {% if form.hours_online_per_day.help_text %}<span class="form-hint">{{ form.hours_online_per_day.help_text }}</span>{% endif %}
+                        {% if form.hours_online_per_day.errors %}<span class="form-error">{{ form.hours_online_per_day.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.estimated_monthly_km.id_for_label }}" class="form-label">{{ form.estimated_monthly_km.label }}</label>
+                        {{ form.estimated_monthly_km }}
+                        {% if form.estimated_monthly_km.help_text %}<span class="form-hint">{{ form.estimated_monthly_km.help_text }}</span>{% endif %}
+                        {% if form.estimated_monthly_km.errors %}<span class="form-error">{{ form.estimated_monthly_km.errors }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'earnings:dashboard' %}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

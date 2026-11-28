@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pagamento Aprovado - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="mb-4">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+            </div>
+            <h1 class="fw-bold mb-3">Pagamento Aprovado!</h1>
+            <p class="lead text-muted mb-4">
+                Obrigado pela compra. Seu pagamento foi confirmado com sucesso.
+            </p>
+            
+            {% if order %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="fw-bold mb-3">Pedido #{{ order.pk }}</h5>
+                        <div class="row text-muted small">
+                            <div class="col-md-6">
+                                <strong>Evento:</strong> {{ order.event.title }}<br>
+                                <strong>Itens:</strong> {{ order.items.count }} foto{{ order.items.count|pluralize }}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>Total:</strong> R$ {{ order.total_amount|floatformat:2 }}<br>
+                                <strong>Data:</strong> {{ order.paid_at|date:"d/m/Y H:i" }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <a href="{% url 'orders:order_detail' order.pk %}" class="btn btn-warning btn-lg">
+                        <i class="bi bi-download me-2"></i>Acessar Downloads
+                    </a>
+                    <a href="{% url 'events:event_public' order.event.pk %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-search me-2"></i>Buscar Mais Fotos
+                    </a>
+                </div>
+            {% else %}
+                <a href="{% url 'orders:order_list' %}" class="btn btn-warning btn-lg">
+                    <i class="bi bi-bag me-2"></i>Ver Meus Pedidos
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

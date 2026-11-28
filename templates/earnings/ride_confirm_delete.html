@@ -1,0 +1,52 @@
+{% extends 'earnings/base.html' %}
+{% load static %}
+
+{% block title %}Confirmar Exclusão - GhostWire Earnings{% endblock %}
+
+{% block content %}
+<div class="page-header" data-enter="fade-up">
+    <div class="page-header-content">
+        <h1 class="page-title">Confirmar Exclusão</h1>
+        <p class="page-subtitle">Esta ação não pode ser desfeita</p>
+    </div>
+</div>
+
+<section class="card" data-enter="fade-up" style="--delay: 100ms">
+    <div class="card-body text-center">
+        <div class="delete-confirm-icon" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <polyline points="3 6 5 6 21 6"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+        </div>
+        <h2 class="delete-confirm-title">Excluir esta corrida?</h2>
+        <p class="delete-confirm-text">
+            A corrida de <strong>{{ object.get_platform_display }}</strong> em
+            <strong>{{ object.started_at|date:"d/m/Y H:i" }}</strong> será removida permanentemente.
+        </p>
+
+        <div class="delete-confirm-details">
+            <dl class="dl-horizontal">
+                <dt>Valor</dt>
+                <dd>R$ {{ object.gross_value|floatformat:2 }}</dd>
+                <dt>Distância</dt>
+                <dd>{{ object.distance_km|floatformat:2 }} km</dd>
+                <dt>Lucro</dt>
+                <dd class="{% if object.net_profit >= 0 %}text-blue{% else %}text-red{% endif %}">R$ {{ object.net_profit|floatformat:2 }}</dd>
+            </dl>
+        </div>
+
+        <form method="post" class="form-actions">
+            {% csrf_token %}
+            <a href="{% url 'earnings:ride_detail' object.pk %}" class="btn btn-secondary">Cancelar</a>
+            <button type="submit" class="btn btn-danger">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                </svg>
+                Confirmar Exclusão
+            </button>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+# GhostWire Photo - Dockerfile (Produção)
+FROM python:3.11-slim
+
+# Dependências do sistema
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    gcc \
+    libpq-dev \
+    libjpeg-dev \
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# Diretório de trabalho
+WORKDIR /app
+
+# Usuário não-root
+RUN groupadd -r appuser && useradd -r -g appuser appuser
+
+# Requirements
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Código
+COPY . .
+RUN chown -R appuser:appuser /app
+
+USER appuser
+
+# Coletar estáticos no build (cache layer)
+RUN python manage.py collectstatic --noinput || true
+
+EXPOSE 8000
+
+# Comando Gunicorn (sobrescrito no docker-compose)
+CMD ["gunicorn", "config.wsgi:application", "--bind", "0.0.0.0:8000", "--workers", "4", "--threads", "2", "--timeout", "120"]

@@ -1,0 +1,64 @@
+{% extends 'earnings/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - GhostWire Earnings{% endblock %}
+
+{% block content %}
+<div class="page-header" data-enter="fade-up">
+    <div class="page-header-content">
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">Adicione ou edite um item do seu custo operacional</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'earnings:cost_breakdown_list' %}" class="btn btn-ghost">Voltar à lista</a>
+    </div>
+</div>
+
+<section class="card" data-enter="fade-up" style="--delay: 100ms">
+    <div class="card-body">
+        <form method="post" class="form" novalidate>
+            {% csrf_token %}
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+                    {{ form.name }}
+                    {% if form.name.help_text %}<span class="form-hint">{{ form.name.help_text }}</span>{% endif %}
+                    {% if form.name.errors %}<span class="form-error">{{ form.name.errors }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.monthly_value.id_for_label }}" class="form-label">{{ form.monthly_value.label }}</label>
+                    {{ form.monthly_value }}
+                    {% if form.monthly_value.help_text %}<span class="form-hint">{{ form.monthly_value.help_text }}</span>{% endif %}
+                    {% if form.monthly_value.errors %}<span class="form-error">{{ form.monthly_value.errors }}</span>{% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.order.id_for_label }}" class="form-label">{{ form.order.label }}</label>
+                    {{ form.order }}
+                    {% if form.order.help_text %}<span class="form-hint">{{ form.order.help_text }}</span>{% endif %}
+                    {% if form.order.errors %}<span class="form-error">{{ form.order.errors }}</span>{% endif %}
+                </div>
+                {% if form.is_active %}
+                <div class="form-group form-check">
+                    {{ form.is_active }}
+                    <label for="{{ form.is_active.id_for_label }}" class="form-check-label">{{ form.is_active.label }}</label>
+                    {% if form.is_active.errors %}<span class="form-error">{{ form.is_active.errors }}</span>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'earnings:cost_breakdown_list' %}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    Salvar
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

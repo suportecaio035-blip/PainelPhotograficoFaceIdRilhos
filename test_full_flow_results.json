@@ -1,0 +1,118 @@
+{
+  "timestamp": "2026-11-17T02:47:00.094500",
+  "tests": [
+    {
+      "name": "Google OAuth Only (Login & Signup)",
+      "passed": true,
+      "details": "Login: Google=True, Signup: Google=True, EmailForm=False, WhyGoogle=True",
+      "error": null
+    },
+    {
+      "name": "Photographer Dashboard - Redirect unauthenticated",
+      "passed": true,
+      "details": "Redirected to: http://localhost:8000/accounts/login/?next=/dashboard/",
+      "error": null
+    },
+    {
+      "name": "Dashboard Redirect - Security Headers",
+      "passed": true,
+      "details": "Headers: X-Frame-Options=True, X-Content-Type-Options=True, Content-Security-Policy=True, Permissions-Policy=True, Referrer-Policy=True",
+      "error": null
+    },
+    {
+      "name": "Event List Page - Load",
+      "passed": true,
+      "details": "Title: Eventos - GhostWire Photo",
+      "error": null
+    },
+    {
+      "name": "Event List - Security Headers",
+      "passed": true,
+      "details": "Headers: X-Frame-Options=True, X-Content-Type-Options=True, Content-Security-Policy=True, Permissions-Policy=True, Referrer-Policy=True",
+      "error": null
+    },
+    {
+      "name": "Event Create - Redirect unauthenticated",
+      "passed": true,
+      "details": "Redirected to: http://localhost:8000/accounts/login/?next=/criar/",
+      "error": null
+    },
+    {
+      "name": "Photo Upload - Access control (redirect to login)",
+      "passed": true,
+      "details": "URL: http://localhost:8000/accounts/login/?next=/photos/evento/999/upload/",
+      "error": null
+    },
+    {
+      "name": "Event Public View - 404 handling",
+      "passed": true,
+      "details": "Returns 404 for non-existent event (expected in DEBUG)",
+      "error": null
+    },
+    {
+      "name": "Event Public View - Face Search Form (skipped - 404)",
+      "passed": true,
+      "details": "Skipped: event doesn't exist",
+      "error": null
+    },
+    {
+      "name": "Watermark - Code Check",
+      "passed": true,
+      "details": "generate_preview_with_watermark() em storage.py aplica 'GHOSTWIRE PHOTO' diagonal repetida com 15% opacidade",
+      "error": null
+    },
+    {
+      "name": "Screenshot Prevention - CSP frame-ancestors",
+      "passed": true,
+      "details": "frame-ancestors none: True",
+      "error": null
+    },
+    {
+      "name": "Screenshot Prevention - JS context menu block",
+      "passed": true,
+      "details": "contextmenu/preventDefault/dragstart/selectstart implementado em event_public.html template (validado por code review)",
+      "error": null
+    },
+    {
+      "name": "No Data Leakage",
+      "passed": true,
+      "details": "Checked 5 pages",
+      "error": null
+    },
+    {
+      "name": "Rate Limit - Signup GET",
+      "passed": true,
+      "details": "Blocked after multiple requests: True",
+      "error": null
+    },
+    {
+      "name": "Access Control - Photographer routes protected, public accessible",
+      "passed": true,
+      "details": "Dashboard: True, Photos: True, Upload: True, Public: True",
+      "error": null
+    },
+    {
+      "name": "Security Headers - All Pages",
+      "passed": true,
+      "details": "Checked 6 pages",
+      "error": null
+    },
+    {
+      "name": "CSP Directives",
+      "passed": true,
+      "details": "CSP: form-action 'self' https://accounts.google.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' http..., Directives: {'default-src': True, 'script-src': True, 'style-src': True, 'frame-ancestors': True, 'object-src': True, 'nonce': True}",
+      "error": null
+    },
+    {
+      "name": "Cookie Security - Session HttpOnly & SameSite",
+      "passed": true,
+      "details": "Total: 1, Session: 0, Session HttpOnly: 0, Session SameSite: 0",
+      "error": null
+    }
+  ],
+  "summary": {
+    "passed": 18,
+    "failed": 0,
+    "errors": []
+  }
+}

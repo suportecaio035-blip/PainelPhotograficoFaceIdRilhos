@@ -1,0 +1,116 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR" data-type="software" data-radius="soft" data-buttons="solid" data-motion="true">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="page-type" content="dashboard">
+    <meta name="site-kind" content="software">
+    <title>{% block title %}GhostWire Earnings{% endblock %}</title>
+    <meta name="description" content="Dashboard de ganhos para motociclistas de entrega">
+
+    <!-- Preconnect para fontes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- CSS Variables (Design System) -->
+    <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    <link rel="stylesheet" href="{% static 'earnings/css/earnings.css' %}">
+
+    <!-- Chart.js para gráficos -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
+
+    <!-- Navbar -->
+    <header class="navbar" role="banner">
+        <div class="container navbar-inner">
+            <a href="{% url 'earnings:dashboard' %}" class="navbar-brand" aria-label="GhostWire Earnings - Início">
+                <svg class="navbar-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                    <rect width="32" height="32" rx="8" fill="currentColor"/>
+                    <path d="M8 16L14 22L24 10" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="navbar-title">GhostWire Earnings</span>
+            </a>
+
+            <nav class="navbar-nav" role="navigation" aria-label="Navegação principal">
+                <ul class="navbar-list">
+                    <li><a href="{% url 'earnings:dashboard' %}" class="navbar-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+                    <li><a href="{% url 'earnings:ride_list' %}" class="navbar-link {% if 'ride' in request.resolver_match.url_name %}active{% endif %}">Corridas</a></li>
+                    <li><a href="{% url 'earnings:cost_breakdown_list' %}" class="navbar-link {% if 'cost_breakdown' in request.resolver_match.url_name %}active{% endif %}">Custos</a></li>
+                    <li><a href="{% url 'earnings:private_quote_list' %}" class="navbar-link {% if 'private_quote' in request.resolver_match.url_name %}active{% endif %}">Cotações</a></li>
+                    <li><a href="{% url 'earnings:notification_settings' %}" class="navbar-link {% if 'notification' in request.resolver_match.url_name %}active{% endif %}">Notificações</a></li>
+                </ul>
+            </nav>
+
+            <div class="navbar-actions">
+                {% if user.is_authenticated %}
+                    <div class="navbar-user">
+                        <span class="navbar-user-name">{{ user.name|default:user.email }}</span>
+                        <a href="{% url 'accounts:logout' %}" class="btn btn-ghost btn-sm dropdown-item-danger">Sair</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content" role="main">
+        {% if messages %}
+            <div class="messages-container" role="status" aria-live="polite">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible" data-enter="fade-up">
+                        {{ message }}
+                        <button type="button" class="alert-close" aria-label="Fechar">&times;</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <svg class="footer-logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+                        <rect width="32" height="32" rx="8" fill="currentColor"/>
+                        <path d="M8 16L14 22L24 10" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                    <p class="footer-tagline">Dashboard de ganhos para motociclistas</p>
+                </div>
+                <nav class="footer-nav" aria-label="Links úteis">
+                    <h4>Navegação</h4>
+                    <ul>
+                        <li><a href="{% url 'earnings:dashboard' %}">Dashboard</a></li>
+                        <li><a href="{% url 'earnings:ride_list' %}">Corridas</a></li>
+                        <li><a href="{% url 'earnings:cost_breakdown_list' %}">Custos</a></li>
+                        <li><a href="{% url 'earnings:private_quote_list' %}">Cotações</a></li>
+                    </ul>
+                </nav>
+                <div class="footer-contact">
+                    <h4>Contato</h4>
+                    <address>
+                        <p>São Paulo, SP</p>
+                        <p><a href="mailto:contato@ghostwire.example">contato@ghostwire.example</a></p>
+                    </address>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 GhostWire. Todos os direitos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{% static 'js/motion.js' %}"></script>
+    <script src="{% static 'earnings/js/earnings.js' %}"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

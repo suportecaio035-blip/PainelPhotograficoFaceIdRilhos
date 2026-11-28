@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Meu Perfil - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="mb-0">Meu Perfil</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.name.id_for_label }}" class="form-label">Nome Completo</label>
+                            {{ form.name }}
+                            {% if form.name.errors %}
+                                <div class="text-danger small mt-1">{{ form.name.errors }}</div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.email.id_for_label }}" class="form-label">E-mail</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                <div class="text-danger small mt-1">{{ form.email.errors }}</div>
+                            {% endif %}
+                            <div class="form-text">O e-mail é usado para login e notificações.</div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Perfil</label>
+                            <div class="form-control-plaintext">
+                                {% if user.is_admin %}
+                                    <span class="badge bg-danger">Administrador</span>
+                                {% elif user.is_photographer %}
+                                    <span class="badge bg-info">Fotógrafo</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Participante</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-warning">
+                                <i class="bi bi-save me-2"></i>Salvar Alterações
+                            </button>
+                            <a href="{% url 'account_change_password' %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-key me-2"></i>Alterar Senha
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <!-- Privacy Status -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0"><i class="bi bi-shield-lock me-2"></i>Privacidade</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Versão do Aviso de Privacidade Aceita</label>
+                        <div class="form-control-plaintext">
+                            {% if privacy_version %}
+                                <code>{{ privacy_version }}</code>
+                            {% else %}
+                                <span class="text-danger">Não aceito</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if user.last_privacy_acceptance %}
+                        <div class="mb-3">
+                            <label class="form-label">Aceito em</label>
+                            <div class="form-control-plaintext">{{ user.last_privacy_acceptance|date:"d/m/Y H:i" }}</div>
+                        </div>
+                    {% endif %}
+                    
+                    {% if privacy_version != '1.0' or not user.last_privacy_acceptance %}
+                        <a href="{% url 'accounts:privacy_accept' %}" class="btn btn-outline-warning">
+                            <i class="bi bi-file-text me-2"></i>Rever e Aceitar Termos
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Danger Zone -->
+            <div class="card mt-4 border-danger">
+                <div class="card-header bg-danger bg-opacity-25">
+                    <h5 class="mb-0 text-danger"><i class="bi bi-exclamation-triangle me-2"></i>Zona de Perigo</h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted small mb-3">
+                        A exclusão da conta remove seus dados pessoais. 
+                        Dados de pagamento e obrigações legais são mantidos conforme a lei.
+                    </p>
+                    <a href="{% url 'privacy:data_request' %}" class="btn btn-outline-danger">
+                        <i class="bi bi-trash me-2"></i>Solicitar Exclusão de Dados
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

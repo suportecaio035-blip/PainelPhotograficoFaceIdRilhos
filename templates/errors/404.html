@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Página Não Encontrada - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container d-flex align-items-center min-vh-100">
+    <div class="row w-100 justify-content-center">
+        <div class="col-md-6 text-center">
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="bi bi-search text-muted"></i>
+                </div>
+                <h1 class="display-1 text-muted fw-bold">404</h1>
+                <h2 class="empty-state-title">Página Não Encontrada</h2>
+                <p class="empty-state-text">
+                    A página que você procura não existe ou foi movida. Verifique o endereço ou navegue pelos eventos disponíveis.
+                </p>
+                <a href="{% url 'events:event_list' %}" class="btn btn-warning">
+                    <i class="bi bi-house me-2"></i>Voltar ao Início
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

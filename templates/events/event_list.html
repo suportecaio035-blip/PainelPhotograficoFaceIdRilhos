@@ -1,0 +1,310 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block page_type %}index{% endblock %}
+
+{% block title %}Eventos - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Encontre suas fotos em eventos publicados. Busca por reconhecimento facial.{% endblock %}
+
+{% block breadcrumb %}
+<nav class="container" aria-label="Breadcrumb" style="padding-top: var(--gw-space-3); padding-bottom: var(--gw-space-2);">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item active" aria-current="page">Eventos</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block extra_head %}
+<style>
+.hero-section {
+    padding: var(--gw-space-20) 0 var(--gw-space-12);
+}
+.hero-content {
+    max-width: 720px;
+}
+.hero-title {
+    font-size: var(--gw-text-5xl);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin-bottom: var(--gw-space-4);
+}
+.hero-title .highlight {
+    background: linear-gradient(90deg, var(--gw-text), var(--gw-accent-amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+.hero-subtitle {
+    font-size: var(--gw-text-xl);
+    color: var(--gw-text-muted);
+    margin-bottom: var(--gw-space-8);
+    line-height: 1.5;
+}
+.section-header {
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto var(--gw-space-10);
+}
+.section-title {
+    font-size: var(--gw-text-3xl);
+    font-weight: 700;
+    margin-bottom: var(--gw-space-3);
+}
+.section-subtitle {
+    color: var(--gw-text-muted);
+    font-size: var(--gw-text-lg);
+}
+.search-card {
+    background: var(--gw-bg-card);
+    border: 1px solid var(--gw-border);
+    border-radius: var(--gw-radius-2xl);
+    padding: var(--gw-space-6);
+    box-shadow: var(--gw-shadow-lg);
+}
+.search-input-wrapper {
+    position: relative;
+}
+.search-input {
+    background: var(--gw-bg-darker);
+    border: 2px solid var(--gw-border);
+    border-radius: var(--gw-radius-xl);
+    padding: var(--gw-space-4) var(--gw-space-5);
+    padding-left: var(--gw-space-12);
+    font-size: var(--gw-text-lg);
+    color: var(--gw-text);
+    width: 100%;
+    transition: all var(--gw-transition-base);
+}
+.search-input:focus {
+    border-color: var(--gw-accent-amber);
+    box-shadow: 0 0 0 4px var(--gw-accent-amber-dim);
+    outline: none;
+}
+.search-input::placeholder { color: var(--gw-text-dark); }
+.search-icon {
+    position: absolute;
+    left: var(--gw-space-5);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--gw-text-dark);
+    font-size: 1.25rem;
+    pointer-events: none;
+}
+.event-card {
+    background: var(--gw-bg-card);
+    border: 1px solid var(--gw-border);
+    border-radius: var(--gw-radius-2xl);
+    overflow: hidden;
+    transition: all var(--gw-transition-base);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.event-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--gw-shadow-xl);
+    border-color: var(--gw-accent-amber);
+}
+.event-card-image {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    transition: transform var(--gw-transition-slow);
+}
+.event-card:hover .event-card-image {
+    transform: scale(1.02);
+}
+.event-card-placeholder {
+    width: 100%;
+    height: 280px;
+    background: linear-gradient(135deg, var(--gw-bg-darker), var(--gw-military-green-dark));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.event-card-body {
+    padding: var(--gw-space-5);
+    display: flex;
+    flex-direction: column;
+    flex-grow: 1;
+}
+.event-card-title {
+    font-size: var(--gw-text-xl);
+    font-weight: 700;
+    margin-bottom: var(--gw-space-2);
+}
+.event-card-meta {
+    display: flex;
+    gap: var(--gw-space-4);
+    color: var(--gw-text-muted);
+    font-size: 0.875rem;
+    margin-bottom: var(--gw-space-4);
+}
+.event-card-meta i { margin-right: var(--gw-space-1); }
+.event-card-action {
+    margin-top: auto;
+}
+.event-card-action .btn { width: 100%; }
+.empty-state-illustration {
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto var(--gw-space-8);
+    opacity: 0.6;
+}
+
+/* Animation for hero */
+@media (prefers-reduced-motion: no-preference) {
+    .hero-title { animation: fadeUp 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .hero-subtitle { animation: fadeUp 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both 100ms; }
+    .search-card { animation: fadeUp 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both 200ms; }
+    .event-card { animation: fadeUp 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .event-card:nth-child(1) { animation-delay: 300ms; }
+    .event-card:nth-child(2) { animation-delay: 400ms; }
+    .event-card:nth-child(3) { animation-delay: 500ms; }
+    .event-card:nth-child(4) { animation-delay: 600ms; }
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 768px) {
+    .hero-title { font-size: var(--gw-text-3xl); }
+    .hero-subtitle { font-size: var(--gw-text-lg); }
+    .event-card-image, .event-card-placeholder { height: 200px; }
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section" aria-labelledby="hero-title">
+    <div class="wrap">
+        <div class="hero-content">
+            <h1 id="hero-title" class="hero-title">
+                Suas fotos, <span class="highlight">encontradas</span>
+            </h1>
+            <p class="hero-subtitle">
+                Busca inteligente por reconhecimento facial em eventos publicados.
+                Sem cadastro complexo, apenas sua conta Google.
+            </p>
+
+            <!-- Search Card -->
+            <div class="search-card">
+                <form method="get" class="search-input-wrapper">
+                    <i class="bi bi-search search-icon" aria-hidden="true"></i>
+                    <input
+                        type="search"
+                        name="q"
+                        id="search"
+                        class="search-input"
+                        placeholder="Buscar por nome do evento, local, data..."
+                        value="{{ search_query }}"
+                        aria-label="Buscar eventos"
+                        autofocus
+                    >
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Events Section -->
+<section aria-labelledby="events-title">
+    <div class="wrap">
+        <header class="section-header">
+            <h2 id="events-title" class="section-title">Eventos Disponíveis</h2>
+            <p class="section-subtitle">Selecione um evento para buscar suas fotos</p>
+        </header>
+
+        {% if events %}
+            <div class="grid" role="list">
+                {% for event in events %}
+                    <article class="event-card" role="listitem">
+                        {% if event.cover_image and event.cover_image.preview_url %}
+                            <a href="{% url 'events:event_public' event.pk %}" class="d-block" aria-label="Ver {{ event.title }}">
+                                <img src="{{ event.cover_image.preview_url }}" alt="" class="event-card-image" loading="lazy">
+                            </a>
+                        {% else %}
+                            <div class="event-card-placeholder" aria-hidden="true">
+                                <i class="bi bi-camera" style="font-size: 4rem; color: var(--gw-text-dark);"></i>
+                            </div>
+                        {% endif %}
+                        <div class="event-card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h3 class="event-card-title mb-0">{{ event.title }}</h3>
+                                {% if event.is_published %}
+                                    <span class="badge bg-success"><i class="bi bi-globe me-1" aria-hidden="true"></i>Publicado</span>
+                                {% endif %}
+                            </div>
+                            <p class="text-muted mb-3" style="line-height: 1.5;">{{ event.description|truncatechars:120 }}</p>
+                            <div class="event-card-meta">
+                                <span><i class="bi bi-calendar-event" aria-hidden="true"></i>{{ event.event_date|date:"d/m/Y" }}</span>
+                                <span><i class="bi bi-images" aria-hidden="true"></i>{{ event.published_photo_count|default:event.photo_count }} fotos</span>
+                            </div>
+                            <div class="event-card-action">
+                                <a href="{% url 'events:event_public' event.pk %}" class="btn btn-primary">
+                                    <i class="bi bi-search me-2" aria-hidden="true"></i>Buscar Minhas Fotos
+                                </a>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+                <nav class="mt-10" aria-label="Paginação" style="text-align: center;">
+                    <ul class="pagination justify-content-center gap-2">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?q={{ search_query }}&page={{ page_obj.previous_page_number }}" aria-label="Página anterior">Anterior</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active" aria-current="page">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% elif num > page_obj.number|add:'-2' and num < page_obj.number|add:'2' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?q={{ search_query }}&page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?q={{ search_query }}&page={{ page_obj.next_page_number }}" aria-label="Próxima página">Próximo</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <!-- Empty State -->
+            <div class="text-center" style="padding: var(--gw-space-20) var(--gw-space-6);">
+                <svg class="empty-state-illustration" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect x="50" y="50" width="300" height="200" rx="16" stroke="currentColor" stroke-width="2"/>
+                    <path d="M120 120h160M120 160h100M120 200h140" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                    <circle cx="280" cy="80" r="20" stroke="currentColor" stroke-width="2"/>
+                    <path d="M275 75l10 10M285 75l-10 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <h2 class="fw-bold" style="font-size: var(--gw-text-2xl); margin-bottom: var(--gw-space-2);">
+                    {% if search_query %}Nenhum evento encontrado{% else %}Nenhum evento publicado{% endif %}
+                </h2>
+                <p class="text-muted" style="max-width: 400px; margin: 0 auto var(--gw-space-6);">
+                    {% if search_query %}
+                        Tente buscar com outros termos ou <a href="{% url 'events:event_list' %}" class="text-amber">limpe a busca</a>.
+                    {% else %}
+                        Ainda não há eventos publicados. Volte em breve!
+                    {% endif %}
+                </p>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

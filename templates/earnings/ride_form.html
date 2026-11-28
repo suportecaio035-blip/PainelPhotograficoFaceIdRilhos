@@ -1,0 +1,134 @@
+{% extends 'earnings/base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} - GhostWire Earnings{% endblock %}
+
+{% block content %}
+<div class="page-header" data-enter="fade-up">
+    <div class="page-header-content">
+        <h1 class="page-title">{{ title }}</h1>
+        <p class="page-subtitle">{% if object %}Edite os dados da corrida{% else %}Registre uma nova entrega{% endif %}</p>
+    </div>
+    <div class="page-header-actions">
+        <a href="{% url 'earnings:ride_list' %}" class="btn btn-ghost">Voltar à lista</a>
+    </div>
+</div>
+
+<section class="card" data-enter="fade-up" style="--delay: 100ms">
+    <div class="card-body">
+        <form method="post" class="form" novalidate>
+            {% csrf_token %}
+
+            <div class="form-section">
+                <h3 class="form-section-title">Informações Básicas</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.platform.id_for_label }}" class="form-label">{{ form.platform.label }}</label>
+                        {{ form.platform }}
+                        {% if form.platform.errors %}<span class="form-error">{{ form.platform.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.external_id.id_for_label }}" class="form-label">{{ form.external_id.label }}</label>
+                        {{ form.external_id }}
+                        {% if form.external_id.help_text %}<span class="form-hint">{{ form.external_id.help_text }}</span>{% endif %}
+                        {% if form.external_id.errors %}<span class="form-error">{{ form.external_id.errors }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="form-section-title">Endereços</h3>
+                <div class="form-grid">
+                    <div class="form-group form-group-full">
+                        <label for="{{ form.pickup_address.id_for_label }}" class="form-label">{{ form.pickup_address.label }}</label>
+                        {{ form.pickup_address }}
+                        {% if form.pickup_address.errors %}<span class="form-error">{{ form.pickup_address.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group form-group-full">
+                        <label for="{{ form.dropoff_address.id_for_label }}" class="form-label">{{ form.dropoff_address.label }}</label>
+                        {{ form.dropoff_address }}
+                        {% if form.dropoff_address.errors %}<span class="form-error">{{ form.dropoff_address.errors }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="form-section-title">Dados da Corrida</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.distance_km.id_for_label }}" class="form-label">{{ form.distance_km.label }}</label>
+                        {{ form.distance_km }}
+                        {% if form.distance_km.errors %}<span class="form-error">{{ form.distance_km.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.duration_min.id_for_label }}" class="form-label">{{ form.duration_min.label }}</label>
+                        {{ form.duration_min }}
+                        {% if form.duration_min.errors %}<span class="form-error">{{ form.duration_min.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.stops.id_for_label }}" class="form-label">{{ form.stops.label }}</label>
+                        {{ form.stops }}
+                        {% if form.stops.errors %}<span class="form-error">{{ form.stops.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.gross_value.id_for_label }}" class="form-label">{{ form.gross_value.label }}</label>
+                        {{ form.gross_value }}
+                        {% if form.gross_value.errors %}<span class="form-error">{{ form.gross_value.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.tolls_extras.id_for_label }}" class="form-label">{{ form.tolls_extras.label }}</label>
+                        {{ form.tolls_extras }}
+                        {% if form.tolls_extras.help_text %}<span class="form-hint">{{ form.tolls_extras.help_text }}</span>{% endif %}
+                        {% if form.tolls_extras.errors %}<span class="form-error">{{ form.tolls_extras.errors }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-section">
+                <h3 class="form-section-title">Horários</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.started_at.id_for_label }}" class="form-label">{{ form.started_at.label }}</label>
+                        {{ form.started_at }}
+                        {% if form.started_at.errors %}<span class="form-error">{{ form.started_at.errors }}</span>{% endif %}
+                    </div>
+                    <div class="form-group">
+                        <label for="{{ form.finished_at.id_for_label }}" class="form-label">{{ form.finished_at.label }}</label>
+                        {{ form.finished_at }}
+                        {% if form.finished_at.help_text %}<span class="form-hint">{{ form.finished_at.help_text }}</span>{% endif %}
+                        {% if form.finished_at.errors %}<span class="form-error">{{ form.finished_at.errors }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+
+            {% if form.status %}
+            <div class="form-section">
+                <h3 class="form-section-title">Status</h3>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="{{ form.status.id_for_label }}" class="form-label">{{ form.status.label }}</label>
+                        {{ form.status }}
+                        {% if form.status.errors %}<span class="form-error">{{ form.status.errors }}</span>{% endif %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Campo oculto para custo/km no momento -->
+            {{ form.cost_per_km_at_time }}
+
+            <div class="form-actions">
+                <a href="{% url 'earnings:ride_list' %}" class="btn btn-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-primary">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                        <polyline points="17 21 17 13 7 13 7 21"/>
+                        <polyline points="7 3 7 8 15 8"/>
+                    </svg>
+                    {% if object %}Atualizar{% else %}Salvar{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

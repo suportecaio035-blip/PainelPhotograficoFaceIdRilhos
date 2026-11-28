@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pagamento Não Aprovado - {{ SITE_NAME }}{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="mb-4">
+                <i class="bi bi-x-circle-fill text-danger" style="font-size: 5rem;"></i>
+            </div>
+            <h1 class="fw-bold mb-3">Pagamento Não Aprovado</h1>
+            <p class="lead text-muted mb-4">
+                O pagamento não pôde ser processado. Isso pode acontecer por vários motivos:
+            </p>
+            
+            <div class="card mb-4">
+                <div class="card-body text-start">
+                    <ul class="text-muted mb-0">
+                        <li>Saldo insuficiente ou limite do cartão</li>
+                        <li>Dados do cartão incorretos</li>
+                        <li>PIX expirado (código expira em poucos minutos)</li>
+                        <li>Problema temporário no processador de pagamentos</li>
+                    </ul>
+                </div>
+            </div>
+            
+            {% if order %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Seu pedido <strong>#{{ order.pk }}</strong> continua aguardando pagamento.
+                    Você pode tentar novamente a qualquer momento.
+                </div>
+                
+                <div class="d-grid gap-2 d-md-flex justify-content-md-center">
+                    <a href="{% url 'payments:checkout' order.pk %}" class="btn btn-warning btn-lg">
+                        <i class="bi bi-credit-card me-2"></i>Tentar Novamente
+                    </a>
+                    <a href="{% url 'orders:order_detail' order.pk %}" class="btn btn-outline-secondary btn-lg">
+                        <i class="bi bi-eye me-2"></i>Ver Pedido
+                    </a>
+                </div>
+            {% else %}
+                <a href="{% url 'orders:order_list' %}" class="btn btn-warning btn-lg">
+                    <i class="bi bi-bag me-2"></i>Ver Meus Pedidos
+                </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

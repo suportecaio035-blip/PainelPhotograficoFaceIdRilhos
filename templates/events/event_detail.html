@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ event.title }} - {{ SITE_NAME }}{% endblock %}
+
+{% block breadcrumb %}
+<nav class="container" aria-label="Breadcrumb" style="padding-top: var(--gw-space-3); padding-bottom: var(--gw-space-2);">
+    <ol class="breadcrumb mb-0">
+        <li class="breadcrumb-item"><a href="{% url 'accounts:photographer_dashboard' %}">Painel</a></li>
+        <li class="breadcrumb-item active" aria-current="page">{{ event.title|truncatechars:30 }}</li>
+    </ol>
+</nav>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1 class="fw-bold">{{ event.title }}</h1>
+            <p class="text-muted">{{ event.description|default:"Sem descrição" }}</p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            {% if can_manage %}
+                <div class="btn-group">
+                    <a href="{% url 'events:event_update' event.pk %}" class="btn btn-outline-warning">
+                        <i class="bi bi-pencil me-1"></i>Editar
+                    </a>
+                    <a href="{% url 'photos:photo_upload' event.pk %}" class="btn btn-outline-info">
+                        <i class="bi bi-upload me-1"></i>Fotos
+                    </a>
+                    {% if event.is_published %}
+                        <a href="{% url 'events:event_unpublish' event.pk %}" class="btn btn-outline-secondary">
+                            <i class="bi bi-globe2 me-1"></i>Despublicar
+                        </a>
+                    {% else %}
+                        <a href="{% url 'events:event_publish' event.pk %}" class="btn btn-outline-success">
+                            <i class="bi bi-globe me-1"></i>Publicar
+                        </a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Event Info -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-3 text-center">
+                    <div class="fw-bold fs-4">{{ event.photo_count }}</div>
+                    <div class="text-muted small">Fotos Totais</div>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="fw-bold fs-4">{{ event.published_photo_count }}</div>
+                    <div class="text-muted small">Processadas</div>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="fw-bold fs-4">{{ event.event_date|date:"d/m/Y" }}</div>
+                    <div class="text-muted small">Data do Evento</div>
+                </div>
+                <div class="col-md-3 text-center">
+                    <div class="fw-bold fs-4">
+                        <span class="badge bg-{{ event.processing_status|default:'secondary' }}">
+                            {{ event.get_processing_status_display }}
+                        </span>
+                    </div>
+                    <div class="text-muted small">Processamento</div>
+                </div>
+            </div>
+            
+            {% if event.processing_error %}
+                <div class="alert alert-danger mt-3 mb-0">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Erro no processamento:</strong> {{ event.processing_error }}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <!-- Galerias -->
+    {% if galleries %}
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-grid me-2"></i>Galerias</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    {% for gallery in galleries %}
+                        <div class="col-md-4">
+                            <div class="card h-100">
+                                <div class="card-body">
+                                    <h6 class="fw-bold">{{ gallery.name }}</h6>
+                                    <p class="text-muted small mb-0">{{ gallery.description|truncatechars:80 }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- Reconhecimento Facial Toggle -->
+    {% if can_manage %}
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-eye me-2"></i>Reconhecimento Facial</h5>
+        </div>
+        <div class="card-body">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div>
+                    <h6 class="fw-bold mb-1">
+                        {% if event.facial_recognition_enabled %}
+                            <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>Ativado</span>
+                        {% else %}
+                            <span class="badge bg-secondary"><i class="bi bi-x-circle me-1"></i>Desativado</span>
+                        {% endif %}
+                    </h6>
+                    <p class="text-muted small mb-0">
+                        {% if event.facial_recognition_enabled %}
+                            Participantes buscam fotos enviando uma selfie (reconhecimento facial via Amazon Rekognition).
+                        {% else %}
+                            Participantes veem fotos organizadas por galerias/pastas (sem reconhecimento facial).
+                        {% endif %}
+                    </p>
+                </div>
+                <form method="post" action="{% url 'events:event_facial_toggle' event.pk %}" class="d-flex align-items-center gap-2">
+                    {% csrf_token %}
+                    <input type="password" name="facial_recognition_password" class="form-control form-control-sm" style="width: 200px;" placeholder="Senha para alterar" required>
+                    <button type="submit" class="btn btn-outline-warning btn-sm">
+                        <i class="bi bi-arrow-repeat me-1"></i>Alternar
+                    </button>
+                </form>
+            </div>
+            <div class="form-text mt-2">
+                <i class="bi bi-info-circle me-1"></i>
+                A senha padrão é <code>31915</code>. Quando desativado, o evento usa visualização por galerias/pastas sem busca facial.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Acesso Público -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0"><i class="bi bi-people me-2"></i>Para Participantes</h5>
+        </div>
+        <div class="card-body">
+            {% if event.is_published and event.published_photo_count > 0 %}
+                <div class="alert alert-success d-flex align-items-center">
+                    <i class="bi bi-check-circle-fill fs-4 me-3"></i>
+                    <div>
+                        <strong>Evento publicado e pronto para busca!</strong>
+                        <p class="mb-0">Participantes podem acessar <a href="{{ event.get_public_url }}" class="text-warning">esta página</a> para buscar suas fotos com reconhecimento facial.</p>
+                    </div>
+                </div>
+                <div class="text-muted small">
+                    <strong>Link para compartilhar:</strong>
+                    <div class="input-group mt-2">
+                        <input type="text" class="form-control" value="{{ request.scheme }}://{{ request.get_host }}{{ event.get_public_url }}" readonly id="share-link">
+                        <button class="btn btn-outline-secondary" type="button" onclick="copyToClipboard('share-link')">
+                            <i class="bi bi-clipboard"></i>
+                        </button>
+                    </div>
+                </div>
+            {% else %}
+                <div class="alert alert-warning">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <strong>Evento não disponível para busca pública.</strong>
+                    {% if not event.is_published %}
+                        Publique o evento quando as fotos estiverem processadas.
+                    {% elif event.published_photo_count == 0 %}
+                        Nenhuma foto processada com sucesso ainda.
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+function copyToClipboard(elementId) {
+    const input = document.getElementById(elementId);
+    input.select();
+    document.execCommand('copy');
+    // Toast notification
+    if (window.GW && window.GW.toast) {
+        window.GW.toast.success('Link copiado!');
+    }
+}
+</script>
+{% endblock %}

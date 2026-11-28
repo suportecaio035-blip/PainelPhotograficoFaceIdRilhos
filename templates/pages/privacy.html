@@ -1,0 +1,275 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Política de Privacidade - {{ SITE_NAME }}{% endblock %}
+{% block meta_description %}Política de privacidade do GhostWire Photo. Saiba como tratamos seus dados pessoais e biométricos conforme a LGPD.{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="text-center mb-5">
+                <i class="bi bi-shield-lock text-warning" style="font-size: 4rem;"></i>
+                <h1 class="display-3 fw-bold mt-3">Política de Privacidade</h1>
+                <p class="lead text-muted">Versão {{ PRIVACY_NOTICE_VERSION }} • Última atualização: {% now "d/m/Y" %}</p>
+            </div>
+            
+            <div class="alert alert-info">
+                <i class="bi bi-info-circle me-2"></i>
+                <strong>Resumo:</strong> Esta plataforma trata dados pessoais e <strong>dados biométricos (reconhecimento facial)</strong> 
+                para permitir que você encontre suas fotos em eventos. Leia esta política completa antes de consentir.
+            </div>
+            
+            <nav class="mb-4">
+                <ol class="breadcrumb justify-content-center">
+                    <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Início</a></li>
+                    <li class="breadcrumb-item active">Política de Privacidade</li>
+                </ol>
+            </nav>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">1. Controlador de Dados</h3>
+                    <p class="text-muted">
+                        <strong>GhostWire Photo</strong> (nome fantasia), responsável pela plataforma de comercialização de fotografias de eventos.
+                        <br>Contato: <a href="mailto:privacidade@ghostwire.photo" class="text-warning">privacidade@ghostwire.photo</a>
+                    </p>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">2. Dados Coletados</h3>
+                    <h5 class="fw-bold mb-2">Dados Cadastrais (Conta)</h5>
+                    <ul class="text-muted">
+                        <li>Nome completo</li>
+                        <li>E-mail (usado como login)</li>
+                        <li>Senha (armazenada apenas como hash seguro)</li>
+                        <li>Perfil: cliente, fotógrafo ou administrador</li>
+                    </ul>
+                    
+                    <h5 class="fw-bold mb-2 mt-3">Dados de Eventos e Fotos</h5>
+                    <ul class="text-muted">
+                        <li>Fotografias enviadas por fotógrafos (arquivos originais)</li>
+                        <li>Metadados: evento, data, preço, status de processamento</li>
+                    </ul>
+                    
+                    <h5 class="fw-bold mb-2 mt-3">Dados Biométricos (Reconhecimento Facial) <span class="badge bg-warning text-dark">SENSÍVEL</span></h5>
+                    <ul class="text-muted">
+                        <li>Selfie enviada pelo participante para busca</li>
+                        <li>Vetores faciais gerados pelo Amazon Rekognition (não armazenamos a imagem da selfie permanentemente)</li>
+                        <li>Identificadores de faces indexadas (<code>FaceId</code> do Rekognition)</li>
+                        <li>Resultados de similaridade (score de correspondência)</li>
+                    </ul>
+                    <div class="alert alert-warning mt-2">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <strong>Dados biométricos são dados pessoais sensíveis (LGPD Art. 5º, II).</strong> 
+                        Exigem consentimento específico, destacado e informado. Você pode retirar o consentimento a qualquer momento.
+                    </div>
+                    
+                    <h5 class="fw-bold mb-2 mt-3">Dados de Pagamento</h5>
+                    <ul class="text-muted">
+                        <li>ID da transação no Mercado Pago</li>
+                        <li>Valor, status, método (PIX/cartão)</li>
+                        <li><strong>Não armazenamos</strong> dados de cartão de crédito (tokenização via Mercado Pago)</li>
+                    </ul>
+                    
+                    <h5 class="fw-bold mb-2 mt-3">Logs e Metadados</h5>
+                    <ul class="text-muted">
+                        <li>IP, User-Agent, timestamps de ações importantes</li>
+                        <li>Histórico de downloads autorizados</li>
+                        <li>Registros de consentimento e revogação</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">3. Finalidades e Base Legal (LGPD Art. 7º)</h3>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Finalidade</th>
+                                    <th>Dados</th>
+                                    <th>Base Legal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Criação e gestão de conta</td>
+                                    <td>Cadastrais</td>
+                                    <td>Execução de contrato (Art. 7º, V)</td>
+                                </tr>
+                                <tr>
+                                    <td>Autenticação e segurança</td>
+                                    <td>Cadastrais, logs</td>
+                                    <td>Interesse legítimo (Art. 7º, IX)</td>
+                                </tr>
+                                <tr>
+                                    <td>Indexação facial para busca</td>
+                                    <td>Biométricos</td>
+                                    <td><strong>Consentimento específico (Art. 7º, I)</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Busca de fotos por selfie</td>
+                                    <td>Biométricos</td>
+                                    <td><strong>Consentimento específico (Art. 7º, I)</strong></td>
+                                </tr>
+                                <tr>
+                                    <td>Processamento de pagamentos</td>
+                                    <td>Pagamento</td>
+                                    <td>Execução de contrato (Art. 7º, V)</td>
+                                </tr>
+                                <tr>
+                                    <td>Entrega de fotos compradas</td>
+                                    <td>Fotos, cadastrais</td>
+                                    <td>Execução de contrato (Art. 7º, V)</td>
+                                </tr>
+                                <tr>
+                                    <td>Cumprimento de obrigações legais</td>
+                                    <td>Todos (conforme necessário)</td>
+                                    <td>Obrigação legal (Art. 7º, II)</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">4. Compartilhamento de Dados</h3>
+                    <ul class="text-muted">
+                        <li><strong>Amazon Web Services (Rekognition, S3):</strong> Processamento facial e armazenamento de arquivos. 
+                            Transferência internacional com cláusulas contratuais padrão (SCCs).</li>
+                        <li><strong>Mercado Pago:</strong> Processamento de pagamentos PIX. Dados financeiros não passam por nossos servidores.</li>
+                        <li><strong>Autoridades:</strong> Quando exigido por lei ou ordem judicial.</li>
+                        <li><strong>Não vendemos</strong> seus dados a terceiros para marketing.</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">5. Retenção e Exclusão</h3>
+                    <div class="table-responsive">
+                        <table class="table table-dark table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Dados</th>
+                                    <th>Prazo de Retenção</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Conta e cadastrais</td>
+                                    <td>Enquanto a conta estiver ativa</td>
+                                    <td>Exclusão sob solicitação (Art. 18, VI)</td>
+                                </tr>
+                                <tr>
+                                    <td>Selfie (imagem original)</td>
+                                    <td>{{ SELFIE_RETENTION_DAYS }} dias após processamento</td>
+                                    <td>Exclusão automática</td>
+                                </tr>
+                                <tr>
+                                    <td>Vetores faciais / FaceIds</td>
+                                    <td>{{ BIOMETRIC_RETENTION_DAYS }} dias após último uso</td>
+                                    <td>Exclusão automática ou sob solicitação</td>
+                                </tr>
+                                <tr>
+                                    <td>Fotos originais (eventos)</td>
+                                    <td>Conforme contrato com fotógrafo</td>
+                                    <td>Gestão pelo fotógrafo responsável</td>
+                                </tr>
+                                <tr>
+                                    <td>Registros de pagamento</td>
+                                    <td>5 anos (obrigação fiscal)</td>
+                                    <td>Arquivamento seguro</td>
+                                </tr>
+                                <tr>
+                                    <td>Logs de auditoria</td>
+                                    <td>1 ano</td>
+                                    <td>Exclusão automática</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">6. Seus Direitos (LGPD Art. 18)</h3>
+                    <p class="text-muted">Você pode solicitar, a qualquer momento:</p>
+                    <ul class="text-muted">
+                        <li><strong>Confirmação e acesso:</strong> Saber se tratamos seus dados e quais.</li>
+                        <li><strong>Correção:</strong> Dados incompletos, inexatos ou desatualizados.</li>
+                        <li><strong>Anonimização, bloqueio ou eliminação:</strong> Dados desnecessários ou excessivos.</li>
+                        <li><strong>Portabilidade:</strong> Receber seus dados em formato estruturado.</li>
+                        <li><strong>Eliminação:</strong> Dados tratados com base no consentimento (exceto se houver obrigação legal).</li>
+                        <li><strong>Informação sobre compartilhamento:</strong> Com quem compartilhamos.</li>
+                        <li><strong>Revogação do consentimento:</strong> Para dados biométricos, a qualquer momento.</li>
+                        <li><strong>Oposição:</strong> Tratamento baseado em interesse legítimo.</li>
+                    </ul>
+                    <div class="mt-3">
+                        <a href="{% url 'privacy:data_request' %}" class="btn btn-warning">
+                            <i class="bi bi-person-gear me-2"></i>Exercer Meus Direitos
+                        </a>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">7. Segurança</h3>
+                    <ul class="text-muted">
+                        <li>HTTPS/TLS 1.3 obrigatório em produção</li>
+                        <li>Senhas com hash Argon2 (Django padrão)</li>
+                        <li>Arquivos originais em storage privado (não público)</li>
+                        <li>URLs de download assinadas e temporárias (1h)</li>
+                        <li>Rate limiting em endpoints sensíveis</li>
+                        <li>Validação rigorosa de upload (MIME type, tamanho, conteúdo)</li>
+                        <li>CSRF protection em todos os forms</li>
+                        <li>Headers de segurança (CSP, HSTS, X-Frame-Options)</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">8. Cookies e Tecnologias Similares</h3>
+                    <ul class="text-muted">
+                        <li><strong>Essenciais:</strong> Sessão, CSRF, autenticação (não podem ser desabilitados)</li>
+                        <li><strong>Preferências:</strong> Tema, idioma (opcional)</li>
+                        <li><strong>Não utilizamos</strong> cookies de marketing ou analytics de terceiros</li>
+                    </ul>
+                </div>
+            </section>
+            
+            <section class="card mb-4">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">9. Alterações nesta Política</h3>
+                    <p class="text-muted">
+                        Atualizações serão publicadas nesta página com nova versão e data. 
+                        Alterações materiais que afetem a base legal ou finalidade do tratamento 
+                        biométrico exigirão novo consentimento.
+                    </p>
+                </div>
+            </section>
+            
+            <section class="card">
+                <div class="card-body">
+                    <h3 class="fw-bold mb-3">10. Contato - DPO</h3>
+                    <p class="text-muted">
+                        Encarregado de Proteção de Dados (DPO):<br>
+                        <a href="mailto:dpo@ghostwire.photo" class="text-warning">dpo@ghostwire.photo</a><br>
+                        GhostWire Photo — Plataforma de Fotografia de Eventos
+                    </p>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
