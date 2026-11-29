@@ -20,6 +20,7 @@ parts/
 sdist/
 var/
 wheels/
+pip-wheel-metadata/
 share/python-wheels/
 *.egg-info/
 .installed.cfg
@@ -49,6 +50,20 @@ coverage.xml
 .hypothesis/
 .pytest_cache/
 cover/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Environment variables (SEGREDOS - NUNCA COMMITAR)
+.env
+.env.local
+.env.production
+.env.*.local
 
 # Translations
 *.mo
@@ -132,14 +147,6 @@ activemq-data/
 # Environments
 .env
 .envrc
-.venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
-.env.local
-.env.*.local
 
 # Conda environments
 conda-meta/
@@ -175,9 +182,6 @@ cython_debug/
 .abstra/
 
 # Visual Studio Code
-# .vscode/
-# Temporary file for partial code execution
-tempCodeRunnerFile.py
 .vscode/
 .idea/
 *.swp
@@ -228,3 +232,22 @@ yarn-error.log*
 
 # Cookies
 cookies.txt
+
+# Testing / Coverage
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.tox/
+.nox/
+.hypothesis/
+
+# Playwright
+test-results/
+playwright-report/
+*.trace.zip
+
+# Build outputs
+*.pyc
+*.pyo
+*.pyd

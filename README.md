@@ -1,333 +1,325 @@
-# GhostWire Photo
-
-> Plataforma web para comercialização de fotografias de eventos com reconhecimento facial.
-
-## 📋 Sobre o Projeto
-
-O **GhostWire Photo** é um MVP (Minimum Viable Product) para fotógrafos e pequenos negócios de fotografia de eventos. A plataforma permite que participantes encontrem suas fotos através de reconhecimento facial, visualizem prévias protegidas, realizem pagamentos e baixem os arquivos originais.
-
-### ✨ Funcionalidades Principais
-
-- **Autenticação completa**: Cadastro, login, recuperação de senha, perfis (cliente, fotógrafo, admin)
-- **Gestão de eventos**: CRUD de eventos, publicação, galerias, capa
-- **Upload de fotos**: Múltiplos arquivos, validação rigorosa, storage privado (S3/R2/MinIO)
-- **Prévias com marca-d'água**: Geração automática, original nunca exposto publicamente
-- **Reconhecimento facial**: Integração com Amazon Rekognition (adapter pattern), indexação por evento, busca por selfie
-- **Consentimento LGPD**: Tratamento de dados biométricos sensíveis com consentimento explícito, retenção configurável
-- **Carrinho e pedidos**: Seleção de fotos, cálculo de preço, criação de pedidos
-- **Pagamentos**: Integração Mercado Pago (PIX), webhooks idempotentes, validação de assinatura
-- **Downloads seguros**: URLs assinadas temporárias (1h), controle de downloads, logs de auditoria
-- **Privacidade LGPD**: Exercício de direitos (acesso, correção, exclusão, portabilidade), exclusão de conta, exportação de dados
-
-## 🏗️ Arquitetura
-
-```
-GhostWire Photo
-├── config/                 # Configurações Django (settings, urls, wsgi, celery)
-├── apps/
-│   ├── accounts/           # Usuários, autenticação, perfis
-│   ├── events/             # Eventos, galerias
-│   ├── photos/             # Upload, storage, prévias, marca-d'água
-│   ├── recognition/        # Reconhecimento facial (provider adapter)
-│   ├── orders/             # Carrinho, pedidos, itens
-│   ├── payments/           # Mercado Pago, webhooks, downloads
-│   └── privacy/            # LGPD, consentimento, auditoria, exclusão
-├── templates/              # Templates base + por app
-├── static/                 # CSS, JS, assets
-├── media/                  # Uploads temporários (dev)
-├── tests/                  # Testes automatizados
-└── docs/                   # Documentação técnica
-```
-
-### Princípios
-
-- **Separação de responsabilidades**: Um app Django por domínio
-- **Business logic em services**: Views finas, services com regras de negócio
-- **Integrações desacopladas**: Adapter pattern para provedores externos
-- **Configuração externa**: `.env` + `django-environ`
-- **Segurança por padrão**: Storage privado, URLs assinadas, validação rigorosa
-
-## 🛠️ Stack Tecnológica
-
-| Camada | Tecnologia |
-|--------|------------|
-| Backend | Python 3.11+, Django 5.0 |
-| Database | PostgreSQL 16 |
-| Storage | S3-compatível (AWS S3, Cloudflare R2, MinIO) |
-| Facial Recognition | Amazon Rekognition |
-| Payments | Mercado Pago (PIX) |
-| Task Queue | Celery + Redis |
-| Frontend | Django Templates + Bootstrap 5 + HTMX |
-| Deploy | Docker + Docker Compose, Gunicorn, Nginx |
-
-## 🚀 Início Rápido
-
-### Pré-requisitos
-
-- Docker e Docker Compose
-- Python 3.11+ (para desenvolvimento local sem Docker)
-
-### Com Docker (Recomendado)
-
-```bash
-# Clonar repositório
-cd ghostwire-photo
-
-# Copiar variáveis de ambiente
-cp .env.example .env
-# Editar .env com suas credenciais
-
-# Subir containers
-docker-compose up -d
-
-# Aplicar migrações
-docker-compose exec web python manage.py migrate
-
-# Criar superusuário
-docker-compose exec web python manage.py createsuperuser
-
-# Coletar arquivos estáticos
-docker-compose exec web python manage.py collectstatic --noinput
-```
-
-A aplicação estará disponível em `http://localhost:8000`
-
-### Desenvolvimento Local (sem Docker)
-
-```bash
-# Criar virtualenv
-python -m venv .venv
-source .venv/bin/activate
-
-# Instalar dependências
-pip install -r requirements.txt
-
-# Configurar PostgreSQL local e Redis
-# Editar .env com DATABASE_URL e CELERY_BROKER_URL
-
-# Migrações
-python manage.py migrate
-
-# Servidor de desenvolvimento
-python manage.py runserver
-
-# Em outro terminal - Celery worker
-celery -A config worker -l info
-
-# Em outro terminal - Celery beat
-celery -A config beat -l info
-```
-
-## ⚙️ Configuração
-
-### Variáveis de Ambiente Principais
-
-Copie `.env.example` para `.env` e configure:
-
-```bash
-# Django
-DEBUG=True
-SECRET_KEY=sua-chave-secreta-forte
-ALLOWED_HOSTS=localhost,127.0.0.1
-
-# Database
-DATABASE_URL=postgres://user:pass@host:5432/db
-
-# Storage (S3/R2/MinIO)
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
-AWS_STORAGE_BUCKET_NAME=ghostwire-photos
-AWS_S3_ENDPOINT_URL=  # Para R2: https://<account>.r2.cloudflarestorage.com
-AWS_S3_REGION_NAME=us-east-1
-
-# Amazon Rekognition
-AWS_REKOGNITION_REGION=us-east-1
-FACE_SIMILARITY_THRESHOLD=90
-
-# Mercado Pago
-MERCADO_PAGO_ACCESS_TOKEN=
-MERCADO_PAGO_PUBLIC_KEY=
-MERCADO_PAGO_WEBHOOK_SECRET=
-MERCADO_PAGO_SANDBOX=True
-
-# Email
-EMAIL_HOST=
-EMAIL_HOST_USER=
-EMAIL_HOST_PASSWORD=
-
-# Celery/Redis
-CELERY_BROKER_URL=redis://localhost:6379/0
-CELERY_RESULT_BACKEND=redis://localhost:6379/1
-```
-
-### Serviços Externos Necessários
-
-| Serviço | Uso | Custo Estimado (MVP) |
-|---------|-----|---------------------|
-| PostgreSQL | Banco principal | R$ 0 (local) / ~R$ 50-150/mês (gerenciado) |
-| Amazon Rekognition | Reconhecimento facial | ~$1.00 por 1.000 imagens indexadas + $1.00 por 1.000 buscas |
-| S3/R2/MinIO | Storage privado | ~R$ 10-30/mês (R2 mais barato) |
-| Mercado Pago | Pagamentos PIX | 1.99% + R$ 0,39 por transação |
-| Redis | Celery/Cache | R$ 0 (local) / ~R$ 30-80/mês (gerenciado) |
-
-> ⚠️ **Importante**: Dados biométricos são **dados sensíveis (LGPD Art. 5º, II)**. Exige base legal clara, consentimento específico, retenção definida e procedimento de exclusão.
-
-## 🧪 Testes
-
-```bash
-# Rodar todos os testes
-pytest
-
-# Com cobertura
-pytest --cov=apps --cov-report=html
-
-# Testes específicos
-pytest apps/accounts/tests/
-pytest apps/photos/tests/test_storage.py
-```
-
-## 📁 Estrutura de Pastas Detalhada
-
-```
-├── config/
-│   ├── settings.py         # Configurações principais (django-environ)
-│   ├── urls.py             # URLs raiz
-│   ├── wsgi.py             # WSGI para Gunicorn
-│   ├── asgi.py             # ASGI para Daphne
-│   ├── celery.py           # Config Celery + beat schedule
-│   ├── views.py            # Error handlers (400, 403, 404, 500)
-│   └── context_processors.py
-├── apps/
-│   ├── accounts/
-│   │   ├── models.py       # User (AbstractUser, email como username, roles)
-│   │   ├── views.py        # Dashboard fotógrafo, perfil, privacidade
-│   │   ├── adapters.py     # Allauth customização
-│   │   └── urls.py
-│   ├── events/
-│   │   ├── models.py       # Event, Gallery, ProcessingStatus
-│   │   ├── views.py        # ListView, DetailView, CRUD, publicação
-│   │   └── urls.py
-│   ├── photos/
-│   │   ├── models.py       # Photo, PhotoBatch, ProcessingStatus
-│   │   ├── storage.py      # Validação, prévia com marca-d'água, helpers S3
-│   │   ├── services.py     # PhotoUploadService, PhotoProcessingService
-│   │   ├── tasks.py        # Celery tasks (prévia, limpeza)
-│   │   ├── views.py        # Upload múltiplo, listagem, detalhe, reprocessar
-│   │   └── urls.py
-│   ├── recognition/
-│   │   ├── models.py       # FaceReference, BiometricConsent, FaceSearch, FaceMatch
-│   │   ├── providers/      # Adapter pattern
-│   │   │   ├── base.py     # Interface BaseFaceProvider
-│   │   │   └── aws_rekognition.py
-│   │   ├── services.py     # FaceIndexingService, FaceSearchService, ConsentService
-│   │   ├── tasks.py        # Indexação facial, limpeza biométrica
-│   │   ├── views.py        # Busca facial, consentimento, feedback
-│   │   └── urls.py
-│   ├── orders/
-│   │   ├── models.py       # Order, OrderItem, Cart, CartItem
-│   │   ├── views.py        # Carrinho, checkout, lista pedidos
-│   │   └── urls.py
-│   ├── payments/
-│   │   ├── models.py       # Payment, PaymentWebhook, DownloadToken
-│   │   ├── services.py     # MercadoPagoService, PaymentService, DownloadService
-│   │   ├── tasks.py        # Criar preferência, verificar pendentes, limpeza tokens
-│   │   ├── views.py        # Checkout, webhook, sucesso/falha, download
-│   │   └── urls.py
-│   └── privacy/
-│       ├── models.py       # DataRequest, AuditLog, DownloadLog
-│       ├── services.py     # (em views)
-│       ├── tasks.py        # Exclusão LGPD, limpeza selfies, dados biométricos
-│       ├── views.py        # Direitos titular, exclusão conta, exportação
-│       └── urls.py
-├── templates/
-│   ├── base.html           # Layout principal (Bootstrap 5 dark theme)
-│   ├── base/               # navbar, footer
-│   ├── pages/              # about, privacy, terms
-│   ├── errors/             # 400, 403, 404, 500
-│   └── apps/...            # Templates por app
-├── static/
-│   ├── css/
-│   │   ├── variables.css   # Design system (cores GhostWire)
-│   │   └── main.css        # Estilos principais
-│   └── js/
-│       └── main.js         # Utilitários, GW namespace, HTMX helpers
-├── docker-compose.yml      # PostgreSQL, Redis, MinIO (dev)
-├── Dockerfile              # Imagem da aplicação
-├── requirements.txt
-├── .env.example
-└── README.md
-```
-
-## 📚 Documentação
-
-- [Arquitetura](docs/ARCHITECTURE.md)
-- [Banco de Dados](docs/DATABASE.md)
-- [Segurança](docs/SECURITY.md)
-- [Deploy](docs/DEPLOYMENT.md)
-
-## 🔒 Segurança e LGPD
-
-- **Autenticação**: Django Auth + Allauth (email verification, rate limiting)
-- **Armazenamento**: Arquivos originais em bucket privado, prévias separadas
-- **Downloads**: URLs assinadas (S3) com expiração 1h, tokens de uso único
-- **Pagamentos**: Validação de webhook (HMAC-SHA256), idempotência, não confia no frontend
-- **Biometria**: Consentimento explícito, retenção automática, exclusão sob demanda
-- **Headers**: CSP, HSTS, X-Frame-Options, CSRF protection
-- **Auditoria**: Log de todas as ações sensíveis
-
-## 🚢 Deploy em Produção
-
-```bash
-# Build da imagem
-docker build -t ghostwire-photo .
-
-# Variáveis de produção (exemplo)
-export DEBUG=False
-export SECRET_KEY=...
-export DATABASE_URL=postgres://...
-export AWS_ACCESS_KEY_ID=...
-export AWS_SECRET_ACCESS_KEY=...
-export MERCADO_PAGO_ACCESS_TOKEN=...
-export MERCADO_PAGO_SANDBOX=False
-
-# Docker Compose produção (com Nginx, Gunicorn)
-docker-compose -f docker-compose.prod.yml up -d
-```
-
-### Checklist de Produção
-
-- [ ] `DEBUG=False`
-- [ ] `SECRET_KEY` forte e única
-- [ ] `ALLOWED_HOSTS` configurado
-- [ ] HTTPS/TLS 1.3 (Nginx + Let's Encrypt)
-- [ ] PostgreSQL gerenciado com backup automático
-- [ ] Redis gerenciado
-- [ ] S3/R2 com bucket privado, versionamento
-- [ ] Amazon Rekognition em região adequada
-- [ ] Mercado Pago em modo produção
-- [ ] Email transacional configurado (SendGrid, SES, etc.)
-- [ ] Monitoramento (Sentry, Datadog, etc.)
-- [ ] Backup automatizado do banco e storage
-
-## 🤝 Contribuindo
-
-1. Fork o projeto
-2. Crie uma branch (`git checkout -b feature/nova-funcionalidade`)
-3. Commit suas mudanças (`git commit -am 'Add: nova funcionalidade'`)
-4. Push para a branch (`git push origin feature/nova-funcionalidade`)
-5. Abra um Pull Request
-
-## 📄 Licença
-
-Este projeto está sob a licença MIT. Veja [LICENSE](LICENSE) para detalhes.
-
-## 📞 Contato
-
-- **Projeto**: GhostWire Photo
-- **Email**: contato@ghostwire.photo
-- **Privacidade**: privacidade@ghostwire.photo
-- **DPO**: dpo@ghostwire.photo
+# GhostWire Photo (Rilhos)
+
+> Plataforma de vendas de fotos de eventos com busca por reconhecimento facial — LGPD-compliant, Django + HTMX + Bootstrap 5
+
+[![Python](https://img.shields.io/badge/Python-3.12+-blue?logo=python&logoColor=white)](https://python.org)
+[![Django](https://img.shields.io/badge/Django-5.0-green?logo=django&logoColor=white)](https://djangoproject.com)
+[![HTMX](https://img.shields.io/badge/HTMX-2.0-333?logo=htmx&logoColor=white)](https://htmx.org)
+[![Tests](https://img.shields.io/badge/Tests-88%20passing-brightgreen)](https://github.com)
+[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
 ---
 
-**Desenvolvido com ❤️ para fotógrafos de eventos**
+## Visão Geral
+
+**GhostWire Photo** (nome interno: **Rilhos**) é uma plataforma completa para fotógrafos de eventos venderem fotos online. O diferencial: **busca por reconhecimento facial** — o cliente faz upload de uma selfie e encontra todas as fotos em que aparece, sem precisar navegar por centenas de imagens.
+
+### Para quem é
+- Fotógrafos de eventos (casamentos, formaturas, corporativos, esportes)
+- Estúdios que querem automatizar a entrega e venda de fotos
+- Qualquer um que precise de galeria privada com busca facial
+
+---
+
+## Funcionalidades Principais
+
+| Área | Funcionalidades |
+|------|----------------|
+| **Autenticação** | Google OAuth apenas (sem senha), perfis fotógrafo/cliente, LGPD consent |
+| **Eventos** | CRUD completo, publicação, capa, galeria, status de processamento |
+| **Fotos** | Upload em lote, preview com watermark, preço individual, exclusão |
+| **Reconhecimento Facial** | Amazon Rekognition + engine local (Rilios Face Engine), isolamento por evento |
+| **Busca do Cliente** | Selfie upload → match facial → galeria pessoal de resultados |
+| **Pedidos/Pagamentos** | Carrinho, PIX/Stripe, webhook, status, download pós-pagamento |
+| **Painel do Fotógrafo** | Stats, eventos, pedidos recentes, toggle facial recognition |
+| **Privacidade/LGPD** | Exportação de dados, exclusão biométrica, consentimento, anonimização |
+
+---
+
+## Stack Tecnológica
+
+### Backend
+- **Django 5.0** — framework principal
+- **PostgreSQL** — banco de dados produção
+- **Redis** — cache + Celery broker
+- **Celery** — tasks assíncronas (preview, indexação facial, emails)
+- **Amazon Rekognition** — provider cloud de reconhecimento facial
+- **Rilios Face Engine** — adapter local (ONNX/ArcFace) para privacidade total
+
+### Frontend
+- **HTMX 2.0** — interatividade server-driven (sem SPA)
+- **Bootstrap 5.3** — componentes base + design system customizado
+- **CSS Custom Properties** — tokens de design (`--gw-*`)
+- **Vanilla JS (motion.js)** — scroll animations, view transitions, micro-interactions
+
+### Qualidade & Segurança
+- **pytest** — 72 testes unitários/integração (security remediation P0-P5)
+- **Playwright** — 16 testes funcionais/segurança (CSP, XSS, clickjacking, OAuth)
+- **CSP rigoroso** — nonces, hashes, relatórios
+- **Rate limiting** — django-ratelimit em auth/sensíveis
+- **Headers seguros** — HSTS, X-Frame-Options, Permissions-Policy
+
+### Motion/UX (Fases 1-3 implementadas)
+- IntersectionObserver scroll animations (fade, slide, scale, parallax)
+- View Transitions API para navegação SPA-like
+- Staggered entrance grids (event cards, photo cards)
+- Magnetic hover, image/text reveal, counter animations
+- HTMX swap animations, toast notifications, skeleton loading
+- `prefers-reduced-motion` total compliance
+
+---
+
+## Estrutura do Projeto
+
+```
+rilhos/
+├── config/                 # Settings Django (base, test, prod)
+├── accounts/               # Users, roles, OAuth, privacy
+├── events/                 # Eventos, publicação, cover images
+├── photos/                 # Upload, preview, watermark, price, delete
+├── recognition/            # Facial recognition (adapter pattern)
+│   ├── providers/          # AWS Rekognition + Local engine
+│   └── core/               # Tipos, embeddings, vector store
+├── orders/                 # Carrinho, checkout, pagamentos
+├── payments/               # PIX, Stripe, webhooks
+├── earnings/               # Repasse fotógrafo, relatórios
+├── privacy/                # LGPD: export, delete, consent
+├── templates/              # Base + app templates (blocks: breadcrumb, content)
+├── static/
+│   ├── css/                # variables.css, main.css (design system)
+│   └── js/                 # motion.js (toda lógica de animação)
+├── tests/                  # pytest + security fixtures
+├── test_security.py        # Playwright security/functional tests
+└── manage.py
+```
+
+---
+
+## Início Rápido (Desenvolvimento)
+
+### Pré-requisitos
+- Python 3.12+
+- Node.js 18+ (para ferramentas de build se necessário)
+- Redis (opcional em dev — usa DummyCache)
+- PostgreSQL (opcional em dev — usa SQLite)
+
+### Setup
+
+```bash
+# Clone
+git clone <repo-url>
+cd rilhos
+
+# Virtualenv
+python -m venv .venv
+source .venv/bin/activate
+
+# Dependências
+pip install -r requirements.txt
+pip install -r requirements-dev.txt  # pytest, playwright, etc
+
+# Variáveis de ambiente (dev)
+cp .env.example .env
+# Edite .env com suas chaves (Google OAuth, etc)
+
+# Banco de dados (SQLite para dev)
+DJANGO_SETTINGS_MODULE=config.settings_test python manage.py migrate
+
+# Superuser (admin Django)
+DJANGO_SETTINGS_MODULE=config.settings_test python manage.py createsuperuser
+
+# Static files
+DJANGO_SETTINGS_MODULE=config.settings_test python manage.py collectstatic --noinput
+
+# Rodar servidor
+DJANGO_SETTINGS_MODULE=config.settings_test python manage.py runserver
+```
+
+Acesse: `http://localhost:8000`
+
+### Credenciais de Teste (seed)
+```
+Email: test@saude.local
+Senha: test1234
+```
+> Nota: autenticação real é apenas Google OAuth. O usuário acima existe apenas para testes locais com `settings_test`.
+
+---
+
+## Testes
+
+### Pytest (Unitários + Integração)
+```bash
+# Todos os testes (72)
+DJANGO_SETTINGS_MODULE=config.settings_test python -m pytest tests/ -v
+
+# Por app
+DJANGO_SETTINGS_MODULE=config.settings_test python -m pytest tests/test_accounts.py -v
+DJANGO_SETTINGS_MODULE=config.settings_test python -m pytest tests/test_recognition_security.py -v
+```
+
+### Playwright (Funcionais + Segurança)
+```bash
+# Instalar browsers (uma vez)
+playwright install chromium
+
+# Rodar testes (16)
+python3 test_security.py
+```
+
+### Resultados Esperados
+```
+✅ pytest: 72/72 passing (~5.6s)
+✅ Playwright: 16/16 passing
+```
+
+---
+
+## Variáveis de Ambiente
+
+| Variável | Obrigatória | Descrição |
+|----------|-------------|-----------|
+| `SECRET_KEY` | Sim | Chave secreta Django (50+ chars) |
+| `DEBUG` | Não | `True`/`False` (default: False) |
+| `ALLOWED_HOSTS` | Sim (prod) | Lista separada por vírgula |
+| `DATABASE_URL` | Sim (prod) | `postgres://user:pass@host:5432/db` |
+| `REDIS_URL` | Sim (prod) | `redis://localhost:6379/0` |
+| `GOOGLE_OAUTH_CLIENT_ID` | Sim | Google Cloud Console |
+| `GOOGLE_OAUTH_CLIENT_SECRET` | Sim | Google Cloud Console |
+| `GOOGLE_OAUTH_REDIRECT_URI` | Sim | `https://dominio.com/accounts/google/login/callback/` |
+| `AWS_ACCESS_KEY_ID` | Não | Para Rekognition (se usar) |
+| `AWS_SECRET_ACCESS_KEY` | Não | Para Rekognition |
+| `AWS_REGION` | Não | `us-east-1` |
+| `EMAIL_HOST` | Não | SMTP para emails |
+| `DEFAULT_FROM_EMAIL` | Não | Remetente padrão |
+
+---
+
+## Deploy em Produção
+
+Veja [DEPLOY.md](DEPLOY.md) para guia completo com:
+- Systemd services (Gunicorn + Celery + Beat)
+- Nginx reverse proxy + SSL (Let's Encrypt)
+- PostgreSQL + Redis
+- Variáveis de produção
+- Checklist de segurança (`manage.py check --deploy`)
+
+**Resumo rápido:**
+```bash
+# 1. Configure .env.production
+# 2. PostgreSQL + Redis
+# 3. Migrate + collectstatic
+# 4. Systemd: gunicorn, celery, celery-beat
+# 5. Nginx + Certbot
+# 6. Google OAuth redirect URI de produção
+```
+
+---
+
+## Arquitetura de Reconhecimento Facial
+
+### Adapter Pattern (Provider Agnostic)
+```python
+# recognition/providers/base.py
+class FaceRecognitionProvider(ABC):
+    @abstractmethod
+    def index_faces(self, event_id, photos): ...
+    @abstractmethod
+    def search_faces(self, event_id, selfie_image): ...
+    @abstractmethod
+    def delete_faces(self, event_id, face_ids): ...
+```
+
+### Providers Implementados
+| Provider | Uso | Privacidade |
+|----------|-----|-------------|
+| `AWSRekognitionProvider` | Produção (escala) | Dados saem do servidor |
+| `LocalFaceEngineProvider` | Dev / Alta privacidade | 100% local (ONNX/ArcFace) |
+
+### Isolamento por Evento (Segurança)
+- Collection ID = `event_{event_id}` → **impossível vazar faces entre eventos**
+- Testes de segurança (P0-P5): ownership verification, cascade delete, provider consistency
+
+---
+
+## Design System (CSS Tokens)
+
+```css
+/* static/css/variables.css -- exemplos */
+:root {
+  /* Cores */
+  --gw-bg: #0d1117;
+  --gw-bg-card: #161b22;
+  --gw-border: #30363d;
+  --gw-text: #e6edf3;
+  --gw-text-muted: #8b949e;
+  --gw-accent-amber: #d4a843;
+  --gw-accent-amber-dim: rgba(212, 168, 67, 0.15);
+  --gw-military-green: #3a5440;
+  --gw-military-green-dark: #2d4236;
+
+  /* Espaçamento */
+  --gw-space-1: 0.25rem;  --gw-space-8: 2rem;  --gw-space-20: 5rem;
+
+  /* Tipografia */
+  --gw-text-sm: 0.875rem;  --gw-text-xl: 1.25rem;  --gw-text-5xl: 3rem;
+
+  /* Transições */
+  --gw-transition-fast: 120ms var(--gw-easing-ease-out);
+  --gw-transition-base: 200ms var(--gw-easing-ease-out);
+  --gw-transition-spring: 400ms var(--gw-easing-spring);
+
+  /* Easings */
+  --gw-easing-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --gw-easing-material: cubic-bezier(0.2, 0, 0.38, 0.9);
+}
+```
+
+---
+
+## Scripts Úteis
+
+```bash
+# Formatação
+black . && isort .
+
+# Lint
+ruff check .
+
+# Type check
+mypy .
+
+# Security check
+DJANGO_SETTINGS_MODULE=config.settings_prod python manage.py check --deploy
+
+# Backup database
+pg_dump -U rilhos_user rilhos_prod > backup_$(date +%F).sql
+```
+
+---
+
+## Roadmap
+
+- [ ] Multi-idioma (i18n PT/EN/ES)
+- [ ] App mobile (React Native / Capacitor)
+- [ ] API pública para integrações
+- [ ] Assinatura fotógrafo (SaaS)
+- [ ] IA: auto-culling, grouping similar, enhance
+
+---
+
+## Licença
+
+MIT License — veja [LICENSE](LICENSE)
+
+---
+
+## Créditos
+
+Desenvolvido com **GhostWire AI Workstation** — engenharia assistida por IA, foco em qualidade, autonomia e aprendizado contínuo.
+
+**Stack escolha:** Python/Django + HTMX + Bootstrap + CSS custom properties — sem SPA, sem build step complexo, deploy simples, manutenível.
+
+---
+
+> **Nota:** O nome "Rilhos" é o codinome interno do projeto. A marca voltada para cliente é **GhostWire Photo**.

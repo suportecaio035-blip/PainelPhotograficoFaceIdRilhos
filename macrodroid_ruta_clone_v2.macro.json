@@ -1,0 +1,148 @@
+{
+  "macroDroidVersion": "5.47.6",
+  "exportTime": 1731810000000,
+  "macros": [
+    {
+      "name": "Rota Clone - iFood Nova Oferta",
+      "description": "Lê notificação iFood, calcula lucro e fala via TTS",
+      "enabled": true,
+      "triggers": [
+        {
+          "trigger": "NOTIFICATION",
+          "packageName": "com.ifood.delivery",
+          "title": "Nova corrida",
+          "text": "",
+          "notificationType": "ALL"
+        }
+      ],
+      "actions": [
+        {
+          "action": "RUN_JAVASCRIPT",
+          "script": "// Extrair dados da notificação iFood\nconst notif = trigger.notification;\nconst text = notif.text || '';\nconst title = notif.title || '';\n\n// Padrão iFood: \"R$ 18,50 • 5.2 km • 18 min\"\nconst regex = /R\\$\\s*([\\d.,]+)\\s*[•|]\\s*([\\d.,]+)\\s*km\\s*[•|]\\s*([\\d.]+)\\s*min/;\nconst match = text.match(regex);\n\nif (match) {\n  const valor = parseFloat(match[1].replace(',', '.'));\n  const km = parseFloat(match[2].replace(',', '.'));\n  const min = parseFloat(match[3]);\n  \n  // Suas configurações (ajuste conforme sua moto)\n  const custoPorKm = 0.56;\n  const custoOperacional = km * custoPorKm;\n  const lucro = valor - custoOperacional;\n  const lucroPorKm = lucro / km;\n  const lucroPorHora = (lucro / min) * 60;\n  \n  // Classificação semáforo\n  let classe = '🔴 RUIM';\n  if (lucroPorKm >= 1.49) classe = '🟢 BOM';\n  else if (lucroPorKm >= 1.20) classe = '🟡 MÉDIO';\n  \n  // Salvar variáveis para TTS e card\n  setVariable('ifood_valor', valor);\n  setVariable('ifood_km', km);\n  setVariable('ifood_min', min);\n  setVariable('ifood_lucro', lucro.toFixed(2));\n  setVariable('ifood_lucro_km', lucroPorKm.toFixed(2));\n  setVariable('ifood_lucro_hora', lucroPorHora.toFixed(2));\n  setVariable('ifood_classe', classe);\n  setVariable('plataforma', 'iFood');\n  \n  // Chamar macro de exibição\n  runMacro('Rota Clone - Exibir Card');\n}"
+        },
+        {
+          "action": "TEXT_TO_SPEECH",
+          "text": "iFood: R$ {ifood_valor}, {ifood_km} km, {ifood_min} minutos. Lucro: R$ {ifood_lucro}. Por km: R$ {ifood_lucro_km}. {ifood_classe}",
+          "language": "pt-BR",
+          "stream": "NOTIFICATION"
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "Rota Clone - Uber Nova Oferta",
+      "description": "Lê notificação Uber, calcula lucro e fala via TTS",
+      "enabled": true,
+      "triggers": [
+        {
+          "trigger": "NOTIFICATION",
+          "packageName": "com.ubercab.driver",
+          "title": "Viagem",
+          "text": "",
+          "notificationType": "ALL"
+        }
+      ],
+      "actions": [
+        {
+          "action": "RUN_JAVASCRIPT",
+          "script": "// Uber: \"R$ 22,00 • 8 km • 20 min\"\nconst notif = trigger.notification;\nconst text = notif.text || '';\nconst regex = /R\\$\\s*([\\d.,]+)\\s*[•|]\\s*([\\d.,]+)\\s*km\\s*[•|]\\s*([\\d.]+)\\s*min/;\nconst match = text.match(regex);\n\nif (match) {\n  const valor = parseFloat(match[1].replace(',', '.'));\n  const km = parseFloat(match[2].replace(',', '.'));\n  const min = parseFloat(match[3]);\n  const custoPorKm = 0.56;\n  const custoOperacional = km * custoPorKm;\n  const lucro = valor - custoOperacional;\n  const lucroPorKm = lucro / km;\n  const lucroPorHora = (lucro / min) * 60;\n  \n  let classe = '🔴 RUIM';\n  if (lucroPorKm >= 1.49) classe = '🟢 BOM';\n  else if (lucroPorKm >= 1.20) classe = '🟡 MÉDIO';\n  \n  setVariable('uber_valor', valor);\n  setVariable('uber_km', km);\n  setVariable('uber_min', min);\n  setVariable('uber_lucro', lucro.toFixed(2));\n  setVariable('uber_lucro_km', lucroPorKm.toFixed(2));\n  setVariable('uber_lucro_hora', lucroPorHora.toFixed(2));\n  setVariable('uber_classe', classe);\n  setVariable('plataforma', 'Uber');\n  runMacro('Rota Clone - Exibir Card');\n}"
+        },
+        {
+          "action": "TEXT_TO_SPEECH",
+          "text": "Uber: R$ {uber_valor}, {uber_km} km, {uber_min} minutos. Lucro: R$ {uber_lucro}. {uber_classe}",
+          "language": "pt-BR",
+          "stream": "NOTIFICATION"
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "Rota Clone - 99 Nova Oferta",
+      "description": "Lê notificação 99, calcula lucro e fala via TTS",
+      "enabled": true,
+      "triggers": [
+        {
+          "trigger": "NOTIFICATION",
+          "packageName": "com.ninetyNine.driver",
+          "title": "Corrida",
+          "text": "",
+          "notificationType": "ALL"
+        }
+      ],
+      "actions": [
+        {
+          "action": "RUN_JAVASCRIPT",
+          "script": "// 99: similar pattern\nconst notif = trigger.notification;\nconst text = notif.text || '';\nconst regex = /R\\$\\s*([\\d.,]+)\\s*[•|]\\s*([\\d.,]+)\\s*km\\s*[•|]\\s*([\\d.]+)\\s*min/;\nconst match = text.match(regex);\n\nif (match) {\n  const valor = parseFloat(match[1].replace(',', '.'));\n  const km = parseFloat(match[2].replace(',', '.'));\n  const min = parseFloat(match[3]);\n  const custoPorKm = 0.56;\n  const custoOperacional = km * custoPorKm;\n  const lucro = valor - custoOperacional;\n  const lucroPorKm = lucro / km;\n  const lucroPorHora = (lucro / min) * 60;\n  \n  let classe = '🔴 RUIM';\n  if (lucroPorKm >= 1.49) classe = '🟢 BOM';\n  else if (lucroPorKm >= 1.20) classe = '🟡 MÉDIO';\n  \n  setVariable('n99_valor', valor);\n  setVariable('n99_km', km);\n  setVariable('n99_min', min);\n  setVariable('n99_lucro', lucro.toFixed(2));\n  setVariable('n99_lucro_km', lucroPorKm.toFixed(2));\n  setVariable('n99_lucro_hora', lucroPorHora.toFixed(2));\n  setVariable('n99_classe', classe);\n  setVariable('plataforma', '99');\n  runMacro('Rota Clone - Exibir Card');\n}"
+        },
+        {
+          "action": "TEXT_TO_SPEECH",
+          "text": "99: R$ {n99_valor}, {n99_km} km, {n99_min} minutos. Lucro: R$ {n99_lucro}. {n99_classe}",
+          "language": "pt-BR",
+          "stream": "NOTIFICATION"
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "Rota Clone - Exibir Card",
+      "description": "Mostra overlay com botões Aceitar/Analisar/Rejeitar + notificação persistente",
+      "enabled": true,
+      "triggers": [
+        {
+          "trigger": "MACRODROID"
+        }
+      ],
+      "actions": [
+        {
+          "action": "SHOW_OVERLAY",
+          "layout": "CUSTOM",
+          "customLayoutXml": "<LinearLayout xmlns:android=\"http://schemas.android.com/apk/res/android\" android:layout_width=\"match_parent\" android:layout_height=\"wrap_content\" android:orientation=\"vertical\" android:padding=\"16dp\" android:background=\"#1E293B\" android:elevation=\"8dp\" android:layout_margin=\"16dp\"><TextView android:id=\"@+id/tv_platform\" android:layout_width=\"match_parent\" android:layout_height=\"wrap_content\" android:text=\"{plataforma}\" android:textSize=\"14sp\" android:textColor=\"#64748B\" android:gravity=\"center\" /><TextView android:id=\"@+id/tv_valor\" android:layout_width=\"match_parent\" android:layout_height=\"wrap_content\" android:text=\"R$ {ifood_valor|uber_valor|n99_valor}\" android:textSize=\"32sp\" android:textColor=\"#10B981\" android:textStyle=\"bold\" android:gravity=\"center\" android:layout_marginTop=\"8dp\" /><LinearLayout android:layout_width=\"match_parent\" android:layout_height=\"wrap_content\" android:orientation=\"horizontal\" android:gravity=\"center\" android:layout_marginTop=\"12dp\"><TextView android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:text=\"{ifood_km|uber_km|n99_km} km\" android:textSize=\"16sp\" android:textColor=\"#E2E8F0\" android:layout_marginEnd=\"16dp\" /><TextView android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:text=\"{ifood_min|uber_min|n99_min} min\" android:textSize=\"16sp\" android:textColor=\"#E2E8F0\" android:layout_marginEnd=\"16dp\" /><TextView android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:text=\"R$/km: {ifood_lucro_km|uber_lucro_km|n99_lucro_km}\" android:textSize=\"16sp\" android:textColor=\"#FBBF24\" android:textStyle=\"bold\" /></LinearLayout><TextView android:id=\"@+id/tv_classificacao\" android:layout_width=\"match_parent\" android:layout_height=\"wrap_content\" android:text=\"{ifood_classe|uber_classe|n99_classe}\" android:textSize=\"18sp\" android:textColor=\"#10B981\" android:textStyle=\"bold\" android:gravity=\"center\" android:layout_marginTop=\"12dp\" /><LinearLayout android:layout_width=\"match_parent\" android:layout_height=\"wrap_content\" android:orientation=\"horizontal\" android:gravity=\"center\" android:layout_marginTop=\"16dp\"><Button android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:text=\"ACEITAR\" android:backgroundTint=\"#10B981\" android:textColor=\"#FFFFFF\" android:layout_marginEnd=\"8dp\" android:onClick=\"macro:Rota Clone - Aceitar Corrida\" /><Button android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:text=\"ANALISAR\" android:backgroundTint=\"#F59E0B\" android:textColor=\"#FFFFFF\" android:layout_marginEnd=\"8dp\" android:onClick=\"macro:Rota Clone - Analisar\" /><Button android:layout_width=\"wrap_content\" android:layout_height=\"wrap_content\" android:text=\"REJEITAR\" android:backgroundTint=\"#EF4444\" android:textColor=\"#FFFFFF\" android:onClick=\"macro:Rota Clone - Rejeitar\" /></LinearLayout></LinearLayout>",
+          "position": "CENTER",
+          "duration": 12000,
+          "dismissOnTouchOutside": true
+        },
+        {
+          "action": "NOTIFICATION",
+          "title": "{plataforma} - R$ {ifood_valor|uber_valor|n99_valor}",
+          "text": "{ifood_km|uber_km|n99_km} km • {ifood_min|uber_min|n99_min} min • Lucro: R$ {ifood_lucro|uber_lucro|n99_lucro} ({ifood_classe|uber_classe|n99_classe})",
+          "priority": "HIGH",
+          "category": "TRANSPORT",
+          "actions": [
+            {"label": "Aceitar", "macro": "Rota Clone - Aceitar Corrida"},
+            {"label": "Rejeitar", "macro": "Rota Clone - Rejeitar"}
+          ]
+        }
+      ],
+      "constraints": []
+    },
+    {
+      "name": "Rota Clone - Aceitar Corrida",
+      "enabled": true,
+      "triggers": [{"trigger": "MACRODROID"}],
+      "actions": [
+        {"action": "TOAST", "text": "✅ Corrida aceita! Boa viagem!", "duration": "LONG"},
+        {"action": "RUN_JAVASCRIPT", "script": "// openApp('com.ifood.delivery');"}
+      ],
+      "constraints": []
+    },
+    {
+      "name": "Rota Clone - Rejeitar",
+      "enabled": true,
+      "triggers": [{"trigger": "MACRODROID"}],
+      "actions": [
+        {"action": "TOAST", "text": "❌ Corrida rejeitada", "duration": "SHORT"}
+      ],
+      "constraints": []
+    },
+    {
+      "name": "Rota Clone - Analisar",
+      "enabled": true,
+      "triggers": [{"trigger": "MACRODROID"}],
+      "actions": [
+        {"action": "OPEN_URL", "url": "http://192.168.160.23:8000/earnings/cotacoes/nova/"},
+        {"action": "TOAST", "text": "Abrindo calculadora de cotações...", "duration": "SHORT"}
+      ],
+      "constraints": []
+    }
+  ]
+}

@@ -7,8 +7,8 @@
 <nav class="container" aria-label="Breadcrumb" style="padding-top: var(--gw-space-3); padding-bottom: var(--gw-space-2);">
     <ol class="breadcrumb mb-0">
         <li class="breadcrumb-item"><a href="{% url 'accounts:photographer_dashboard' %}">Painel</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' event.pk %}">{{ event.title }}</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Fotos</li>
+        <li class="breadcrumb-item"><a href="{% url 'events:event_detail' event.pk %}" data-full-path="{{ event.title }}">{{ event.title }}</a></li>
+        <li class="breadcrumb-item active" aria-current="page" data-full-path="Fotos">Fotos</li>
     </ol>
 </nav>
 {% endblock %}
@@ -17,12 +17,12 @@
 <div class="container py-4" data-scroll-animate="fade">
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3" data-scroll-animate="slide-up">
-        <div>
+        <div class="text-reveal">
             <h1 class="fw-bold mb-1">Fotos do Evento</h1>
             <p class="text-muted mb-0">{{ photos.paginator.count }} foto(s) total</p>
         </div>
         <div class="d-flex gap-2">
-            <a href="{% url 'photos:photo_upload' event.pk %}" class="btn btn-warning">
+            <a href="{% url 'photos:photo_upload' event.pk %}" class="btn btn-warning magnetic" data-magnetic-strength="0.15">
                 <i class="bi bi-upload me-2"></i>Enviar Mais
             </a>
         </div>
@@ -51,11 +51,11 @@
                     </select>
                 </div>
                 <div class="col-md-4 d-flex gap-2">
-                    <button type="submit" class="btn btn-warning flex-grow-1">
+                    <button type="submit" class="btn btn-warning magnetic flex-grow-1" data-magnetic-strength="0.1">
                         <i class="bi bi-funnel me-1"></i>Filtrar
                     </button>
                     {% if current_status or current_gallery %}
-                        <a href="{% url 'photos:photo_list' event.pk %}" class="btn btn-outline-secondary">
+                        <a href="{% url 'photos:photo_list' event.pk %}" class="btn btn-outline-secondary magnetic" data-magnetic-strength="0.1">
                             <i class="bi bi-x-circle me-1"></i>Limpar
                         </a>
                     {% endif %}
@@ -70,9 +70,11 @@
             {% for photo in photos %}
                 <article class="photo-card" data-stagger-item>
                     {% if photo.preview_file %}
-                        <img src="{{ photo.preview_url }}" alt="{{ photo.filename }}" loading="lazy">
+                        <a href="{{ photo.preview_url }}" class="d-block image-reveal" data-lightbox-trigger data-lightbox-index="{{ forloop.counter0 }}" aria-label="Ver {{ photo.filename }} em tamanho real">
+                            <img src="{{ photo.preview_url }}" alt="{{ photo.filename }}" loading="lazy">
+                        </a>
                     {% else %}
-                        <div class="bg-secondary d-flex align-items-center justify-content-center" style="height: 250px;">
+                        <div class="bg-secondary d-flex align-items-center justify-content-center image-reveal" style="height: 250px;" aria-hidden="true">
                             <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
                         </div>
                     {% endif %}
@@ -98,10 +100,10 @@
                                        hx-trigger="change delay:500ms"
                                        hx-target="closest .photo-card-body">
                             </form>
-                            <a href="{% url 'photos:photo_detail' photo.pk %}" class="btn btn-sm btn-outline-light" title="Detalhes" aria-label="Ver detalhes de {{ photo.filename }}">
+                            <a href="{% url 'photos:photo_detail' photo.pk %}" class="btn btn-sm btn-outline-light magnetic" data-magnetic-strength="0.1" title="Detalhes" aria-label="Ver detalhes de {{ photo.filename }}">
                                 <i class="bi bi-eye"></i>
                             </a>
-                            <button type="button" class="btn btn-sm btn-outline-danger"
+                            <button type="button" class="btn btn-sm btn-outline-danger magnetic" data-magnetic-strength="0.1"
                                     data-confirm="Excluir esta foto permanentemente?"
                                     data-confirm-title="Confirmar Exclusão"
                                     hx-post="{% url 'photos:photo_delete' photo.pk %}"
@@ -122,7 +124,7 @@
                 <ul class="pagination justify-content-center">
                     {% if page_obj.has_previous %}
                         <li class="page-item">
-                            <a class="page-link" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+                            <a class="page-link magnetic" data-magnetic-strength="0.1" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
                         </li>
                     {% endif %}
 
@@ -131,14 +133,14 @@
                             <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
                         {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
                             <li class="page-item">
-                                <a class="page-link" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ num }}">{{ num }}</a>
+                                <a class="page-link magnetic" data-magnetic-strength="0.1" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ num }}">{{ num }}</a>
                             </li>
                         {% endif %}
                     {% endfor %}
 
                     {% if page_obj.has_next %}
                         <li class="page-item">
-                            <a class="page-link" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ page_obj.next_page_number }}">Próximo</a>
+                            <a class="page-link magnetic" data-magnetic-strength="0.1" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ page_obj.next_page_number }}">Próximo</a>
                         </li>
                     {% endif %}
                 </ul>
@@ -156,7 +158,7 @@
                         Envie as primeiras fotos para este evento.
                     {% endif %}
                 </p>
-                <a href="{% url 'photos:photo_upload' event.pk %}" class="btn btn-warning mt-2">
+                <a href="{% url 'photos:photo_upload' event.pk %}" class="btn btn-warning magnetic mt-2" data-magnetic-strength="0.15">
                     <i class="bi bi-upload me-2"></i>Enviar Fotos
                 </a>
             </div>

@@ -313,10 +313,15 @@ Total: 88 testes passando
 - ✅ All animations respect `prefers-reduced-motion`
 - ✅ All use design tokens exclusively
 
+### Templates com Motion Components Aplicados (Phase 1-3)
+- ✅ `event_list.html`: Hero parallax, hero content text-reveal, search card slide-up, events grid stagger (100ms), image-reveal on cards, magnetic buttons, breadcrumb hover reveal
+- ✅ `photographer_dashboard.html`: Container fade, header text-reveal slide-up, stats cards stagger (80ms) with counter animations, events table slide-up, table rows stagger (50ms), recent orders slide-up, magnetic buttons
+- ✅ `photo_list.html`: Container fade, header text-reveal slide-up, filters slide-up, photo grid stagger (80ms), image-reveal on photo cards, magnetic buttons/links, pagination fade, empty state fade
+
 ### Testes Validados
 
 ```
-✅ pytest: 72/72 passando (5.55s)
+✅ pytest: 72/72 passando (5.60s)
 ✅ Playwright: 16/16 passando
 ```
 

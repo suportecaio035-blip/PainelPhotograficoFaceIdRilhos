@@ -153,23 +153,6 @@
     opacity: 0.6;
 }
 
-/* Animation for hero */
-@media (prefers-reduced-motion: no-preference) {
-    .hero-title { animation: fadeUp 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-    .hero-subtitle { animation: fadeUp 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both 100ms; }
-    .search-card { animation: fadeUp 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both 200ms; }
-    .event-card { animation: fadeUp 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both; }
-    .event-card:nth-child(1) { animation-delay: 300ms; }
-    .event-card:nth-child(2) { animation-delay: 400ms; }
-    .event-card:nth-child(3) { animation-delay: 500ms; }
-    .event-card:nth-child(4) { animation-delay: 600ms; }
-}
-
-@keyframes fadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
 @media (max-width: 768px) {
     .hero-title { font-size: var(--gw-text-3xl); }
     .hero-subtitle { font-size: var(--gw-text-lg); }
@@ -182,11 +165,11 @@
 <!-- Hero Section -->
 <section class="hero-section" aria-labelledby="hero-title" data-parallax>
     <div class="wrap" data-parallax-bg>
-        <div class="hero-content" data-scroll-animate="slide-up">
-            <h1 id="hero-title" class="hero-title" data-scroll-animate="slide-up">
+        <div class="hero-content text-reveal" data-scroll-animate="slide-up">
+            <h1 id="hero-title" class="hero-title">
                 Suas fotos, <span class="highlight">encontradas</span>
             </h1>
-            <p class="hero-subtitle" data-scroll-animate="slide-up" style="transition-delay: 100ms;">
+            <p class="hero-subtitle">
                 Busca inteligente por reconhecimento facial em eventos publicados.
                 Sem cadastro complexo, apenas sua conta Google.
             </p>
@@ -224,11 +207,11 @@
                 {% for event in events %}
                     <article class="event-card" role="listitem" data-stagger-item>
                         {% if event.cover_image and event.cover_image.preview_url %}
-                            <a href="{% url 'events:event_public' event.pk %}" class="d-block" aria-label="Ver {{ event.title }}">
+                            <a href="{% url 'events:event_public' event.pk %}" class="d-block image-reveal" aria-label="Ver {{ event.title }}">
                                 <img src="{{ event.cover_image.preview_url }}" alt="" class="event-card-image" loading="lazy">
                             </a>
                         {% else %}
-                            <div class="event-card-placeholder" aria-hidden="true">
+                            <div class="event-card-placeholder image-reveal" aria-hidden="true">
                                 <i class="bi bi-camera" style="font-size: 4rem; color: var(--gw-text-dark);"></i>
                             </div>
                         {% endif %}
@@ -245,7 +228,7 @@
                                 <span><i class="bi bi-images" aria-hidden="true"></i>{{ event.published_photo_count|default:event.photo_count }} fotos</span>
                             </div>
                             <div class="event-card-action">
-                                <a href="{% url 'events:event_public' event.pk %}" class="btn btn-primary">
+                                <a href="{% url 'events:event_public' event.pk %}" class="btn btn-primary magnetic" data-magnetic-strength="0.15">
                                     <i class="bi bi-search me-2" aria-hidden="true"></i>Buscar Minhas Fotos
                                 </a>
                             </div>

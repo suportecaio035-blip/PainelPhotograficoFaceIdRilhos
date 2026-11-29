@@ -7,7 +7,7 @@
 <nav class="container" aria-label="Breadcrumb" style="padding-top: var(--gw-space-3); padding-bottom: var(--gw-space-2);">
     <ol class="breadcrumb mb-0">
         <li class="breadcrumb-item"><a href="{% url 'events:event_list' %}">Eventos</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Painel</li>
+        <li class="breadcrumb-item active" aria-current="page" data-full-path="Painel">Painel</li>
     </ol>
 </nav>
 {% endblock %}
@@ -15,11 +15,11 @@
 {% block content %}
 <div class="container py-4" data-scroll-animate="fade">
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3" data-scroll-animate="slide-up">
-        <div>
+        <div class="text-reveal">
             <h1 class="fw-bold mb-1">Painel do Fotógrafo</h1>
             <p class="text-muted mb-0">Gerencie seus eventos e acompanhe vendas</p>
         </div>
-        <a href="{% url 'events:event_create' %}" class="btn btn-warning">
+        <a href="{% url 'events:event_create' %}" class="btn btn-warning magnetic" data-magnetic-strength="0.15">
             <i class="bi bi-plus-circle me-2"></i>Novo Evento
         </a>
     </div>
@@ -32,7 +32,7 @@
                     <div class="stat-icon bg-warning text-dark mb-2">
                         <i class="bi bi-calendar-event" style="font-size: 1.5rem;"></i>
                     </div>
-                    <h3 class="fw-bold text-warning">{{ total_events }}</h3>
+                    <h3 class="fw-bold text-warning counter" data-count="{{ total_events }}" data-duration="1500">{{ total_events }}</h3>
                     <p class="text-muted mb-0">Eventos</p>
                 </div>
             </div>
@@ -43,7 +43,7 @@
                     <div class="stat-icon bg-success mb-2">
                         <i class="bi bi-globe2" style="font-size: 1.5rem;"></i>
                     </div>
-                    <h3 class="fw-bold text-success">{{ published_events }}</h3>
+                    <h3 class="fw-bold text-success counter" data-count="{{ published_events }}" data-duration="1500">{{ published_events }}</h3>
                     <p class="text-muted mb-0">Publicados</p>
                 </div>
             </div>
@@ -54,7 +54,7 @@
                     <div class="stat-icon bg-info mb-2">
                         <i class="bi bi-images" style="font-size: 1.5rem;"></i>
                     </div>
-                    <h3 class="fw-bold text-info">{{ total_photos }}</h3>
+                    <h3 class="fw-bold text-info counter" data-count="{{ total_photos }}" data-duration="1500">{{ total_photos }}</h3>
                     <p class="text-muted mb-0">Fotos</p>
                 </div>
             </div>
@@ -65,7 +65,7 @@
                     <div class="stat-icon bg-secondary mb-2">
                         <i class="bi bi-bag" style="font-size: 1.5rem;"></i>
                     </div>
-                    <h3 class="fw-bold">{{ recent_orders|length }}</h3>
+                    <h3 class="fw-bold counter" data-count="{{ recent_orders|length }}" data-duration="1500">{{ recent_orders|length }}</h3>
                     <p class="text-muted mb-0">Pedidos Recentes</p>
                 </div>
             </div>
@@ -76,7 +76,7 @@
     <div class="card" data-scroll-animate="slide-up">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0">Meus Eventos</h5>
-            <a href="{% url 'events:event_create' %}" class="btn btn-sm btn-outline-warning">
+            <a href="{% url 'events:event_create' %}" class="btn btn-sm btn-outline-warning magnetic" data-magnetic-strength="0.1">
                 <i class="bi bi-plus me-1"></i>Criar
             </a>
         </div>
@@ -94,9 +94,9 @@
                                 <th>Ações</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody data-stagger="50">
                             {% for event in events %}
-                                <tr>
+                                <tr data-stagger-item>
                                     <td>
                                         <div class="d-flex align-items-center">
                                             {% if event.cover_image %}
@@ -128,24 +128,24 @@
                                     </td>
                                     <td>
                                         <div class="btn-group btn-group-sm" role="group" aria-label="Ações do evento">
-                                            <a href="{% url 'events:event_detail' event.pk %}" class="btn btn-outline-light" title="Ver evento" aria-label="Ver evento {{ event.title }}">
+                                            <a href="{% url 'events:event_detail' event.pk %}" class="btn btn-outline-light magnetic" data-magnetic-strength="0.1" title="Ver evento" aria-label="Ver evento {{ event.title }}">
                                                 <i class="bi bi-eye"></i>
                                             </a>
-                                            <a href="{% url 'photos:photo_list' event.pk %}" class="btn btn-outline-info" title="Ver fotos" aria-label="Ver fotos do evento {{ event.title }}">
+                                            <a href="{% url 'photos:photo_list' event.pk %}" class="btn btn-outline-info magnetic" data-magnetic-strength="0.1" title="Ver fotos" aria-label="Ver fotos do evento {{ event.title }}">
                                                 <i class="bi bi-images"></i>
                                             </a>
-                                            <a href="{% url 'photos:photo_upload' event.pk %}" class="btn btn-outline-primary" title="Upload de fotos" aria-label="Enviar fotos para {{ event.title }}">
+                                            <a href="{% url 'photos:photo_upload' event.pk %}" class="btn btn-outline-primary magnetic" data-magnetic-strength="0.1" title="Upload de fotos" aria-label="Enviar fotos para {{ event.title }}">
                                                 <i class="bi bi-upload"></i>
                                             </a>
-                                            <a href="{% url 'events:event_update' event.pk %}" class="btn btn-outline-warning" title="Editar" aria-label="Editar evento {{ event.title }}">
+                                            <a href="{% url 'events:event_update' event.pk %}" class="btn btn-outline-warning magnetic" data-magnetic-strength="0.1" title="Editar" aria-label="Editar evento {{ event.title }}">
                                                 <i class="bi bi-pencil"></i>
                                             </a>
                                             {% if not event.is_published %}
-                                                <a href="{% url 'events:event_publish' event.pk %}" class="btn btn-outline-success" title="Publicar" aria-label="Publicar evento {{ event.title }}">
+                                                <a href="{% url 'events:event_publish' event.pk %}" class="btn btn-outline-success magnetic" data-magnetic-strength="0.1" title="Publicar" aria-label="Publicar evento {{ event.title }}">
                                                     <i class="bi bi-globe"></i>
                                                 </a>
                                             {% else %}
-                                                <a href="{% url 'events:event_unpublish' event.pk %}" class="btn btn-outline-secondary" title="Despublicar" aria-label="Despublicar evento {{ event.title }}">
+                                                <a href="{% url 'events:event_unpublish' event.pk %}" class="btn btn-outline-secondary magnetic" data-magnetic-strength="0.1" title="Despublicar" aria-label="Despublicar evento {{ event.title }}">
                                                     <i class="bi bi-globe2"></i>
                                                 </a>
                                             {% endif %}
@@ -154,11 +154,11 @@
                                                 {% csrf_token %}
                                                 <input type="hidden" name="facial_recognition_password" value="31915">
                                                 {% if event.facial_recognition_enabled %}
-                                                    <button type="submit" class="btn btn-outline-warning" title="Desativar reconhecimento facial (senha: 31915)" aria-label="Desativar reconhecimento facial">
+                                                    <button type="submit" class="btn btn-outline-warning magnetic" data-magnetic-strength="0.1" title="Desativar reconhecimento facial (senha: 31915)" aria-label="Desativar reconhecimento facial">
                                                         <i class="bi bi-face"></i>
                                                     </button>
                                                 {% else %}
-                                                    <button type="submit" class="btn btn-outline-secondary" title="Ativar reconhecimento facial (senha: 31915)" aria-label="Ativar reconhecimento facial">
+                                                    <button type="submit" class="btn btn-outline-secondary magnetic" data-magnetic-strength="0.1" title="Ativar reconhecimento facial (senha: 31915)" aria-label="Ativar reconhecimento facial">
                                                         <i class="bi bi-face"></i>
                                                     </button>
                                                 {% endif %}

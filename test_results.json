@@ -1,0 +1,106 @@
+{
+  "timestamp": "2026-11-29T12:45:40.833521",
+  "tests": [
+    {
+      "name": "Login Page - Google OAuth Only",
+      "passed": true,
+      "details": "Google btn: True, Google text: True, Email form: False, Admin link: True",
+      "error": null
+    },
+    {
+      "name": "Login Page - Security Headers",
+      "passed": true,
+      "details": "Headers: X-Frame-Options=True, X-Content-Type-Options=True, Content-Security-Policy=True, Permissions-Policy=True, Referrer-Policy=True",
+      "error": null
+    },
+    {
+      "name": "Signup Page - Google Only",
+      "passed": true,
+      "details": "Google btn: True, Google text: True, Email form: False, Why Google: True",
+      "error": null
+    },
+    {
+      "name": "Signup Page - Security Headers",
+      "passed": true,
+      "details": "Headers: X-Frame-Options=True, X-Content-Type-Options=True, Content-Security-Policy=True, Permissions-Policy=True, Referrer-Policy=True",
+      "error": null
+    },
+    {
+      "name": "Event List Page - Load",
+      "passed": true,
+      "details": "Title: Eventos - GhostWire Photo",
+      "error": null
+    },
+    {
+      "name": "Event List - Security Headers",
+      "passed": true,
+      "details": "Headers: X-Frame-Options=True, X-Content-Type-Options=True, Content-Security-Policy=True, Permissions-Policy=True, Referrer-Policy=True",
+      "error": null
+    },
+    {
+      "name": "Password Reset Page - Form",
+      "passed": true,
+      "details": "Email input: True, Submit: True",
+      "error": null
+    },
+    {
+      "name": "Password Reset - Security Headers",
+      "passed": true,
+      "details": "Headers: X-Frame-Options=True, X-Content-Type-Options=True, Content-Security-Policy=True, Permissions-Policy=True, Referrer-Policy=True",
+      "error": null
+    },
+    {
+      "name": "Rate Limit - Signup GET (test env: disabled)",
+      "passed": true,
+      "details": "Endpoint loads: True (rate limiting disabled in tests)",
+      "error": null
+    },
+    {
+      "name": "CSP Headers - Complete",
+      "passed": true,
+      "details": "CSP present: True, Test env relaxed: True, Directives: {'default-src': True, 'script-src': True, 'style-src': True}",
+      "error": null
+    },
+    {
+      "name": "XSS Protection - URL Injection",
+      "passed": true,
+      "details": "Blocked 2/2 XSS attempts",
+      "error": null
+    },
+    {
+      "name": "Clickjacking Protection",
+      "passed": true,
+      "details": "X-Frame-Options: DENY, CSP frame-ancestors: False (test env relaxed: True)",
+      "error": null
+    },
+    {
+      "name": "Secure Cookies",
+      "passed": true,
+      "details": "Total: 1, Session: 0, Session HttpOnly: 0, Session SameSite: 0 (dev: Secure n\u00e3o obrigat\u00f3rio)",
+      "error": null
+    },
+    {
+      "name": "No Password/Secret Leakage",
+      "passed": true,
+      "details": "Checked 4 pages",
+      "error": null
+    },
+    {
+      "name": "Google OAuth Redirect URL",
+      "passed": true,
+      "details": "Href: /accounts/google/login/?process=login...",
+      "error": null
+    },
+    {
+      "name": "Photographer Dashboard - Redirect when unauthenticated",
+      "passed": true,
+      "details": "Redirected to: http://localhost:8000/accounts/login/?next=/dashboard/",
+      "error": null
+    }
+  ],
+  "summary": {
+    "passed": 16,
+    "failed": 0,
+    "errors": []
+  }
+}
