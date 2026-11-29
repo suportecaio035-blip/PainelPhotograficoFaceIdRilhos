@@ -619,6 +619,396 @@
         });
     }
 
+    // --- Toast Notification System ---
+    function initToasts() {
+        if (prefersReducedMotion) return;
+
+        // Create toast container if not exists
+        let container = document.querySelector('.toast-container');
+        if (!container) {
+            container = document.createElement('div');
+            container.className = 'toast-container';
+            container.setAttribute('role', 'region');
+            container.setAttribute('aria-label', 'Notificações');
+            container.setAttribute('aria-live', 'polite');
+            document.body.appendChild(container);
+        }
+
+        // Global toast API
+        window.GWToast = {
+            show: function(message, type = 'info', title = '', duration = 5000) {
+                const toast = document.createElement('div');
+                toast.className = `toast toast-${type}`;
+                toast.setAttribute('role', 'alert');
+                toast.setAttribute('aria-live', 'polite');
+
+                const icons = {
+                    success: '<i class="bi bi-check-circle-fill" style="font-size: 1.25rem;"></i>',
+                    error: '<i class="bi bi-x-circle-fill" style="font-size: 1.25rem;"></i>',
+                    warning: '<i class="bi bi-exclamation-triangle-fill" style="font-size: 1.25rem;"></i>',
+                    info: '<i class="bi bi-info-circle-fill" style="font-size: 1.25rem;"></i>'
+                };
+
+                toast.innerHTML = `
+                    <div class="toast-icon">${icons[type] || icons.info}</div>
+                    <div class="toast-content">
+                        ${title ? `<div class="toast-title">${title}</div>` : ''}
+                        <div class="toast-message">${message}</div>
+                    </div>
+                    <button class="toast-close" aria-label="Fechar">
+                        <i class="bi bi-x" style="font-size: 1rem;"></i>
+                    </button>
+                `;
+
+                const closeBtn = toast.querySelector('.toast-close');
+                closeBtn.addEventListener('click', () => removeToast(toast));
+
+                container.appendChild(toast);
+
+                // Auto-remove
+                if (duration > 0) {
+                    setTimeout(() => removeToast(toast), duration);
+                }
+
+                return toast;
+            },
+            success: (msg, title, dur) => window.GWToast.show(msg, 'success', title, dur),
+            error: (msg, title, dur) => window.GWToast.show(msg, 'error', title, dur),
+            warning: (msg, title, dur) => window.GWToast.show(msg, 'warning', title, dur),
+            info: (msg, title, dur) => window.GWToast.show(msg, 'info', title, dur)
+        };
+
+        function removeToast(toast) {
+            toast.classList.add('removing');
+            toast.addEventListener('animationend', () => toast.remove());
+        }
+    }
+
+    // --- Dropdown Enhancements ---
+    function initDropdownEnhancements() {
+        // Add backdrop for mobile dropdowns
+        document.querySelectorAll('.dropdown-toggle').forEach(toggle => {
+            const dropdown = toggle.closest('.dropdown');
+            if (!dropdown) return;
+
+            const menu = dropdown.querySelector('.dropdown-menu');
+            if (!menu) return;
+
+            toggle.addEventListener('click', (e) => {
+                if (window.innerWidth > 991.98) return; // Only mobile
+
+                const isExpanded = toggle.getAttribute('aria-expanded') === 'true';
+                toggle.setAttribute('aria-expanded', !isExpanded);
+
+                // Toggle menu
+                if (!isExpanded) {
+                    menu.classList.add('show');
+                } else {
+                    menu.classList.remove('show');
+                }
+            });
+        });
+
+        // Close dropdowns on outside click
+        document.addEventListener('click', (e) => {
+            if (!e.target.closest('.dropdown')) {
+                document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                    menu.classList.remove('show');
+                    const toggle = menu.closest('.dropdown')?.querySelector('.dropdown-toggle');
+                    if (toggle) toggle.setAttribute('aria-expanded', 'false');
+                });
+            }
+        });
+
+        // Close on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.dropdown-menu.show').forEach(menu => {
+                    menu.classList.remove('show');
+                    const toggle = menu.closest('.dropdown')?.querySelector('.dropdown-toggle');
+                    if (toggle) {
+                        toggle.setAttribute('aria-expanded', 'false');
+                        toggle.focus();
+                    }
+                });
+            }
+        });
+    }
+
+    // --- Form Validation Feedback ---
+    function initFormValidation() {
+        // Real-time validation on blur
+        document.querySelectorAll('form').forEach(form => {
+            const inputs = form.querySelectorAll('.form-control, .form-select, .form-check-input');
+
+            inputs.forEach(input => {
+                input.addEventListener('blur', () => validateField(input));
+                input.addEventListener('input', () => {
+                    if (input.classList.contains('is-invalid')) {
+                        validateField(input);
+                    }
+                });
+            });
+
+            // Submit handling
+            form.addEventListener('submit', (e) => {
+                let hasErrors = false;
+                inputs.forEach(input => {
+                    if (!validateField(input)) {
+                        hasErrors = true;
+                    }
+                });
+
+                if (hasErrors) {
+                    e.preventDefault();
+                    // Focus first invalid field
+                    const firstInvalid = form.querySelector('.is-invalid');
+                    if (firstInvalid) {
+                        firstInvalid.focus();
+                        firstInvalid.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+            });
+        });
+    }
+
+    function validateField(input) {
+        let isValid = true;
+        const value = input.value.trim();
+
+        // Required check
+        if (input.hasAttribute('required') && !value) {
+            isValid = false;
+        }
+
+        // Email validation
+        if (input.type === 'email' && value) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(value)) isValid = false;
+        }
+
+        // Min length
+        if (input.hasAttribute('minlength') && value.length < parseInt(input.getAttribute('minlength'))) {
+            isValid = false;
+        }
+
+        // Pattern validation
+        if (input.hasAttribute('pattern') && value) {
+            const pattern = new RegExp(input.getAttribute('pattern'));
+            if (!pattern.test(value)) isValid = false;
+        }
+
+        // Update classes
+        input.classList.toggle('is-invalid', !isValid);
+        input.classList.toggle('is-valid', isValid && value);
+
+        // Update feedback
+        const feedback = input.parentNode.querySelector('.invalid-feedback, .valid-feedback');
+        if (feedback) {
+            feedback.style.display = isValid ? 'block' : 'block';
+        }
+
+        return isValid;
+    }
+
+    // --- Submit Button States ---
+    function initSubmitButtons() {
+        document.querySelectorAll('form').forEach(form => {
+            form.addEventListener('submit', (e) => {
+                const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+                if (!submitBtn || submitBtn.classList.contains('btn-loading')) return;
+
+                // Check if form is valid
+                const invalidFields = form.querySelectorAll('.is-invalid');
+                if (invalidFields.length > 0) return; // Let validation handle it
+
+                // Show loading state
+                submitBtn.classList.add('btn-loading');
+                const originalContent = submitBtn.innerHTML;
+                submitBtn.dataset.originalContent = originalContent;
+                submitBtn.innerHTML = `<span class="btn-text">${originalContent}</span>`;
+                submitBtn.disabled = true;
+
+                // If HTMX, handle success/error
+                if (form.hasAttribute('hx-post') || form.hasAttribute('hx-put') || form.hasAttribute('hx-patch')) {
+                    form.addEventListener('htmx:afterRequest', function handler(evt) {
+                        submitBtn.classList.remove('btn-loading');
+                        submitBtn.disabled = false;
+
+                        if (evt.detail.successful) {
+                            submitBtn.classList.add('success');
+                            submitBtn.innerHTML = `<i class="bi bi-check-lg btn-icon" style="font-size: 1.25rem;"></i>`;
+
+                            setTimeout(() => {
+                                submitBtn.classList.remove('success');
+                                submitBtn.innerHTML = originalContent;
+                            }, 2000);
+                        } else {
+                            submitBtn.innerHTML = originalContent;
+                            // Shake on error
+                            submitBtn.style.animation = 'input-shake 300ms var(--gw-easing-material)';
+                            setTimeout(() => submitBtn.style.animation = '', 300);
+                        }
+                        form.removeEventListener('htmx:afterRequest', handler);
+                    }, { once: true });
+                }
+            });
+
+            // Reset loading state on reset
+            form.addEventListener('reset', () => {
+                const submitBtn = form.querySelector('button[type="submit"], input[type="submit"]');
+                if (submitBtn && submitBtn.dataset.originalContent) {
+                    submitBtn.classList.remove('btn-loading', 'success');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = submitBtn.dataset.originalContent;
+                }
+            });
+        });
+    }
+
+    // --- Mobile Menu Slide Panel ---
+    function initMobileMenu() {
+        const toggler = document.querySelector('.navbar-toggler');
+        const collapse = document.querySelector('.navbar-collapse');
+        if (!toggler || !collapse) return;
+
+        // Create backdrop
+        let backdrop = document.querySelector('.navbar-backdrop');
+        if (!backdrop) {
+            backdrop = document.createElement('div');
+            backdrop.className = 'navbar-backdrop';
+            document.body.appendChild(backdrop);
+        }
+
+        function openMenu() {
+            collapse.classList.add('show');
+            backdrop.classList.add('show');
+            document.body.style.overflow = 'hidden';
+            toggler.setAttribute('aria-expanded', 'true');
+
+            // Focus trap
+            const firstLink = collapse.querySelector('.nav-link, .dropdown-toggle');
+            if (firstLink) firstLink.focus();
+        }
+
+        function closeMenu() {
+            collapse.classList.remove('show');
+            backdrop.classList.remove('show');
+            document.body.style.overflow = '';
+            toggler.setAttribute('aria-expanded', 'false');
+        }
+
+        toggler.addEventListener('click', () => {
+            const isOpen = collapse.classList.contains('show');
+            if (isOpen) closeMenu();
+            else openMenu();
+        });
+
+        backdrop.addEventListener('click', closeMenu);
+
+        // Close on nav link click
+        collapse.querySelectorAll('.nav-link:not(.dropdown-toggle)').forEach(link => {
+            link.addEventListener('click', closeMenu);
+        });
+
+        // Close on Escape
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && collapse.classList.contains('show')) {
+                closeMenu();
+                toggler.focus();
+            }
+        });
+
+        // Handle resize
+        window.addEventListener('resize', () => {
+            if (window.innerWidth > 991.98 && collapse.classList.contains('show')) {
+                closeMenu();
+            }
+        });
+    }
+
+    // --- File Upload Drag & Drop + Progress ---
+    function initFileUpload() {
+        document.querySelectorAll('.drop-zone').forEach(zone => {
+            const input = zone.querySelector('input[type="file"]');
+            if (!input) return;
+
+            ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                });
+            });
+
+            ['dragenter', 'dragover'].forEach(eventName => {
+                zone.addEventListener(eventName, () => zone.classList.add('drag-active'));
+            });
+
+            ['dragleave', 'drop'].forEach(eventName => {
+                zone.addEventListener(eventName, () => zone.classList.remove('drag-active'));
+            });
+
+            zone.addEventListener('drop', (e) => {
+                const files = e.dataTransfer.files;
+                if (files.length) {
+                    input.files = files;
+                    input.dispatchEvent(new Event('change', { bubbles: true }));
+                }
+            });
+
+            // Click to open file dialog
+            zone.addEventListener('click', (e) => {
+                if (e.target === zone || zone.contains(e.target) && e.target.tagName !== 'INPUT') {
+                    input.click();
+                }
+            });
+        });
+
+        // Progress handling for HTMX file uploads
+        document.body.addEventListener('htmx:xhr:progress', (e) => {
+            const progress = e.detail;
+            const form = progress.target.closest('form');
+            if (!form) return;
+
+            let progressEl = form.querySelector('.upload-progress');
+            if (!progressEl) {
+                progressEl = document.createElement('div');
+                progressEl.className = 'upload-progress';
+                progressEl.innerHTML = `
+                    <svg viewBox="0 0 48 48">
+                        <circle class="bg" cx="24" cy="24" r="20" />
+                        <circle class="fg" cx="24" cy="24" r="20" />
+                    </svg>
+                    <span class="percent">0%</span>
+                `;
+                const submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) {
+                    submitBtn.parentNode.insertBefore(progressEl, submitBtn.nextSibling);
+                }
+            }
+
+            const percent = Math.round((progress.loaded / progress.total) * 100);
+            progressEl.querySelector('.fg').style.strokeDashoffset = 138 - (138 * percent / 100);
+            progressEl.querySelector('.percent').textContent = `${percent}%`;
+
+            if (percent === 100) {
+                setTimeout(() => progressEl.remove(), 500);
+            }
+        });
+    }
+
+    // --- Active Link Indicator Enhancement ---
+    function initActiveLinkIndicator() {
+        // CSS handles the sliding underline, but we can add current page detection
+        const currentPath = window.location.pathname;
+        document.querySelectorAll('.nav-link[href]').forEach(link => {
+            const href = link.getAttribute('href');
+            if (href && currentPath.startsWith(href) && href !== '/') {
+                link.classList.add('active');
+            }
+        });
+    }
+
     // --- Initialize All ---
     function init() {
         if (document.readyState === 'loading') {
@@ -639,6 +1029,20 @@
         initLightbox();
         initPageLoader();
 
+        // Phase 2
+        initToasts();
+        initDropdownEnhancements();
+        initFormValidation();
+        initSubmitButtons();
+        initMobileMenu();
+        initFileUpload();
+        initActiveLinkIndicator();
+        initScrollAnimations();
+        initHeroParallax();
+        initScrollProgress();
+        initNavbarScroll();
+        initViewTransitions();
+
         // Re-init on HTMX swaps
         document.body.addEventListener('htmx:afterSwap', (e) => {
             if (e.detail.target) {
@@ -648,6 +1052,45 @@
                 target.querySelectorAll('.photo-card').forEach(initPhotoZoom);
                 target.querySelectorAll('.form-control, .form-select').forEach(initFormFocus);
                 target.querySelectorAll('.photo-card').forEach(el => initPhotoCards.call({ target: el }));
+                target.querySelectorAll('[data-scroll-animate]').forEach(el => {
+                    // Re-observe for scroll animations
+                    const observer = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('in-view');
+                                const stagger = entry.target.dataset.stagger;
+                                if (stagger) {
+                                    const children = entry.target.querySelectorAll('[data-stagger-item]');
+                                    children.forEach((child, i) => {
+                                        child.style.transitionDelay = `${i * parseInt(stagger)}ms`;
+                                        child.classList.add('in-view');
+                                    });
+                                }
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+                    observer.observe(el);
+                });
+                target.querySelectorAll('[data-stagger]').forEach(el => {
+                    const observer = new IntersectionObserver((entries) => {
+                        entries.forEach(entry => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('in-view');
+                                const stagger = entry.target.dataset.stagger;
+                                if (stagger) {
+                                    const children = entry.target.querySelectorAll('[data-stagger-item]');
+                                    children.forEach((child, i) => {
+                                        child.style.transitionDelay = `${i * parseInt(stagger)}ms`;
+                                        child.classList.add('in-view');
+                                    });
+                                }
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.1 });
+                    observer.observe(el);
+                });
             }
         });
     }

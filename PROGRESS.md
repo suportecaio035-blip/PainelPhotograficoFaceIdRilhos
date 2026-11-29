@@ -181,6 +181,102 @@ Total: 88 testes passando
 
 ---
 
+## ✅ Concluído: Motion/UX Enhancements (Fase 2)
+
+### HTMX Swap Animations
+- ✅ Fade in/out animations for `.htmx-added` / `.htmx-removed`
+- ✅ Slide variant (`data-hx-swap="slide"`)
+- ✅ Scale variant (`data-hx-swap="scale"`)
+- ✅ Loading indicator (`.htmx-indicator`) with spinner
+- ✅ All respect `prefers-reduced-motion`
+
+### Toast Notifications
+- ✅ Slide-in from right animation (`toast-in`)
+- ✅ Slide-out exit animation (`toast-out`)
+- ✅ Types: success, error, warning, info (with icons)
+- ✅ Auto-dismiss with configurable duration
+- ✅ Close button with hover state
+- ✅ Global API: `window.GWToast.success()`, `.error()`, `.warning()`, `.info()`
+- ✅ Stack multiple toasts
+- ✅ Mobile responsive (full width on small screens)
+- ✅ ARIA live region for screen readers
+
+### Dropdown Animations
+- ✅ Fade + scale entrance (desktop)
+- ✅ Staggered item entrance (20ms delay each)
+- ✅ Mobile: integrated with slide panel menu
+- ✅ Keyboard support (Escape to close)
+- ✅ Click outside to close
+- ✅ Focus trap on mobile
+
+### Form Validation Feedback
+- ✅ Shake animation on invalid (`.is-invalid`)
+- ✅ Border glow + shadow feedback
+- ✅ Floating label animation for `.form-floating`
+- ✅ Real-time validation on blur/input
+- ✅ Submit prevents on invalid, focuses first error
+- ✅ Valid state (`.is-valid`) with green border
+
+### Submit Button States
+- ✅ Loading spinner (`.btn-loading` with rotating border)
+- ✅ Success checkmark animation (`.btn.success` with pop)
+- ✅ Auto-reset after 2s on success
+- ✅ Error shake on HTMX failure
+- ✅ HTMX integration (`htmx:afterRequest`)
+- ✅ Disabled during loading
+
+### Active Link Indicator
+- ✅ Sliding underline (CSS `::after` with width/left transition)
+- ✅ Expands from center on hover/active
+- ✅ Automatic current page detection (JS)
+
+### Mobile Menu Slide Panel
+- ✅ Slide from right (320px max width)
+- ✅ Backdrop with blur (`backdrop-filter: blur(4px)`)
+- ✅ Box-shadow for depth
+- ✅ Focus trap on open
+- ✅ Close on backdrop click, nav link click, Escape, resize
+- ✅ Smooth spring animation
+
+### File Upload Drag & Drop
+- ✅ Drag-over highlight (`.drag-active` with pulse animation)
+- ✅ Click zone to open file dialog
+- ✅ Drop to set files on input
+- ✅ Progress ring SVG during HTMX upload
+- ✅ Animated stroke-dashoffset for progress
+
+### Breadcrumb Hover Reveal
+- ✅ Shows full path on hover (`data-full-path` attribute)
+- ✅ Slide-up from bottom with amber background
+- ✅ Added to event_list.html
+
+### Contain Optimization
+- ✅ `contain: layout paint style` on `.card`, `.photo-card`, `.event-card`, `.stat-card`
+
+### Design Tokens
+- All new animations use existing `--gw-transition-*` and `--gw-easing-*` tokens
+
+### Templates Enhanced (Phase 2)
+- `event_list.html`: breadcrumb hover reveal
+- All templates: automatic active link detection, toast container ready
+
+### Testes Validados
+
+```
+✅ pytest: 72/72 passando (5.66s)
+✅ Playwright: 16/16 passando
+```
+
+### Acessibilidade & Performance
+- ✅ `prefers-reduced-motion`: TODAS as animações desabilitadas
+- ✅ ARIA roles/labels on toasts, dropdowns, mobile menu
+- ✅ Focus management (mobile menu trap, dropdown close returns focus)
+- ✅ GPU acceleration only
+- ✅ No layout thrashing
+- ✅ Keyboard navigation throughout
+
+---
+
 ## 📋 Decisões Técnicas Registradas
 
 | Data | Decisão | Justificativa |
