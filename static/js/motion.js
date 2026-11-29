@@ -1009,6 +1009,205 @@
         });
     }
 
+    // --- Password Strength Meter ---
+    function initPasswordStrength() {
+        document.querySelectorAll('input[type="password"][data-strength]').forEach(input => {
+            const strengthContainer = document.createElement('div');
+            strengthContainer.className = 'password-strength';
+            strengthContainer.innerHTML = `
+                <div class="password-strength-bar">
+                    <div class="password-strength-fill" data-strength="0"></div>
+                </div>
+                <div class="password-strength-labels">
+                    <span>Muito Fraco</span>
+                    <span>Fraco</span>
+                    <span>Médio</span>
+                    <span>Forte</span>
+                    <span>Muito Forte</span>
+                </div>
+            `;
+            input.parentNode.insertBefore(strengthContainer, input.nextSibling);
+
+            const fill = strengthContainer.querySelector('.password-strength-fill');
+            const labels = strengthContainer.querySelectorAll('.password-strength-labels span');
+
+            input.addEventListener('input', () => {
+                const strength = calculatePasswordStrength(input.value);
+                fill.dataset.strength = strength;
+                labels.forEach((label, i) => {
+                    label.classList.toggle('active', i < strength);
+                });
+            });
+        });
+    }
+
+    function calculatePasswordStrength(password) {
+        if (!password) return 0;
+        let score = 0;
+        if (password.length >= 8) score++;
+        if (password.length >= 12) score++;
+        if (/[A-Z]/.test(password)) score++;
+        if (/[a-z]/.test(password)) score++;
+        if (/[0-9]/.test(password)) score++;
+        if (/[^A-Za-z0-9]/.test(password)) score++;
+        return Math.min(5, score);
+    }
+
+    // --- Magnetic Hover Effect ---
+    function initMagneticHover() {
+        if (prefersReducedMotion) return;
+
+        document.querySelectorAll('.magnetic').forEach(el => {
+            const strength = parseFloat(el.dataset.magneticStrength) || 0.3;
+
+            el.addEventListener('mousemove', (e) => {
+                const rect = el.getBoundingClientRect();
+                const x = e.clientX - rect.left - rect.width / 2;
+                const y = e.clientY - rect.top - rect.height / 2;
+                el.style.transform = `translate(${x * strength}px, ${y * strength}px)`;
+            });
+
+            el.addEventListener('mouseleave', () => {
+                el.style.transform = 'translate(0, 0)';
+            });
+        });
+    }
+
+    // --- Image Reveal Animation ---
+    function initImageReveal() {
+        if (prefersReducedMotion) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('loaded');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { rootMargin: '50px', threshold: 0.1 });
+
+        document.querySelectorAll('.image-reveal').forEach(el => observer.observe(el));
+    }
+
+    // --- Number Counter Animation ---
+    function initCounters() {
+        if (prefersReducedMotion) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const counter = entry.target;
+                    const target = parseFloat(counter.dataset.count);
+                    const duration = parseInt(counter.dataset.duration) || 2000;
+                    const decimals = counter.dataset.decimals ? parseInt(counter.dataset.decimals) : 0;
+                    const prefix = counter.dataset.prefix || '';
+                    const suffix = counter.dataset.suffix || '';
+
+                    animateCounter(counter, target, duration, decimals, prefix, suffix);
+                    observer.unobserve(counter);
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.counter[data-count]').forEach(el => observer.observe(el));
+    }
+
+    function animateCounter(el, target, duration, decimals, prefix, suffix) {
+        const startTime = performance.now();
+        const startValue = 0;
+
+        function update(currentTime) {
+            const elapsed = currentTime - startTime;
+            const progress = Math.min(elapsed / duration, 1);
+            // Ease out cubic
+            const eased = 1 - Math.pow(1 - progress, 3);
+            const current = startValue + (target - startValue) * eased;
+            el.textContent = prefix + current.toFixed(decimals) + suffix;
+
+            if (progress < 1) {
+                requestAnimationFrame(update);
+            } else {
+                el.textContent = prefix + target.toFixed(decimals) + suffix;
+            }
+        }
+
+        requestAnimationFrame(update);
+    }
+
+    // --- Text Reveal Animation ---
+    function initTextReveal() {
+        if (prefersReducedMotion) return;
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('revealed');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.2 });
+
+        document.querySelectorAll('.text-reveal').forEach(el => observer.observe(el));
+    }
+
+    // --- Segmented Control Indicator ---
+    function initSegmentedControls() {
+        document.querySelectorAll('.segmented-control').forEach(control => {
+            const indicator = control.querySelector('.indicator');
+            const inputs = control.querySelectorAll('input[type="radio"]');
+
+            function updateIndicator() {
+                const checked = control.querySelector('input[type="radio"]:checked');
+                if (!checked || !indicator) return;
+
+                const label = control.querySelector(`label[for="${checked.id}"]`);
+                if (!label) return;
+
+                const rect = label.getBoundingClientRect();
+                const controlRect = control.getBoundingClientRect();
+                indicator.style.transform = `translateX(${rect.left - controlRect.left}px)`;
+                indicator.style.width = `${rect.width}px`;
+            }
+
+            inputs.forEach(input => {
+                input.addEventListener('change', updateIndicator);
+            });
+
+            // Initial
+            updateIndicator();
+
+            // Update on resize
+            window.addEventListener('resize', updateIndicator);
+        });
+    }
+
+    // --- Tooltip Initialization ---
+    function initTooltips() {
+        // CSS-only tooltips via [data-tooltip] attribute
+        // No JS needed, but we can add focus support
+        document.querySelectorAll('[data-tooltip]').forEach(el => {
+            el.setAttribute('tabindex', '0');
+        });
+    }
+
+    // --- Skeleton Loading Auto-removal ---
+    function initSkeletonRemoval() {
+        // Listen for HTMX swaps to remove skeletons
+        document.body.addEventListener('htmx:afterSwap', (e) => {
+            if (e.detail.target) {
+                const skeletons = e.detail.target.querySelectorAll('.skeleton, .skeleton-card, .skeleton-grid');
+                skeletons.forEach(el => {
+                    // Add a small delay for smooth transition
+                    setTimeout(() => {
+                        el.style.opacity = '0';
+                        el.style.transform = 'translateY(-10px)';
+                        setTimeout(() => el.remove(), 300);
+                    }, 100);
+                });
+            }
+        });
+    }
+
     // --- Initialize All ---
     function init() {
         if (document.readyState === 'loading') {
@@ -1042,6 +1241,16 @@
         initScrollProgress();
         initNavbarScroll();
         initViewTransitions();
+
+        // Phase 3
+        initPasswordStrength();
+        initMagneticHover();
+        initImageReveal();
+        initCounters();
+        initTextReveal();
+        initSegmentedControls();
+        initTooltips();
+        initSkeletonRemoval();
 
         // Re-init on HTMX swaps
         document.body.addEventListener('htmx:afterSwap', (e) => {
