@@ -100,8 +100,8 @@
                     </li>
                     {% if request.resolver_match.url_name in 'account_login,account_signup' or request.path == '/' %}
                     <li class="nav-item d-none d-md-block">
-                        <a class="btn btn-outline-warning magnetic" href="{% url 'admin_photographer_login' %}" data-magnetic-strength="0.15">
-                            <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Administrador
+                        <a class="btn btn-outline-warning" href="{% url 'admin_photographer_login' %}">
+                            <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Acesso Interno
                         </a>
                     </li>
                     {% endif %}

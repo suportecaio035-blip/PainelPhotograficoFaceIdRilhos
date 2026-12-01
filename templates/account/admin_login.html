@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Acesso Administrador - {{ SITE_NAME }}{% endblock %}
+{% block title %}Acesso Interno - {{ SITE_NAME }}{% endblock %}
 
 {% block content %}
 <div class="container py-5">
@@ -15,20 +15,25 @@
                         <p class="text-muted">Login com e-mail e senha para administradores e fotógrafos</p>
                     </div>
 
-                    <form method="post" novalidate>
+                    <form method="post" novalidate id="adminLoginForm">
                         {% csrf_token %}
 
                         <div class="mb-3">
-                            <label for="{{ form.username.id_for_label }}" class="form-label fw-medium">E-mail</label>
+                            <label for="id_username" class="form-label fw-medium">E-mail</label>
                             <input type="email" name="username" id="id_username" class="form-control" autocomplete="username" required autofocus>
                             {% if form.username.errors %}
                                 <div class="text-danger small mt-1">{{ form.username.errors }}</div>
                             {% endif %}
                         </div>
 
-                        <div class="mb-3">
-                            <label for="{{ form.password.id_for_label }}" class="form-label fw-medium">Senha</label>
-                            <input type="password" name="password" id="id_password" class="form-control" autocomplete="current-password" required>
+                        <div class="mb-3 position-relative">
+                            <label for="id_password" class="form-label fw-medium">Senha</label>
+                            <div class="input-group">
+                                <input type="password" name="password" id="id_password" class="form-control" autocomplete="current-password" required>
+                                <button type="button" class="btn btn-outline-secondary input-group-text" id="togglePassword" aria-label="Mostrar/ocultar senha" tabindex="-1">
+                                    <i class="bi bi-eye" id="togglePasswordIcon" aria-hidden="true"></i>
+                                </button>
+                            </div>
                             {% if form.password.errors %}
                                 <div class="text-danger small mt-1">{{ form.password.errors }}</div>
                             {% endif %}
@@ -43,10 +48,10 @@
                         {% endif %}
 
                         <div class="d-grid gap-2">
-                            <button type="submit" class="btn btn-warning">
+                            <button type="submit" class="btn btn-warning btn-lg" style="min-height: 48px;">
                                 <i class="bi bi-box-arrow-in-right me-2"></i>Entrar
                             </button>
-                            <a href="{% url 'account_login' %}" class="btn btn-outline-secondary">
+                            <a href="{% url 'account_login' %}" class="btn btn-outline-secondary btn-lg" style="min-height: 48px;">
                                 <i class="bi bi-arrow-left me-2"></i>Voltar para login do cliente
                             </a>
                         </div>
@@ -56,9 +61,36 @@
                         Esqueceu a senha?
                         <a href="{% url 'account_reset_password' %}" class="text-amber fw-semibold">Redefinir senha</a>
                     </p>
+
+                    <!-- Credenciais de teste (remover em produção) -->
+                    <div class="mt-4 p-3 bg-darker rounded small text-muted">
+                        <strong>Credenciais de teste:</strong><br>
+                        <code>admin@rilhos.com</code> / <code>RilhosAdmin2024!</code> (Superadmin)<br>
+                        <code>fotografo@rilhos.com</code> / <code>FotoRilhos2024!</code> (Fotógrafo)
+                    </div>
                 </div>
             </div>
         </div>
     </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const toggleBtn = document.getElementById('togglePassword');
+    const passwordInput = document.getElementById('id_password');
+    const toggleIcon = document.getElementById('togglePasswordIcon');
+
+    if (toggleBtn && passwordInput && toggleIcon) {
+        toggleBtn.addEventListener('click', function() {
+            const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
+            passwordInput.setAttribute('type', type);
+            toggleIcon.classList.toggle('bi-eye');
+            toggleIcon.classList.toggle('bi-eye-slash');
+            toggleBtn.setAttribute('aria-label', type === 'password' ? 'Mostrar senha' : 'Ocultar senha');
+        });
+    }
+});
+</script>
 {% endblock %}
