@@ -1,0 +1,279 @@
+{
+  "project": "GhostWire Photo (Rilhos)",
+  "description": "Plataforma de vendas de fotografias de eventos com reconhecimento facial",
+  "repository": "https://github.com/suportecaio035-blip/PainelPhotograficoFaceIdRilhos.git",
+  "live_url": "https://rilhos-web.onrender.com",
+  "deploy_platform": "Render Free Tier",
+  "last_deploy": "2026-12-01T04:24:00-03:00",
+  "tech_stack": {
+    "backend": "Django 5.0.14",
+    "frontend": "HTMX + Bootstrap 5.3 + Custom CSS/JS Design System",
+    "database": "PostgreSQL (Render Free - 90 dias)",
+    "cache": "Redis/Valkey (Render Free - 25MB)",
+    "async_tasks": "Celery + django-celery-beat",
+    "auth": "django-allauth (Google OAuth) + Custom User Model",
+    "storage": "Local (dev) / S3-compatible (prod - Cloudflare R2 ready)",
+    "face_recognition": "Rilios Local (ONNX Runtime CPU) / AWS Rekognition (fallback)",
+    "payments": "Mercado Pago SDK",
+    "email": "Resend (configurado via env vars)",
+    "static_files": "WhiteNoise (CompressedManifestStaticFilesStorage)"
+  },
+  "users_created_via_migration": {
+    "superadmin": {
+      "email": "admin@rilhos.com",
+      "password": "RilhosAdmin2024!",
+      "name": "Admin Rilhos",
+      "role": "admin",
+      "is_superuser": true,
+      "is_staff": true,
+      "permissions": [
+        "Acesso total ao Django Admin (/admin/)",
+        "Acesso ao Painel do Site (/admin-panel/)",
+        "Acesso ao Painel do Fotógrafo (/accounts/dashboard/)",
+        "Criar/gerenciar eventos",
+        "Upload de fotos",
+        "Gerenciar usuários",
+        "Ver todos os pedidos/ganhos",
+        "Configurações do sistema"
+      ]
+    },
+    "photographer": {
+      "email": "fotografo@rilhos.com",
+      "password": "FotoRilhos2024!",
+      "name": "Fotógrafo Teste",
+      "role": "photographer",
+      "is_superuser": false,
+      "is_staff": false,
+      "permissions": [
+        "Acesso ao Painel do Fotógrafo (/accounts/dashboard/)",
+        "Criar/gerenciar SEUS PRÓPRIOS eventos",
+        "Upload de fotos nos seus eventos",
+        "Ver pedidos dos seus eventos",
+        "NÃO acessa Django Admin",
+        "NÃO acessa Painel do Site (/admin-panel/)"
+      ]
+    }
+  },
+  "login_urls": {
+    "internal_login": "https://rilhos-web.onrender.com/accounts/admin-login/",
+    "django_admin": "https://rilhos-web.onrender.com/admin/",
+    "photographer_dashboard": "https://rilhos-web.onrender.com/accounts/dashboard/",
+    "client_login": "https://rilhos-web.onrender.com/accounts/login/",
+    "client_signup": "https://rilhos-web.onrender.com/accounts/signup/"
+  },
+  "features_implemented": {
+    "core": [
+      "Eventos fotográficos com data, descrição, capa",
+      "Upload múltiplo de fotos (drag & drop + progress bar)",
+      "Reconhecimento facial local (Rilios ONNX) ou AWS Rekognition",
+      "Busca por selfie do participante",
+      "Carrinho de compras + checkout Mercado Pago",
+      "Download seguro com URLs assinadas",
+      "LGPD compliance (consentimento, exclusão, portabilidade)"
+    ],
+    "ui_ux": [
+      "Design System custom (CSS variables: military green + amber)",
+      "Taste Skill 2.5 patterns (one section per screen, equal edges)",
+      "Vercel Web Guidelines compliance",
+      "Scroll animations (IntersectionObserver + data-scroll-animate)",
+      "Staggered grid entrance (data-stagger)",
+      "Image reveal animations (.image-reveal)",
+      "Magnetic hover buttons (.magnetic)",
+      "Hero parallax (data-parallax)",
+      "Lightbox/photo modal com navegação teclado",
+      "Toast notifications (GWToast API)",
+      "Theme toggle (dark/light + system preference)",
+      "Password strength meter",
+      "Form validation real-time",
+      "Skeleton loading states",
+      "View Transitions API support",
+      "Navbar hide/show on scroll",
+      "Mobile slide panel menu"
+    ],
+    "accessibility": [
+      "Skip link com focus-visible",
+      "ARIA labels em botões ícone",
+      "Semantic HTML (nav, main, footer, form labels)",
+      "Heading hierarchy (h1-h6)",
+      "Reduced motion support (prefers-reduced-motion)",
+      "Focus rings visíveis",
+      "Live regions para toasts",
+      "Keyboard navigation em dropdowns/modais"
+    ],
+    "performance": [
+      "WhiteNoise para static files (compressed + manifest)",
+      "Lazy loading imagens (loading=lazy)",
+      "Explicit width/height nas imagens (CLS prevention)",
+      "Transition properties explícitas (no 'transition: all')",
+      "CSS-only tooltips",
+      "Font-display: swap ready"
+    ]
+  },
+  "pages_routes": {
+    "public": [
+      "/ (event_list) - Lista de eventos publicados com busca",
+      "/evento/<pk>/ (event_public) - Página pública do evento",
+      "/evento/<pk>/buscar/ (event_public_search) - Busca facial pública",
+      "/login/ - Login cliente (Google OAuth)",
+      "/cadastro/ - Cadastro cliente (Google OAuth)",
+      "/acesso-interno/ - Login admin/fotógrafo (email/senha)",
+      "/termos/ - Termos de uso",
+      "/privacidade/ - Política de privacidade"
+    ],
+    "authenticated_client": [
+      "/meus-pedidos/ - Lista de pedidos",
+      "/pedido/<pk>/ - Detalhe do pedido + download",
+      "/privacidade/dados/ - Solicitação de dados LGPD",
+      "/privacidade/excluir/ - Exclusão de conta"
+    ],
+    "photographer": [
+      "/painel/ - Dashboard do fotógrafo",
+      "/painel/eventos/ - CRUD eventos próprios",
+      "/painel/evento/novo/ - Criar evento",
+      "/painel/evento/<pk>/editar/ - Editar evento",
+      "/painel/evento/<pk>/upload/ - Upload fotos",
+      "/painel/evento/<pk>/fotos/ - Gerenciar fotos",
+      "/painel/pedidos/ - Pedidos dos seus eventos"
+    ],
+    "admin": [
+      "/admin/ - Django Admin nativo",
+      "/admin-panel/ - Painel customizado do site",
+      "/admin-panel/usuarios/ - Gestão usuários",
+      "/admin-panel/eventos/ - Todos eventos",
+      "/admin-panel/pedidos/ - Todos pedidos",
+      "/admin-panel/ganhos/ - Relatórios financeiros"
+    ]
+  },
+  "render_config": {
+    "services": [
+      {
+        "name": "rilhos-web",
+        "type": "web",
+        "runtime": "python 3.12",
+        "plan": "free",
+        "build_command": "pip install -r requirements.txt && python manage.py migrate --noinput && python manage.py collectstatic --noinput",
+        "start_command": "gunicorn config.wsgi:application --bind 0.0.0.0:$PORT",
+        "auto_deploy": true
+      },
+      {
+        "name": "rilhos-db",
+        "type": "postgresql",
+        "plan": "free (90 dias)",
+        "database": "rilhos",
+        "user": "rilhos"
+      },
+      {
+        "name": "rilhos-redis",
+        "type": "redis (Valkey 8)",
+        "plan": "free (25MB)"
+      }
+    ],
+    "environment_variables_required": {
+      "set_in_render_dashboard": [
+        "GOOGLE_OAUTH_CLIENT_ID",
+        "GOOGLE_OAUTH_CLIENT_SECRET",
+        "EMAIL_HOST (smtp.resend.com)",
+        "EMAIL_PORT (587)",
+        "EMAIL_HOST_USER (resend)",
+        "EMAIL_HOST_PASSWORD (re_xxxxxxxx)",
+        "DEFAULT_FROM_EMAIL",
+        "SITE_URL (https://rilhos-web.onrender.com)",
+        "CSRF_TRUSTED_ORIGINS ([\"https://rilhos-web.onrender.com\"])",
+        "FACE_PROVIDER (rilios_local)",
+        "RILIOS_PROVIDERS (CPUExecutionProvider)",
+        "MERCADO_PAGO_ACCESS_TOKEN",
+        "MERCADO_PAGO_PUBLIC_KEY",
+        "MERCADO_PAGO_WEBHOOK_SECRET",
+        "AWS_STORAGE_BUCKET_NAME (para R2/S3)",
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+        "AWS_S3_ENDPOINT_URL (https://<account>.r2.cloudflarestorage.com)",
+        "AWS_S3_REGION_NAME (auto)"
+      ],
+      "auto_generated": [
+        "SECRET_KEY",
+        "DATABASE_URL",
+        "REDIS_URL"
+      ]
+    }
+  },
+  "pending_tasks_for_production": [
+    "Configurar Google OAuth Credentials no Google Cloud Console",
+    "Configurar Resend API Key para emails transacionais",
+    "Configurar Cloudflare R2 (grátis 10GB) para storage persistente de mídia",
+    "Apontar domínio customizado + SSL no Render",
+    "Criar eventos reais + upload fotos do cliente",
+    "Testar fluxo completo: selfie → busca → carrinho → pagamento → download",
+    "Configurar webhook Mercado Pago",
+    "Remover credenciais de teste do template admin_login.html"
+  ],
+  "known_issues": [
+    "Render Free Tier: instancia dorme após 15min inatividade (cold start ~30-50s)",
+    "Filesystem efêmero: media files somem no novo deploy (precisa R2/S3)",
+    "PostgreSQL Free: expira em 90 dias (depois $7/mês)",
+    "Google OAuth não configurado (client login via Google falha)",
+    "Email não configurado (reset password, notificações falham)",
+    "Favicon PNGs referenciados mas não criados (removidos do base.html, só SVG)"
+  ],
+  "recent_fixes_applied": [
+    {
+      "date": "2026-12-01",
+      "commit": "022a020",
+      "issue": "Botão 'Entrar' crescia ao clicar (loading spinner py-4)",
+      "fix": "GW.loading.show() preserva altura com min-height + spinner-border-sm inline"
+    },
+    {
+      "date": "2026-12-01",
+      "commit": "201cd49",
+      "issue": "ValueError: Missing staticfiles manifest entry for favicon PNGs",
+      "fix": "Removidas referências a favicon-32.png, favicon-16.png, apple-touch-icon.png do base.html"
+    },
+    {
+      "date": "2026-12-01",
+      "commit": "1b618f2",
+      "issue": "Migration 0003 falhava: AttributeError set_password / Role class",
+      "fix": "Use make_password() direto no campo password + strings 'admin'/'photographer' para role"
+    },
+    {
+      "date": "2026-11-30",
+      "commits": ["c43df79", "11da40e"],
+      "issues": [
+        "Meta tags Open Graph/Twitter ausentes",
+        "Favicon SVG faltando",
+        "Navbar links sem magnetic hover",
+        "Scroll animations não inicializadas",
+        "Image reveal não funcionava",
+        "Admin users não criados no deploy"
+      ],
+      "fixes": "Meta tags completas, favicon SVG + webmanifest, magnetic nav, motion.js completo, data migration 0003"
+    }
+  ],
+  "project_structure": {
+    "apps": [
+      "accounts (User custom, roles, LGPD)",
+      "events (Event, Gallery)",
+      "photos (Photo, PhotoBatch, watermark, preview)",
+      "recognition (FaceSearch, Consent, Rilios integration)",
+      "orders (Cart, Order, OrderItem, download)",
+      "payments (MercadoPago webhook, success/pending/failure)",
+      "privacy (DataRequest, AccountDeletion)",
+      "earnings (CostBreakdown, photographer payouts)",
+      "admin_panel (Custom admin dashboard)"
+    ],
+    "key_files": [
+      "config/settings.py (django-environ, all config)",
+      "render.yaml (Blueprint Render)",
+      "requirements.txt (todas deps com versões)",
+      "static/css/variables.css (Design System tokens)",
+      "static/css/main.css (Componentes + animações)",
+      "static/js/motion.js (Interactions layer completo)",
+      "static/js/main.js (GW namespace utilities)",
+      "templates/base.html (Layout principal + meta tags)",
+      "templates/base/navbar.html (Nav responsivo + magnetic)",
+      "templates/base/footer.html (Footer)",
+      "templates/account/admin_login.html (Login interno + show password)",
+      "templates/events/event_list.html (Hero + grid eventos)",
+      "apps/accounts/migrations/0003_create_default_users.py (Data migration)"
+    ]
+  }
+}
