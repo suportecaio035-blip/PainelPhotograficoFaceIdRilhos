@@ -340,14 +340,15 @@ PERMISSIONS_POLICY = {
 # ==============================================================================
 # CACHE (for rate limiting) - Using Redis for shared cache
 # ==============================================================================
+redis_url = env('REDIS_URL', default='redis://localhost:6379/0')
 CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': 'redis://localhost:6379/2',
+        'LOCATION': f'{redis_url}/2',
     },
     'ratelimit': {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': 'redis://localhost:6379/3',
+        'LOCATION': f'{redis_url}/3',
     }
 }
 RATELIMIT_USE_CACHE = 'ratelimit'
