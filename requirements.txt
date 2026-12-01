@@ -24,6 +24,9 @@ django-celery-beat>=2.5.0
 # HTTP Client para integrações
 httpx>=0.26.0
 
+# Pagamentos
+mercadopago>=2.0.0
+
 # Rilios Face Engine (Local Face Recognition)
 onnxruntime>=1.18.0
 opencv-python>=4.9.0
