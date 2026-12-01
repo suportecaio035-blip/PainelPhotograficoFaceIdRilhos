@@ -7,25 +7,26 @@ def create_default_users(apps, schema_editor):
 
     # Superuser admin
     if not User.objects.filter(email='admin@rilhos.com').exists():
-        user = User.objects.create_superuser(
+        user = User(
             email='admin@rilhos.com',
-            password='RilhosAdmin2024!',
-            first_name='Admin',
-            last_name='Rilhos'
+            name='Admin Rilhos',
+            role=User.Role.ADMIN,
+            is_staff=True,
+            is_superuser=True,
+            is_active=True,
         )
-        user.is_photographer = True
-        user.is_admin = True
+        user.set_password('RilhosAdmin2024!')
         user.save()
 
     # Fotógrafo de teste
     if not User.objects.filter(email='fotografo@rilhos.com').exists():
-        user = User.objects.create_user(
+        user = User(
             email='fotografo@rilhos.com',
-            password='FotoRilhos2024!',
-            first_name='Fotógrafo',
-            last_name='Teste'
+            name='Fotógrafo Teste',
+            role=User.Role.PHOTOGRAPHER,
+            is_active=True,
         )
-        user.is_photographer = True
+        user.set_password('FotoRilhos2024!')
         user.save()
 
 
