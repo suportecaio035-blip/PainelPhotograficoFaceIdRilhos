@@ -74,7 +74,7 @@
     font-size: var(--gw-text-lg);
     color: var(--gw-text);
     width: 100%;
-    transition: all var(--gw-transition-base);
+    transition: border-color var(--gw-transition-base), box-shadow var(--gw-transition-base), background var(--gw-transition-base);
 }
 .search-input:focus {
     border-color: var(--gw-accent-amber);
@@ -183,10 +183,10 @@
                         name="q"
                         id="search"
                         class="search-input"
-                        placeholder="Buscar por nome do evento, local, data..."
+                        placeholder="Buscar por nome do evento, local, data…"
                         value="{{ search_query }}"
                         aria-label="Buscar eventos"
-                        autofocus
+                        autocomplete="search"
                     >
                 </form>
             </div>
@@ -208,7 +208,7 @@
                     <article class="event-card" role="listitem" data-stagger-item>
                         {% if event.cover_image and event.cover_image.preview_url %}
                             <a href="{% url 'events:event_public' event.pk %}" class="d-block image-reveal" aria-label="Ver {{ event.title }}">
-                                <img src="{{ event.cover_image.preview_url }}" alt="" class="event-card-image" loading="lazy">
+                                <img src="{{ event.cover_image.preview_url }}" alt="" class="event-card-image" loading="lazy" width="400" height="280">
                             </a>
                         {% else %}
                             <div class="event-card-placeholder image-reveal" aria-hidden="true">

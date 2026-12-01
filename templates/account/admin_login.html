@@ -11,7 +11,7 @@
                 <div class="card-body p-5">
                     <div class="text-center mb-4">
                         <i class="bi bi-shield-lock text-warning" style="font-size: 3rem;"></i>
-                        <h1 class="h3 fw-bold mt-3">Acesso Administrador</h1>
+                        <h1 class="h3 fw-bold mt-3">Acesso Interno</h1>
                         <p class="text-muted">Login com e-mail e senha para administradores e fotógrafos</p>
                     </div>
 
@@ -20,7 +20,7 @@
 
                         <div class="mb-3">
                             <label for="{{ form.username.id_for_label }}" class="form-label fw-medium">E-mail</label>
-                            {{ form.username }}
+                            <input type="email" name="username" id="id_username" class="form-control" autocomplete="username" required autofocus>
                             {% if form.username.errors %}
                                 <div class="text-danger small mt-1">{{ form.username.errors }}</div>
                             {% endif %}
@@ -28,7 +28,7 @@
 
                         <div class="mb-3">
                             <label for="{{ form.password.id_for_label }}" class="form-label fw-medium">Senha</label>
-                            {{ form.password }}
+                            <input type="password" name="password" id="id_password" class="form-control" autocomplete="current-password" required>
                             {% if form.password.errors %}
                                 <div class="text-danger small mt-1">{{ form.password.errors }}</div>
                             {% endif %}
@@ -61,32 +61,4 @@
         </div>
     </div>
 </div>
-{% endblock %}
-
-{% block extra_scripts %}
-<style>
-    /* Style form fields to match design system */
-    .form-control {
-        background: var(--gw-bg-darker);
-        border: 2px solid var(--gw-border);
-        border-radius: var(--gw-radius-lg);
-        padding: var(--gw-space-3) var(--gw-space-4);
-        font-size: var(--gw-text-base);
-        color: var(--gw-text);
-        transition: all var(--gw-transition-fast);
-    }
-    .form-control:focus {
-        border-color: var(--gw-accent-amber);
-        box-shadow: 0 0 0 4px var(--gw-accent-amber-dim);
-        outline: none;
-        background: var(--gw-bg-darker);
-    }
-    .form-control::placeholder {
-        color: var(--gw-text-dark);
-    }
-    .form-label {
-        color: var(--gw-text);
-        margin-bottom: var(--gw-space-2);
-    }
-</style>
 {% endblock %}
