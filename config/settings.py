@@ -125,6 +125,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
@@ -282,7 +283,8 @@ if env('AWS_STORAGE_BUCKET_NAME'):
 else:
     # Desenvolvimento local - armazenamento local
     DEFAULT_FILE_STORAGE = 'django.core.files.storage.FileSystemStorage'
-    STATICFILES_STORAGE = 'django.contrib.staticfiles.storage.StaticFilesStorage'
+    # WhiteNoise para servir static files em produção (Render free tier)
+    STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Prefixos para organização no bucket
 GHOSTWIRE_ORIGINALS_PREFIX = env('GHOSTWIRE_ORIGINALS_PREFIX', default='originals/')
