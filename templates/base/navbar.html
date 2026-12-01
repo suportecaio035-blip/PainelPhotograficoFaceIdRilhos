@@ -13,14 +13,14 @@
             <ul class="navbar-nav me-auto mb-0">
                 {% if user.is_authenticated %}
                     <li class="nav-item">
-                        <a class="nav-link{% if request.resolver_match.url_name == 'event_list' %} active{% endif %}" href="{% url 'events:event_list' %}">
+                        <a class="nav-link magnetic{% if request.resolver_match.url_name == 'event_list' %} active{% endif %}" href="{% url 'events:event_list' %}" data-magnetic-strength="0.15">
                             <i class="bi bi-images me-1" aria-hidden="true"></i>Eventos
                         </a>
                     </li>
 
                     {% if user.is_photographer or user.is_admin %}
                         <li class="nav-item">
-                            <a class="nav-link{% if 'dashboard' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'accounts:photographer_dashboard' %}">
+                            <a class="nav-link magnetic{% if 'dashboard' in request.resolver_match.url_name %} active{% endif %}" href="{% url 'accounts:photographer_dashboard' %}" data-magnetic-strength="0.15">
                                 <i class="bi bi-speedometer2 me-1" aria-hidden="true"></i>Painel
                             </a>
                         </li>
@@ -28,7 +28,7 @@
 
                     {% if user.is_superuser %}
                         <li class="nav-item">
-                            <a class="nav-link" href="{% url 'admin:index' %}">
+                            <a class="nav-link magnetic" href="{% url 'admin:index' %}" data-magnetic-strength="0.15">
                                 <i class="bi bi-gear me-1" aria-hidden="true"></i>Admin Django
                             </a>
                         </li>
@@ -90,17 +90,17 @@
                     </li>
                 {% else %}
                     <li class="nav-item d-none d-sm-block">
-                        <a class="nav-link" href="{% url 'account_login' %}">Entrar</a>
+                        <a class="nav-link magnetic" href="{% url 'account_login' %}" data-magnetic-strength="0.15">Entrar</a>
                     </li>
                     <li class="nav-item">
-                        <a class="btn btn-primary" href="{% url 'account_signup' %}">
+                        <a class="btn btn-primary magnetic" href="{% url 'account_signup' %}" data-magnetic-strength="0.15">
                             <i class="bi bi-person-plus me-1" aria-hidden="true"></i>
                             <span class="d-none d-sm-inline">Cadastrar</span>
                         </a>
                     </li>
                     {% if request.resolver_match.url_name in 'account_login,account_signup' or request.path == '/' %}
                     <li class="nav-item d-none d-md-block">
-                        <a class="btn btn-outline-warning" href="{% url 'admin_photographer_login' %}">
+                        <a class="btn btn-outline-warning magnetic" href="{% url 'admin_photographer_login' %}" data-magnetic-strength="0.15">
                             <i class="bi bi-shield-lock me-1" aria-hidden="true"></i>Administrador
                         </a>
                     </li>

@@ -1,0 +1,21 @@
+{
+  "name": "GhostWire Photo",
+  "short_name": "GhostWire",
+  "description": "Plataforma de vendas de fotografias de eventos",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0D140C",
+  "theme_color": "#1B2A1A",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["photo", "business"],
+  "screenshots": [],
+  "prefer_related_applications": false
+}
