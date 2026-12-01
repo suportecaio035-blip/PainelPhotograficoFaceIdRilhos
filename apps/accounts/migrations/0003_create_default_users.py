@@ -10,7 +10,7 @@ def create_default_users(apps, schema_editor):
         user = User(
             email='admin@rilhos.com',
             name='Admin Rilhos',
-            role=User.Role.ADMIN,
+            role='admin',
             is_staff=True,
             is_superuser=True,
             is_active=True,
@@ -23,7 +23,7 @@ def create_default_users(apps, schema_editor):
         user = User(
             email='fotografo@rilhos.com',
             name='Fotógrafo Teste',
-            role=User.Role.PHOTOGRAPHER,
+            role='photographer',
             is_active=True,
         )
         user.set_password('FotoRilhos2024!')
