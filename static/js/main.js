@@ -135,27 +135,31 @@ const GW = {
         show(element) {
             if (typeof element === 'string') element = document.querySelector(element);
             if (!element) return;
-            
+
+            // Preserva altura original
+            const originalHeight = element.offsetHeight;
+            element.style.minHeight = originalHeight + 'px';
+
             element.dataset.originalContent = element.innerHTML;
             element.innerHTML = `
-                <div class="d-flex justify-content-center align-items-center py-4">
-                    <div class="spinner-border text-warning" role="status">
-                        <span class="visually-hidden">Carregando...</span>
-                    </div>
-                </div>
+                <span class="d-flex justify-content-center align-items-center">
+                    <span class="spinner-border spinner-border-sm text-warning me-2" role="status" aria-hidden="true"></span>
+                    <span>Entrando...</span>
+                </span>
             `;
             element.disabled = true;
         },
-        
+
         hide(element) {
             if (typeof element === 'string') element = document.querySelector(element);
             if (!element) return;
-            
+
             if (element.dataset.originalContent) {
                 element.innerHTML = element.dataset.originalContent;
                 delete element.dataset.originalContent;
             }
             element.disabled = false;
+            element.style.minHeight = '';
         },
     },
     
