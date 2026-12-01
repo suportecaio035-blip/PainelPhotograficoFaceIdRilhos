@@ -27,7 +27,7 @@ services:
       - key: FACE_PROVIDER
         value: rilios_local
       - key: RILIOS_PROVIDERS
-        value: '["CPUExecutionProvider"]'
+        value: CPUExecutionProvider
     autoDeploy: true
 
 databases:
