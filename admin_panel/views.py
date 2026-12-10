@@ -99,12 +99,13 @@ class DashboardView(SiteAdminRequiredMixin, TemplateView):
         })
 
         # Chart data - last 30 days
+        from django.db.models.functions import TruncDate
         thirty_days_ago = timezone.now() - timedelta(days=30)
         daily_sales = orders_qs.filter(
             status=Order.Status.COMPLETED,
             created_at__gte=thirty_days_ago
-        ).extra(
-            select={'date': 'date(orders_order.created_at)'}
+        ).annotate(
+            date=TruncDate('created_at')
         ).values('date').annotate(
             total=Sum('total_amount'),
             count=Count('id')
@@ -219,9 +220,10 @@ class EventPublishView(SiteAdminRequiredMixin, TemplateView):
             qs = qs.filter(photographer=user)
 
         event = get_object_or_404(qs, pk=pk)
-        event.status = Event.EventStatus.PUBLISHED
-        event.save(update_fields=['status'])
-        messages.success(request, f'Evento "{event.title}" publicado!')
+        if event.publish():
+            messages.success(request, f'Evento "{event.title}" publicado!')
+        else:
+            messages.error(request, 'Não foi possível publicar. Verifique se há fotos processadas.')
         return redirect('admin_panel:event_list')
 
 
@@ -233,8 +235,7 @@ class EventUnpublishView(SiteAdminRequiredMixin, TemplateView):
             qs = qs.filter(photographer=user)
 
         event = get_object_or_404(qs, pk=pk)
-        event.status = Event.EventStatus.DRAFT
-        event.save(update_fields=['status'])
+        event.unpublish()
         messages.success(request, f'Evento "{event.title}" despublicado!')
         return redirect('admin_panel:event_list')
 
@@ -410,9 +411,10 @@ class SalesReportView(SiteAdminRequiredMixin, TemplateView):
             orders_count=Count('orders', filter=Q(orders__status='completed', orders__created_at__gte=start_date))
         ).filter(revenue__gt=0).order_by('-revenue')[:10]
 
-        # Vendas por dia (para gráfico)
-        daily = orders_period.extra(
-            select={'date': 'date(created_at)'}
+        # Vendas por dia (para gráfico) - usando TruncDate ao invés de .extra()
+        from django.db.models.functions import TruncDate
+        daily = orders_period.annotate(
+            date=TruncDate('created_at')
         ).values('date').annotate(
             total=Sum('total_amount'),
             count=Count('id')

@@ -16,10 +16,11 @@ from apps.accounts.allauth_views import (
     RateLimitedSocialSignupView,
     AdminPhotographerLoginView,
 )
+from admin_panel.admin import protected_admin_site
 
 urlpatterns = [
-    # Admin
-    path('admin/', admin.site.urls),
+    # Admin (protegido com senha 1263)
+    path('admin/', protected_admin_site.urls),
 
     # Autenticação - Critical paths with rate limiting (no namespace)
     path('accounts/login/', RateLimitedLoginView.as_view(), name='account_login'),

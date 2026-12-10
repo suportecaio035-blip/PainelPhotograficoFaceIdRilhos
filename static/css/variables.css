@@ -5,8 +5,11 @@
 :root {
     /* Brand Colors - Military Green + Amber theme */
     --gw-bg: #0d1110;
+    --gw-bg-rgb: 13, 17, 16;
     --gw-bg-darker: #070908;
+    --gw-bg-darker-rgb: 7, 9, 8;
     --gw-bg-card: #141a18;
+    --gw-bg-card-rgb: 20, 26, 24;
     --gw-border: #1f2a25;
     --gw-border-light: #2a3a33;
 
@@ -135,8 +138,11 @@
 /* Light mode */
 [data-theme="light"] {
     --gw-bg: #f8faf8;
+    --gw-bg-rgb: 248, 250, 248;
     --gw-bg-darker: #eef0ef;
+    --gw-bg-darker-rgb: 238, 240, 239;
     --gw-bg-card: #ffffff;
+    --gw-bg-card-rgb: 255, 255, 255;
     --gw-border: #d5ddd8;
     --gw-border-light: #c5cdc8;
     --gw-text: #141a18;

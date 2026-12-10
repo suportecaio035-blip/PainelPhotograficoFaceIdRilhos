@@ -1,0 +1,116 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrastyle %}
+<link rel="stylesheet" type="text/css" href="{% static 'admin/css/login.css' %}">
+<style>
+body {
+    background: var(--gw-bg);
+    color: var(--gw-text);
+}
+.login-container {
+    max-width: 400px;
+    margin: 4rem auto;
+    padding: var(--gw-space-8);
+    background: var(--gw-bg-card);
+    border: 1px solid var(--gw-border);
+    border-radius: var(--gw-radius-xl);
+    box-shadow: var(--gw-shadow-xl);
+}
+.form-row {
+    margin-bottom: var(--gw-space-4);
+}
+.form-row label {
+    display: block;
+    margin-bottom: var(--gw-space-2);
+    font-weight: 500;
+}
+.form-row input[type="email"],
+.form-row input[type="password"] {
+    width: 100%;
+    padding: var(--gw-space-3) var(--gw-space-4);
+    background: var(--gw-bg-darker);
+    border: 1px solid var(--gw-border);
+    border-radius: var(--gw-radius-md);
+    color: var(--gw-text);
+    font-size: 1rem;
+}
+.form-row input[type="email"]:focus,
+.form-row input[type="password"]:focus {
+    outline: none;
+    border-color: var(--gw-accent-amber);
+    box-shadow: 0 0 0 3px var(--gw-accent-amber-dim);
+}
+.btn-warning {
+    width: 100%;
+    padding: var(--gw-space-3);
+    background: var(--gw-accent-amber);
+    color: var(--gw-bg);
+    border: none;
+    border-radius: var(--gw-radius-md);
+    font-weight: 600;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background var(--gw-transition-fast);
+}
+.btn-warning:hover {
+    background: var(--gw-accent-amber-hover);
+}
+.errornote {
+    color: var(--gw-danger);
+    background: var(--gw-danger-bg);
+    border: 1px solid var(--gw-danger);
+    padding: var(--gw-space-3);
+    border-radius: var(--gw-radius-md);
+    margin-bottom: var(--gw-space-4);
+}
+</style>
+{% endblock %}
+
+{% block content_title %}{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="text-center mb-4">
+        <i class="bi bi-shield-lock text-warning" style="font-size: 3rem;"></i>
+        <h1 class="h3 fw-bold mt-3">{{ site_header }}</h1>
+        <p class="text-muted">Acesso restrito - Superusuário + Senha de administrador</p>
+    </div>
+
+    {% if messages %}
+    <div class="mb-4">
+        {% for message in messages %}
+        <div class="errornote">
+            <i class="bi bi-exclamation-triangle me-2"></i>
+            {{ message }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <form method="post" action="{% url 'admin:login' %}" novalidate>
+        {% csrf_token %}
+        <div class="form-row">
+            <label for="id_email">Email do Superusuário</label>
+            <input type="email" name="email" id="id_email" autocomplete="username" required autofocus>
+        </div>
+        <div class="form-row">
+            <label for="id_password">Senha do Superusuário</label>
+            <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+        </div>
+        <div class="form-row">
+            <label for="id_admin_password">Senha de Administrador (1263)</label>
+            <input type="password" name="admin_password" id="id_admin_password" autocomplete="off" required>
+        </div>
+        <button type="submit" class="btn-warning">
+            <i class="bi bi-unlock me-2"></i>Acessar Django Admin
+        </button>
+    </form>
+
+    <div class="text-center mt-4">
+        <a href="{% url 'admin_panel:dashboard' %}" class="text-muted small">
+            <i class="bi bi-arrow-left me-1"></i>Voltar ao Painel do Site
+        </a>
+    </div>
+</div>
+{% endblock %}

@@ -47,12 +47,17 @@
 
                 {% if user.is_authenticated %}
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <div class="avatar-sm bg-military d-flex align-items-center justify-content-center rounded-circle">
-                                <span class="fw-bold text-white">{{ user.get_short_name|default:user.email|first|upper }}</span>
+                        <button class="btn btn-ghost d-flex align-items-center gap-2 dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" style="padding: 0.25rem 0.5rem;">
+                            <div class="d-none d-md-block text-end">
+                                <div class="fw-semibold small">{{ user.get_short_name|default:"Admin" }}</div>
+                                <div class="text-muted" style="font-size: 0.6875rem;">
+                                    {% if user.is_superuser %}Superadmin{% elif user.is_admin %}Administrador{% elif user.is_photographer %}Fotógrafo{% else %}Usuário{% endif %}
+                                </div>
                             </div>
-                            <span class="d-none d-md-inline">{{ user.get_short_name|default:user.email }}</span>
-                        </a>
+                            <div class="avatar-sm bg-warning d-flex align-items-center justify-content-center rounded-circle">
+                                <span class="fw-bold text-dark">{{ user.get_short_name|default:user.email|first|upper }}</span>
+                            </div>
+                        </button>
                         <ul class="dropdown-menu dropdown-menu-end" role="menu" style="min-width: 240px;">
                             <li>
                                 <a class="dropdown-item d-flex align-items-center gap-2" href="{% url 'accounts:profile' %}" role="menuitem">

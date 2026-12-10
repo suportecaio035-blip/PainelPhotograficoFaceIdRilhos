@@ -547,7 +547,8 @@ html {
     border-radius: var(--gw-radius-sm);
     margin: 0 var(--gw-space-1);
 }
-.breadcrumb-item:hover::before {
+/* Não mostrar tooltip hover no item ativo (já é a página atual) */
+.breadcrumb-item:not([aria-current="page"]):hover::before {
     opacity: 1;
     transform: translateY(0);
 }
@@ -1205,16 +1206,17 @@ section {
 
 /* --- Navbar --- */
 .navbar {
-    background-color: var(--gw-bg-darker) !important;
+    background-color: var(--gw-bg-darker);
     border-bottom: 1px solid var(--gw-border);
     position: sticky;
     top: 0;
     z-index: var(--gw-z-fixed);
     backdrop-filter: blur(8px);
-    background-color: rgba(7, 9, 8, 0.95) !important;
+    background-color: rgba(var(--gw-bg-darker-rgb), 0.95);
     min-height: 56px;
     padding-top: 0;
     padding-bottom: 0;
+    transition: background-color var(--gw-transition-base), border-color var(--gw-transition-base);
 }
 
 .navbar > .container,
