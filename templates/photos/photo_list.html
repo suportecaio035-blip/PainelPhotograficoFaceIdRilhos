@@ -66,86 +66,212 @@
 
     <!-- Photos Grid -->
     {% if photos %}
-        <div class="photo-grid" data-stagger="80">
-            {% for photo in photos %}
-                <article class="photo-card" data-stagger-item>
-                    {% if photo.preview_file %}
-                        <a href="{{ photo.preview_url }}" class="d-block image-reveal" data-lightbox-trigger data-lightbox-index="{{ forloop.counter0 }}" aria-label="Ver {{ photo.filename }} em tamanho real">
-                            <img src="{{ photo.preview_url }}" alt="{{ photo.filename }}" loading="lazy">
-                        </a>
-                    {% else %}
-                        <div class="bg-secondary d-flex align-items-center justify-content-center image-reveal" style="height: 250px;" aria-hidden="true">
-                            <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+        <form id="photos-form" method="post">
+            {% csrf_token %}
+            <div class="photo-grid" data-stagger="80">
+                {% for photo in photos %}
+                    <article class="photo-card" data-stagger-item data-photo-id="{{ photo.pk }}">
+                        <div class="photo-checkbox-wrapper">
+                            <input type="checkbox" name="photo_ids" value="{{ photo.pk }}" class="photo-checkbox form-check-input" id="photo-{{ photo.pk }}" aria-label="Selecionar {{ photo.filename }}">
+                            <label for="photo-{{ photo.pk }}" class="photo-checkbox-label" aria-hidden="true">
+                                <i class="bi bi-check-lg"></i>
+                            </label>
                         </div>
-                    {% endif %}
-                    <div class="photo-card-body">
-                        <div class="d-flex justify-content-between align-items-start mb-2">
-                            <h6 class="fw-bold mb-0 text-truncate" style="max-width: 70%;">{{ photo.filename }}</h6>
-                            <span class="badge bg-{{ photo.processing_status|default:'secondary' }}">
-                                {{ photo.get_processing_status_display }}
-                            </span>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center text-muted small mb-2">
-                            <span>{{ photo.file_size|floatformat:0|filesizeformat }}</span>
-                            <span>{{ photo.width }}x{{ photo.height }}</span>
-                        </div>
-                        <div class="d-flex gap-2">
-                            <form method="post" action="{% url 'photos:photo_price_update' photo.pk %}" class="flex-grow-1">
-                                {% csrf_token %}
-                                <input type="number" name="price" step="0.01" min="0"
-                                       class="form-control form-control-sm"
-                                       value="{{ photo.price }}"
-                                       placeholder="Preço"
-                                       hx-post="{% url 'photos:photo_price_update' photo.pk %}"
-                                       hx-trigger="change delay:500ms"
-                                       hx-target="closest .photo-card-body">
-                            </form>
-                            <a href="{% url 'photos:photo_detail' photo.pk %}" class="btn btn-sm btn-outline-light magnetic" data-magnetic-strength="0.1" title="Detalhes" aria-label="Ver detalhes de {{ photo.filename }}">
-                                <i class="bi bi-eye"></i>
+                        {% if photo.preview_file %}
+                            <a href="{{ photo.preview_url }}" class="d-block image-reveal" data-lightbox-trigger data-lightbox-index="{{ forloop.counter0 }}" aria-label="Ver {{ photo.filename }} em tamanho real">
+                                <img src="{{ photo.preview_url }}" alt="{{ photo.filename }}" loading="lazy">
                             </a>
-                            <button type="button" class="btn btn-sm btn-outline-danger magnetic" data-magnetic-strength="0.1"
-                                    data-confirm="Excluir esta foto permanentemente?"
-                                    data-confirm-title="Confirmar Exclusão"
-                                    hx-post="{% url 'photos:photo_delete' photo.pk %}"
-                                    hx-target="closest .photo-card"
-                                    hx-swap="outerHTML swap:1s"
-                                    aria-label="Excluir {{ photo.filename }}">
-                                <i class="bi bi-trash"></i>
+                        {% else %}
+                            <div class="bg-secondary d-flex align-items-center justify-content-center image-reveal" style="height: 250px;" aria-hidden="true">
+                                <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
+                            </div>
+                        {% endif %}
+                        <div class="photo-card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h6 class="fw-bold mb-0 text-truncate" style="max-width: 70%;">{{ photo.filename }}</h6>
+                                <span class="badge bg-{{ photo.processing_status|default:'secondary' }}">
+                                    {{ photo.get_processing_status_display }}
+                                </span>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center text-muted small mb-2">
+                                <span>{{ photo.file_size|floatformat:0|filesizeformat }}</span>
+                                <span>{{ photo.width }}x{{ photo.height }}</span>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <form method="post" action="{% url 'photos:photo_price_update' photo.pk %}" class="flex-grow-1">
+                                    {% csrf_token %}
+                                    <input type="number" name="price" step="0.01" min="0"
+                                           class="form-control form-control-sm"
+                                           value="{{ photo.price }}"
+                                           placeholder="Preço"
+                                           hx-post="{% url 'photos:photo_price_update' photo.pk %}"
+                                           hx-trigger="change delay:500ms"
+                                           hx-target="closest .photo-card-body">
+                                </form>
+                                <a href="{% url 'photos:photo_detail' photo.pk %}" class="btn btn-sm btn-outline-light magnetic" data-magnetic-strength="0.1" title="Detalhes" aria-label="Ver detalhes de {{ photo.filename }}">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                <button type="button" class="btn btn-sm btn-outline-danger magnetic" data-magnetic-strength="0.1"
+                                        data-confirm="Excluir esta foto permanentemente?"
+                                        data-confirm-title="Confirmar Exclusão"
+                                        hx-post="{% url 'photos:photo_delete' photo.pk %}"
+                                        hx-target="closest .photo-card"
+                                        hx-swap="outerHTML swap:1s"
+                                        aria-label="Excluir {{ photo.filename }}">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <!-- Pagination -->
+            {% if is_paginated %}
+                <nav class="mt-4" aria-label="Paginação" data-scroll-animate="fade">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link magnetic" data-magnetic-strength="0.1" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
+                            </li>
+                        {% endif %}
+
+                        {% for num in paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
+                            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link magnetic" data-magnetic-strength="0.1" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link magnetic" data-magnetic-strength="0.1" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ page_obj.next_page_number }}">Próximo</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        </form>
+
+        <!-- Bulk Actions Toolbar (hidden by default) -->
+        <div id="bulk-toolbar" class="d-none fixed-bottom-0 start-0 end-0 p-3" style="z-index: 1050; max-width: 1200px; margin: 0 auto;">
+            <div class="card shadow-lg border-warning" style="max-width: 100%;">
+                <div class="card-body py-3">
+                    <div class="row align-items-center g-3">
+                        <div class="col-auto">
+                            <span id="selected-count" class="fw-bold text-warning">0</span> <span class="text-muted">selecionada(s)</span>
+                        </div>
+                        <div class="col">
+                            <div class="btn-group" role="group" aria-label="Ações em lote">
+                                <button type="button" class="btn btn-outline-warning" id="bulk-price-btn" data-bs-toggle="modal" data-bs-target="#bulkPriceModal" disabled>
+                                    <i class="bi bi-tag me-1"></i>Preço
+                                </button>
+                                <button type="button" class="btn btn-outline-warning" id="bulk-gallery-btn" data-bs-toggle="modal" data-bs-target="#bulkGalleryModal" disabled>
+                                    <i class="bi bi-folder me-1"></i>Galeria
+                                </button>
+                                <button type="button" class="btn btn-outline-danger" id="bulk-delete-btn" data-bs-toggle="modal" data-bs-target="#bulkDeleteModal" disabled>
+                                    <i class="bi bi-trash me-1"></i>Excluir
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-auto">
+                            <button type="button" class="btn btn-outline-secondary" id="clear-selection-btn">
+                                <i class="bi bi-x me-1"></i>Limpar
                             </button>
                         </div>
                     </div>
-                </article>
-            {% endfor %}
+                </div>
+            </div>
         </div>
 
-        <!-- Pagination -->
-        {% if is_paginated %}
-            <nav class="mt-4" aria-label="Paginação" data-scroll-animate="fade">
-                <ul class="pagination justify-content-center">
-                    {% if page_obj.has_previous %}
-                        <li class="page-item">
-                            <a class="page-link magnetic" data-magnetic-strength="0.1" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ page_obj.previous_page_number }}">Anterior</a>
-                        </li>
-                    {% endif %}
+        <!-- Bulk Price Modal -->
+        <div class="modal fade" id="bulkPriceModal" tabindex="-1" aria-labelledby="bulkPriceModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="bulkPriceModalLabel"><i class="bi bi-tag me-2"></i>Atualizar Preço em Lote</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <form id="bulk-price-form" hx-post="{% url 'photos:photo_bulk_price_update' event.pk %}" hx-target="#bulk-toolbar" hx-swap="none">
+                        {% csrf_token %}
+                        <input type="hidden" name="photo_ids" id="bulk-price-ids">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="bulk-price-input" class="form-label">Novo preço (R$)</label>
+                                <input type="number" name="price" id="bulk-price-input" class="form-control" step="0.01" min="0" placeholder="0.00" required>
+                                <div class="form-text">Será aplicado a <span id="bulk-price-count">0</span> foto(s) selecionada(s).</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-warning">Aplicar Preço</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
 
-                    {% for num in paginator.page_range %}
-                        {% if page_obj.number == num %}
-                            <li class="page-item active" aria-current="page"><span class="page-link">{{ num }}</span></li>
-                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                            <li class="page-item">
-                                <a class="page-link magnetic" data-magnetic-strength="0.1" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ num }}">{{ num }}</a>
-                            </li>
-                        {% endif %}
-                    {% endfor %}
+        <!-- Bulk Gallery Modal -->
+        <div class="modal fade" id="bulkGalleryModal" tabindex="-1" aria-labelledby="bulkGalleryModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="bulkGalleryModalLabel"><i class="bi bi-folder me-2"></i>Mover para Galeria em Lote</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <form id="bulk-gallery-form" hx-post="{% url 'photos:photo_bulk_gallery_update' event.pk %}" hx-target="#bulk-toolbar" hx-swap="none">
+                        {% csrf_token %}
+                        <input type="hidden" name="photo_ids" id="bulk-gallery-ids">
+                        <div class="modal-body">
+                            <div class="mb-3">
+                                <label for="bulk-gallery-select" class="form-label">Galeria de destino</label>
+                                <select name="gallery_id" id="bulk-gallery-select" class="form-select">
+                                    <option value="">-- Sem galeria --</option>
+                                    {% for g in galleries %}
+                                        <option value="{{ g.pk }}">{{ g.name }}</option>
+                                    {% endfor %}
+                                </select>
+                                <div class="form-text">Será aplicado a <span id="bulk-gallery-count">0</span> foto(s) selecionada(s).</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-warning">Mover Fotos</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
 
-                    {% if page_obj.has_next %}
-                        <li class="page-item">
-                            <a class="page-link magnetic" data-magnetic-strength="0.1" href="?{% if current_status %}status={{ current_status }}&{% endif %}{% if current_gallery %}gallery={{ current_gallery }}&{% endif %}page={{ page_obj.next_page_number }}">Próximo</a>
-                        </li>
-                    {% endif %}
-                </ul>
-            </nav>
-        {% endif %}
+        <!-- Bulk Delete Modal -->
+        <div class="modal fade" id="bulkDeleteModal" tabindex="-1" aria-labelledby="bulkDeleteModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content border-danger">
+                    <div class="modal-header bg-danger text-white">
+                        <h5 class="modal-title" id="bulkDeleteModalLabel"><i class="bi bi-exclamation-triangle me-2"></i>Confirmar Exclusão em Lote</h5>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                    </div>
+                    <form id="bulk-delete-form" hx-post="{% url 'photos:photo_bulk_delete' event.pk %}" hx-target="#bulk-toolbar" hx-swap="none">
+                        {% csrf_token %}
+                        <input type="hidden" name="photo_ids" id="bulk-delete-ids">
+                        <div class="modal-body">
+                            <p class="mb-2">Tem certeza que deseja excluir <strong><span id="bulk-delete-count">0</span> foto(s)</strong> permanentemente?</p>
+                            <div class="alert alert-warning small mb-0">
+                                <i class="bi bi-exclamation-circle me-1"></i>
+                                Esta ação <strong>não pode ser desfeita</strong>. Os arquivos originais e prévias serão removidos do armazenamento.
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                            <button type="submit" class="btn btn-danger">Excluir Permanentemente</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
     {% else %}
         <div class="text-center py-5" data-scroll-animate="fade">
             <div class="empty-state">
@@ -165,4 +291,138 @@
         </div>
     {% endif %}
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// ========================================================================
+// GhostWire Photo - Bulk Actions
+// ========================================================================
+
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('photos-form');
+    if (!form) return;
+
+    const checkboxes = form.querySelectorAll('.photo-checkbox');
+    const selectAllCheckbox = form.querySelector('#select-all-photos');
+    const toolbar = document.getElementById('bulk-toolbar');
+    const selectedCountEl = document.getElementById('selected-count');
+    const clearBtn = document.getElementById('clear-selection-btn');
+    const bulkPriceBtn = document.getElementById('bulk-price-btn');
+    const bulkGalleryBtn = document.getElementById('bulk-gallery-btn');
+    const bulkDeleteBtn = document.getElementById('bulk-delete-btn');
+    const bulkPriceCount = document.getElementById('bulk-price-count');
+    const bulkGalleryCount = document.getElementById('bulk-gallery-count');
+    const bulkDeleteCount = document.getElementById('bulk-delete-count');
+    const bulkPriceIds = document.getElementById('bulk-price-ids');
+    const bulkGalleryIds = document.getElementById('bulk-gallery-ids');
+    const bulkDeleteIds = document.getElementById('bulk-delete-ids');
+
+    function updateSelection() {
+        const checked = form.querySelectorAll('.photo-checkbox:checked');
+        const count = checked.length;
+        const ids = Array.from(checked).map(cb => cb.value);
+
+        selectedCountEl.textContent = count;
+        bulkPriceCount.textContent = count;
+        bulkGalleryCount.textContent = count;
+        bulkDeleteCount.textContent = count;
+
+        bulkPriceIds.value = ids.join(',');
+        bulkGalleryIds.value = ids.join(',');
+        bulkDeleteIds.value = ids.join(',');
+
+        const hasSelection = count > 0;
+        toolbar.classList.toggle('d-none', !hasSelection);
+        bulkPriceBtn.disabled = !hasSelection;
+        bulkGalleryBtn.disabled = !hasSelection;
+        bulkDeleteBtn.disabled = !hasSelection;
+
+        // Update select-all checkbox state
+        if (selectAllCheckbox) {
+            selectAllCheckbox.checked = count === checkboxes.length && count > 0;
+            selectAllCheckbox.indeterminate = count > 0 && count < checkboxes.length;
+        }
+    }
+
+    // Individual checkbox changes
+    checkboxes.forEach(cb => {
+        cb.addEventListener('change', updateSelection);
+    });
+
+    // Select all checkbox
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            checkboxes.forEach(cb => {
+                cb.checked = this.checked;
+            });
+            updateSelection();
+        });
+    }
+
+    // Clear selection
+    clearBtn.addEventListener('click', function() {
+        checkboxes.forEach(cb => {
+            cb.checked = false;
+        });
+        if (selectAllCheckbox) selectAllCheckbox.checked = false;
+        updateSelection();
+    });
+
+    // HTMX form submissions for bulk actions
+    const bulkForms = ['#bulk-price-form', '#bulk-gallery-form', '#bulk-delete-form'];
+    bulkForms.forEach(selector => {
+        const bulkForm = document.querySelector(selector);
+        if (bulkForm) {
+            bulkForm.addEventListener('htmx:afterRequest', function(evt) {
+                if (evt.detail.successful) {
+                    // Close modal
+                    const modalEl = bulkForm.closest('.modal');
+                    if (modalEl) {
+                        const modal = bootstrap.Modal.getInstance(modalEl);
+                        if (modal) modal.hide();
+                    }
+                    // Clear selection
+                    checkboxes.forEach(cb => cb.checked = false);
+                    if (selectAllCheckbox) selectAllCheckbox.checked = false;
+                    updateSelection();
+                    // Show toast
+                    if (window.GWToast) {
+                        const response = evt.detail.xhr.response;
+                        try {
+                            const data = JSON.parse(response);
+                            if (data.message) {
+                                window.GWToast.success(data.message);
+                            }
+                        } catch (e) {
+                            window.GWToast.success('Ação realizada com sucesso!');
+                        }
+                    }
+                    // Reload page to reflect changes (or we could do partial update)
+                    setTimeout(() => window.location.reload(), 500);
+                }
+            });
+        }
+    });
+
+    // Keyboard shortcut: Ctrl/Cmd + A to select all
+    document.addEventListener('keydown', function(e) {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'a') {
+            if (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                if (selectAllCheckbox) {
+                    selectAllCheckbox.checked = true;
+                    selectAllCheckbox.dispatchEvent(new Event('change'));
+                }
+            }
+        }
+        // Escape to clear selection
+        if (e.key === 'Escape') {
+            checkboxes.forEach(cb => cb.checked = false);
+            if (selectAllCheckbox) selectAllCheckbox.checked = false;
+            updateSelection();
+        }
+    });
+});
+</script>
 {% endblock %}

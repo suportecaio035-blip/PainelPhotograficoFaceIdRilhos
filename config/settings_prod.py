@@ -124,6 +124,11 @@ SOCIALACCOUNT_PROVIDERS = {
     }
 }
 
+# Allauth 0.63+ config (evita warnings de depreciação)
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+ACCOUNT_RATE_LIMITS = {"login_failed": "5/5m"}
+
 # ==============================================================================
 # EMAIL - SMTP
 # ==============================================================================

@@ -7,6 +7,9 @@ import logging
 from celery import shared_task
 from django.utils import timezone
 from datetime import timedelta
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.conf import settings
 
 logger = logging.getLogger(__name__)
 
@@ -16,26 +19,76 @@ def create_payment_preference(self, order_id: int):
     """Cria preferência de pagamento no Mercado Pago para um pedido."""
     from apps.orders.models import Order
     from apps.payments.services import PaymentService
-    
+
     try:
         order = Order.objects.get(pk=order_id)
     except Order.DoesNotExist:
         logger.warning(f'Order {order_id} não encontrada para criar preferência')
         return
-    
+
     if order.status != Order.Status.PENDING_PAYMENT:
         logger.info(f'Order {order_id} não está aguardando pagamento (status: {order.status})')
         return
-    
+
     service = PaymentService()
     payment = service.create_payment_for_order(order)
-    
+
     if not payment:
         logger.error(f'Falha ao criar preferência para order {order_id}')
         try:
             raise self.retry(exc=Exception('Falha ao criar preferência'))
         except self.MaxRetriesExceededError:
             logger.error(f'Max retries exceeded para create_payment_preference order {order_id}')
+
+
+@shared_task(bind=True, max_retries=3, default_retry_delay=120)
+def send_order_confirmation_email(self, order_id: int):
+    """Envia e-mail de confirmação de pedido após pagamento aprovado."""
+    from apps.orders.models import Order
+
+    try:
+        order = Order.objects.select_related('event').prefetch_related('items__photo').get(pk=order_id)
+    except Order.DoesNotExist:
+        logger.warning(f'Order {order_id} não encontrada para envio de e-mail')
+        return
+
+    if order.status not in [Order.Status.PAID, Order.Status.COMPLETED]:
+        logger.info(f'Order {order_id} não está paga (status: {order.status})')
+        return
+
+    email = order.get_contact_email()
+    if not email:
+        logger.warning(f'Order {order_id} sem e-mail de contato')
+        return
+
+    try:
+        context = {
+            'order': order,
+            'items': order.items.all(),
+            'event': order.event,
+            'site_name': getattr(settings, 'SITE_NAME', 'GhostWire Photo'),
+            'download_url': order.get_absolute_url() if hasattr(order, 'get_absolute_url') else None,
+        }
+
+        # Render both text and HTML versions
+        text_content = render_to_string('emails/order_confirmed.txt', context)
+        html_content = render_to_string('emails/order_confirmed.html', context)
+
+        subject = f'✅ Pedido #{order.pk} confirmado - {order.event.title}'
+        from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@ghostwire.photo')
+
+        msg = EmailMultiAlternatives(subject, text_content, from_email, [email])
+        msg.attach_alternative(html_content, 'text/html')
+        msg.send(fail_silently=False)
+
+        logger.info(f'E-mail de confirmação enviado para {email} (order {order_id})')
+
+    except Exception as e:
+        logger.exception(f'Erro ao enviar e-mail de confirmação order {order_id}')
+        try:
+            raise self.retry(exc=e)
+        except self.MaxRetriesExceededError:
+            logger.error(f'Max retries exceeded para send_order_confirmation_email order {order_id}')
 
 
 @shared_task

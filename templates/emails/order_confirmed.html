@@ -1,0 +1,221 @@
+{% load math_filters %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedido Confirmado - {{ site_name }}</title>
+    <!--[if mso]>
+    <noscript>
+        <xml>
+            <o:OfficeDocumentSettings>
+                <o:PixelsPerInch>96</o:PixelsPerInch>
+            </o:OfficeDocumentSettings>
+        </xml>
+    </noscript>
+    <![endif]-->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #1a1a2e; background-color: #f4f4f8; -webkit-font-smoothing: antialiased; }
+        .email-wrapper { width: 100%; background-color: #f4f4f8; padding: 40px 20px; }
+        .email-container { max-width: 600px; margin: 0 auto; background: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 24px rgba(0,0,0,0.08); }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); padding: 40px 32px; text-align: center; position: relative; }
+        .header::before { content: ''; position: absolute; inset: 0; background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5C16.2 5 5 16.2 5 30s11.2 25 25 25 25-11.2 25-25S43.8 5 30 5zm0 45C18.9 50 10 41.1 10 30S18.9 10 30 10s20 8.9 20 20-8.9 20-20 20z' fill='none' stroke='%23d4a042' stroke-width='1.5' opacity='0.1'/%3E%3C/svg%3E") repeat; opacity: 0.5; }
+        .logo { font-size: 28px; font-weight: 700; color: #fff; letter-spacing: -0.02em; position: relative; z-index: 1; }
+        .logo span { color: #d4a042; }
+        .badge-success { display: inline-block; margin-top: 16px; padding: 8px 20px; background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; border-radius: 50px; color: #10b981; font-weight: 600; font-size: 14px; position: relative; z-index: 1; }
+
+        /* Content */
+        .content { padding: 40px 32px; }
+        .greeting { font-size: 24px; font-weight: 700; color: #0f172a; margin-bottom: 8px; }
+        .intro { color: #64748b; font-size: 16px; margin-bottom: 32px; }
+
+        /* Order Card */
+        .order-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 24px; margin-bottom: 32px; }
+        .order-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; }
+        .order-title { font-size: 18px; font-weight: 700; color: #0f172a; }
+        .order-number { font-family: 'SF Mono', 'Fira Code', monospace; font-size: 14px; color: #d4a042; font-weight: 600; background: #fef3c7; padding: 4px 12px; border-radius: 6px; }
+
+        .order-meta { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+        .meta-item { }
+        .meta-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; color: #94a3b8; font-weight: 600; margin-bottom: 4px; }
+        .meta-value { font-size: 15px; color: #1e293b; font-weight: 500; }
+        .meta-value.amount { font-size: 24px; font-weight: 700; color: #0f172a; }
+
+        /* Photos List */
+        .section-title { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .section-title::before { content: ''; width: 4px; height: 20px; background: #d4a042; border-radius: 2px; }
+
+        .photos-list { border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; margin-bottom: 32px; }
+        .photo-row { display: grid; grid-template-columns: 1fr auto auto; gap: 16px; align-items: center; padding: 16px; border-bottom: 1px solid #e2e8f0; }
+        .photo-row:last-child { border-bottom: none; }
+        .photo-info { min-width: 0; }
+        .photo-name { font-weight: 500; color: #1e293b; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .photo-downloads { font-size: 12px; color: #94a3b8; margin-top: 4px; }
+        .photo-price { font-weight: 600; color: #0f172a; font-size: 14px; white-space: nowrap; }
+        .photo-download-badge { font-size: 11px; background: #f1f5f9; color: #64748b; padding: 4px 8px; border-radius: 4px; font-weight: 500; white-space: nowrap; }
+
+        /* CTA Button */
+        .cta-button { display: inline-block; background: linear-gradient(135deg, #d4a042 0%, #b8860b 100%); color: #000 !important; text-decoration: none; padding: 16px 32px; border-radius: 10px; font-weight: 700; font-size: 16px; text-align: center; width: 100%; box-shadow: 0 4px 16px rgba(212, 160, 66, 0.3); transition: transform 0.2s, box-shadow 0.2s; }
+        .cta-button:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(212, 160, 66, 0.4); }
+
+        /* Important Info */
+        .info-box { background: #fffbeb; border: 1px solid #fcd34d; border-radius: 10px; padding: 20px; margin-bottom: 32px; }
+        .info-title { font-weight: 700; color: #92400e; font-size: 14px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .info-list { list-style: none; font-size: 13px; color: #78350f; line-height: 2; }
+        .info-list li { position: relative; padding-left: 20px; }
+        .info-list li::before { content: '•'; position: absolute; left: 0; color: #d4a042; font-weight: bold; }
+
+        /* Divider */
+        .divider { height: 1px; background: linear-gradient(90deg, transparent, #e2e8f0, transparent); margin: 32px 0; }
+
+        /* Footer */
+        .footer { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 32px; text-align: center; }
+        .footer-brand { font-weight: 700; color: #0f172a; font-size: 16px; margin-bottom: 16px; }
+        .footer-brand span { color: #d4a042; }
+        .footer-links { display: flex; justify-content: center; gap: 24px; margin-bottom: 20px; flex-wrap: wrap; }
+        .footer-links a { color: #64748b; font-size: 13px; text-decoration: none; transition: color 0.2s; }
+        .footer-links a:hover { color: #d4a042; }
+        .footer-copyright { font-size: 12px; color: #94a3b8; }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .email-wrapper { padding: 20px 12px; }
+            .header, .content, .footer { padding-left: 20px; padding-right: 20px; }
+            .greeting { font-size: 20px; }
+            .order-meta { grid-template-columns: 1fr; }
+            .photo-row { grid-template-columns: 1fr; gap: 8px; }
+            .photo-price, .photo-download-badge { justify-self: start; }
+            .footer-links { gap: 16px; }
+        }
+
+        /* Dark mode support */
+        @media (prefers-color-scheme: dark) {
+            .email-container { background: #0f172a; box-shadow: 0 4px 24px rgba(0,0,0,0.3); }
+            .content { background: #0f172a; }
+            body { background-color: #020617; color: #e2e8f0; }
+            .greeting { color: #f1f5f9; }
+            .intro { color: #94a3b8; }
+            .order-card { background: #1e293b; border-color: #334155; }
+            .order-title { color: #f1f5f9; }
+            .meta-value { color: #e2e8f0; }
+            .meta-value.amount { color: #f1f5f9; }
+            .section-title { color: #f1f5f9; }
+            .photos-list { border-color: #334155; }
+            .photo-row { border-color: #334155; }
+            .photo-name { color: #e2e8f0; }
+            .photo-downloads { color: #64748b; }
+            .photo-price { color: #f1f5f9; }
+            .photo-download-badge { background: #1e293b; color: #94a3b8; }
+            .info-box { background: #1e293b; border-color: #d4a042; }
+            .info-title { color: #d4a042; }
+            .info-list { color: #94a3b8; }
+            .divider { background: linear-gradient(90deg, transparent, #334155, transparent); }
+            .footer { background: #1e293b; border-color: #334155; }
+            .footer-brand { color: #f1f5f9; }
+            .footer-links a { color: #94a3b8; }
+            .footer-links a:hover { color: #d4a042; }
+            .footer-copyright { color: #64748b; }
+        }
+    </style>
+</head>
+<body>
+    <div class="email-wrapper">
+        <div class="email-container">
+            <!-- Header -->
+            <div class="header">
+                <div class="logo">Ghost<span>Wire</span> Photo</div>
+                <div class="badge-success">✅ Pagamento Confirmado</div>
+            </div>
+
+            <!-- Content -->
+            <div class="content">
+                <h1 class="greeting">Olá!</h1>
+                <p class="intro">Seu pagamento foi processado com sucesso. Seu pedido está confirmado e pronto para download.</p>
+
+                <!-- Order Card -->
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-title">Pedido #{{ order.pk }}</div>
+                        <span class="order-number">{{ order.event.title|truncatechars:30 }}</span>
+                    </div>
+                    <div class="order-meta">
+                        <div class="meta-item">
+                            <div class="meta-label">Evento</div>
+                            <div class="meta-value">{{ event.title }}</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Data do Evento</div>
+                            <div class="meta-value">{{ event.event_date|date:"d/m/Y" }}</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Data da Compra</div>
+                            <div class="meta-value">{{ order.created_at|date:"d/m/Y H:i" }}</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Total</div>
+                            <div class="meta-value amount">R$ {{ order.total_amount|floatformat:2 }}</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Photos List -->
+                <h2 class="section-title">Fotos Incluídas ({{ items|length }})</h2>
+                <div class="photos-list">
+                    {% for item in items %}
+                    <div class="photo-row">
+                        <div class="photo-info">
+                            <div class="photo-name">{{ item.photo.filename }}</div>
+                            <div class="photo-downloads">Downloads: {{ item.max_downloads|subtract:item.download_count }} de {{ item.max_downloads }} disponíveis</div>
+                        </div>
+                        <span class="photo-price">R$ {{ item.unit_price|floatformat:2 }}</span>
+                        <span class="photo-download-badge">{{ item.max_downloads|subtract:item.download_count }} restantes</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- CTA -->
+                {% if download_url %}
+                <a href="{{ download_url }}" class="cta-button">
+                    Acessar Meus Downloads
+                </a>
+                {% else %}
+                <a href="https://ghostwire.photo/orders/{{ order.pk }}/" class="cta-button">
+                    Acessar Meus Downloads
+                </a>
+                {% endif %}
+
+                <div class="divider"></div>
+
+                <!-- Important Info -->
+                <div class="info-box">
+                    <div class="info-title">📋 Informações Importantes</div>
+                    <ul class="info-list">
+                        <li>Guarde este e-mail — seu token de acesso: <strong>{{ order.guest_token|default:order.customer.pk }}</strong></li>
+                        <li>As prévias têm marca-d'água; o download entrega o arquivo original sem marca</li>
+                        <li>Licença: uso pessoal, não exclusivo, intransferível</li>
+                        <li>Dúvidas? Responda este e-mail ou acesse nossa <a href="https://ghostwire.photo/privacidade/" style="color: #d4a042;">Política de Privacidade</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <div class="footer-brand">Ghost<span>Wire</span> Photo</div>
+                <div class="footer-links">
+                    <a href="https://ghostwire.photo/termos/">Termos de Uso</a>
+                    <a href="https://ghostwire.photo/privacidade/">Privacidade</a>
+                    <a href="https://ghostwire.photo/contato/">Contato</a>
+                </div>
+                <div class="footer-copyright">
+                    © 2025 GhostWire Photo. Todos os direitos reservados.
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

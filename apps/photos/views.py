@@ -242,3 +242,98 @@ class PhotoPriceUpdateView(LoginRequiredMixin, PhotographerOwnershipMixin, View)
             return JsonResponse({'success': False, 'error': str(e)}, status=400)
 
         return JsonResponse({'success': False, 'error': 'Preço não fornecido'}, status=400)
+
+
+class PhotoBulkDeleteView(LoginRequiredMixin, PhotographerOwnershipMixin, View):
+    """Excluir múltiplas fotos em lote."""
+
+    @method_decorator(ratelimit(key='user', rate='10/m', method='POST', block=True))
+    def post(self, request, event_pk):
+        event = self.get_event()
+        photo_ids = request.POST.getlist('photo_ids')
+
+        if not photo_ids:
+            return JsonResponse({'success': False, 'error': 'Nenhuma foto selecionada'}, status=400)
+
+        photos = Photo.objects.filter(pk__in=photo_ids, event=event)
+        deleted_count = 0
+        errors = []
+
+        for photo in photos:
+            success = PhotoDeletionService.delete_photo(photo)
+            if success:
+                deleted_count += 1
+            else:
+                errors.append(f'Erro ao excluir {photo.filename}')
+
+        return JsonResponse({
+            'success': True,
+            'deleted_count': deleted_count,
+            'errors': errors,
+            'message': f'{deleted_count} foto(s) excluída(s) com sucesso.'
+        })
+
+
+class PhotoBulkPriceUpdateView(LoginRequiredMixin, PhotographerOwnershipMixin, View):
+    """Atualizar preço de múltiplas fotos em lote."""
+
+    @method_decorator(ratelimit(key='user', rate='20/m', method='POST', block=True))
+    def post(self, request, event_pk):
+        event = self.get_event()
+        photo_ids = request.POST.getlist('photo_ids')
+        price = request.POST.get('price')
+
+        if not photo_ids:
+            return JsonResponse({'success': False, 'error': 'Nenhuma foto selecionada'}, status=400)
+
+        if price is None or price == '':
+            return JsonResponse({'success': False, 'error': 'Preço não fornecido'}, status=400)
+
+        try:
+            price = float(price)
+            if price < 0:
+                return JsonResponse({'success': False, 'error': 'Preço não pode ser negativo'}, status=400)
+        except ValueError:
+            return JsonResponse({'success': False, 'error': 'Preço inválido'}, status=400)
+
+        photos = Photo.objects.filter(pk__in=photo_ids, event=event)
+        updated_count = photos.update(price=price, updated_at=timezone.now())
+
+        return JsonResponse({
+            'success': True,
+            'updated_count': updated_count,
+            'price': str(price),
+            'message': f'Preço atualizado para {updated_count} foto(s).'
+        })
+
+
+class PhotoBulkGalleryUpdateView(LoginRequiredMixin, PhotographerOwnershipMixin, View):
+    """Mover múltiplas fotos para galeria em lote."""
+
+    @method_decorator(ratelimit(key='user', rate='20/m', method='POST', block=True))
+    def post(self, request, event_pk):
+        event = self.get_event()
+        photo_ids = request.POST.getlist('photo_ids')
+        gallery_id = request.POST.get('gallery_id')
+
+        if not photo_ids:
+            return JsonResponse({'success': False, 'error': 'Nenhuma foto selecionada'}, status=400)
+
+        # gallery_id pode ser vazio para "sem galeria"
+        gallery = None
+        if gallery_id:
+            try:
+                gallery = event.galleries.get(pk=gallery_id)
+            except Exception:
+                return JsonResponse({'success': False, 'error': 'Galeria não encontrada'}, status=400)
+
+        photos = Photo.objects.filter(pk__in=photo_ids, event=event)
+        updated_count = photos.update(gallery=gallery, updated_at=timezone.now())
+
+        gallery_name = gallery.name if gallery else 'Sem galeria'
+        return JsonResponse({
+            'success': True,
+            'updated_count': updated_count,
+            'gallery_name': gallery_name,
+            'message': f'{updated_count} foto(s) movida(s) para "{gallery_name}".'
+        })

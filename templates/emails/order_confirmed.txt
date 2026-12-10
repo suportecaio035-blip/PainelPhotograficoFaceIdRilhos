@@ -1,0 +1,43 @@
+{% load math_filters %}
+Olá,
+
+Seu pagamento foi confirmado! 🎉
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DETALHES DO PEDIDO #{{ order.pk }}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Evento: {{ event.title }}
+Data do evento: {{ event.event_date|date:"d/m/Y" }}
+Data da compra: {{ order.created_at|date:"d/m/Y H:i" }}
+Valor total: R$ {{ order.total_amount|floatformat:2 }}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FOTOS INCLUÍDAS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+{% for item in items %}
+• {{ item.photo.filename }} — R$ {{ item.unit_price|floatformat:2 }}
+  Downloads disponíveis: {{ item.max_downloads|subtract:item.download_count }} de {{ item.max_downloads }}
+{% endfor %}
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+PRÓXIMOS PASSOS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. Acesse seu pedido: {{ download_url|default:"https://ghostwire.photo/orders/" }}{{ order.pk }}/
+2. Clique em "Baixar" nas fotos desejadas
+3. Cada foto pode ser baixada até 5 vezes
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+IMPORTANTE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+• Guarde este e-mail — seu token de acesso: {{ order.guest_token|default:order.customer.pk }}
+• As fotos têm marca-d'água na prévia; o download entrega o arquivo original sem marca
+• Licença: uso pessoal, não exclusivo, intransferível
+• Dúvidas? Responda este e-mail ou acesse nossa política de privacidade
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Equipe GhostWire Photo
+{{ site_name }}

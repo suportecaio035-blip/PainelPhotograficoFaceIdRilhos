@@ -288,6 +288,9 @@ class PaymentService:
             if order.status != Order.Status.PAID:
                 payment.mark_approved()
                 order.mark_paid()
+                # Enviar e-mail de confirmação assíncrono
+                from apps.payments.tasks import send_order_confirmation_email
+                send_order_confirmation_email.delay(order.pk)
         elif payment.status == Payment.Status.REJECTED:
             if order.status == Order.Status.PENDING_PAYMENT:
                 order.status = Order.Status.CANCELLED
