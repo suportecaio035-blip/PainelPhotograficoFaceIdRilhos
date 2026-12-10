@@ -181,10 +181,13 @@ class DownloadExecuteView(View):
             }, status=500)
         
         # Registrar log de download
-        from apps.orders.models import DownloadLog
+        from apps.privacy.models import DownloadLog
         DownloadLog.objects.create(
             user=request.user if request.user.is_authenticated else None,
             order_item=order_item,
+            token=token,
+            ip_address=request.META.get('REMOTE_ADDR'),
+            user_agent=request.META.get('HTTP_USER_AGENT', ''),
         )
         
         # Redirecionar para URL assinada

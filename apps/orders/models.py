@@ -11,7 +11,7 @@ from django.utils.translation import gettext_lazy as _
 
 class Order(models.Model):
     """Pedido de fotografias."""
-    
+
     class Status(models.TextChoices):
         DRAFT = 'draft', _('Rascunho')
         PENDING_PAYMENT = 'pending_payment', _('Aguardando Pagamento')
@@ -19,13 +19,17 @@ class Order(models.Model):
         COMPLETED = 'completed', _('Concluído')
         CANCELLED = 'cancelled', _('Cancelado')
         REFUNDED = 'refunded', _('Reembolsado')
-    
+
     customer = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
+        null=True,
+        blank=True,
         related_name='orders',
         verbose_name=_('cliente'),
     )
+    guest_email = models.EmailField(_('e-mail do convidado'), blank=True)
+    guest_token = models.CharField(_('token do convidado'), max_length=64, blank=True)
     event = models.ForeignKey(
         'events.Event',
         on_delete=models.PROTECT,
@@ -104,6 +108,22 @@ class Order(models.Model):
     @property
     def can_download(self):
         return self.status in [self.Status.PAID, self.Status.COMPLETED]
+
+    @property
+    def is_guest_order(self):
+        return self.customer is None
+
+    def get_owner_identifier(self):
+        """Retorna identificador único para verificação de propriedade."""
+        if self.customer:
+            return f'user:{self.customer.pk}'
+        return f'guest:{self.guest_token}'
+
+    def get_contact_email(self):
+        """Retorna e-mail para notificações."""
+        if self.customer:
+            return self.customer.email
+        return self.guest_email
 
 
 class OrderItem(models.Model):
@@ -198,11 +218,11 @@ class CartItem(models.Model):
         verbose_name=_('fotografia'),
     )
     added_at = models.DateTimeField(_('adicionado em'), auto_now_add=True)
-    
+
     class Meta:
         verbose_name = _('item do carrinho')
         verbose_name_plural = _('itens do carrinho')
         unique_together = ['cart', 'photo']
-    
+
     def __str__(self):
         return f'{self.photo.filename} no carrinho'

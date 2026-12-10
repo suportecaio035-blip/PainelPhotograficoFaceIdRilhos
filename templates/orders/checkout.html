@@ -16,7 +16,18 @@
                     <i class="bi bi-arrow-left me-1"></i>Voltar ao Carrinho
                 </a>
             </div>
-            
+
+            <!-- Guest Email (if not logged in) -->
+            {% if is_guest %}
+            <div class="alert alert-info mb-4">
+                <i class="bi bi-person-circle me-2"></i>
+                <strong>Compra como convidado:</strong> Insira seu e-mail para receber o link de download e confirmação do pedido.
+                <div class="mt-2">
+                    <input type="email" id="guest_email" name="guest_email" class="form-control form-control-sm d-inline-block w-auto" placeholder="seu@email.com" required>
+                </div>
+            </div>
+            {% endif %}
+
             <!-- Order Summary -->
             <div class="card mb-4">
                 <div class="card-header">
@@ -58,7 +69,7 @@
                     </div>
                 </div>
             </div>
-            
+
             <!-- Payment Info -->
             <div class="card mb-4">
                 <div class="card-header">
@@ -70,31 +81,33 @@
                         O pagamento será processado via <strong>Mercado Pago</strong> (PIX ou cartão de crédito).
                         Você será redirecionado para a página segura do Mercado Pago.
                     </div>
-                    
-                    <div class="d-grid gap-2">
-                        <form method="post" action="{% url 'payments:checkout' %}" id="checkout-form">
-                            {% csrf_token %}
-                            <input type="hidden" name="order_id" value="{{ items.0.photo.event.pk }}">
+
+                    <form id="checkout-form" method="post">
+                        {% csrf_token %}
+                        {% if is_guest %}
+                        <input type="hidden" name="guest_email" id="guest_email_hidden">
+                        {% endif %}
+                        <div class="d-grid gap-2">
                             <button type="submit" class="btn btn-warning btn-lg" id="checkout-btn">
                                 <i class="bi bi-credit-card me-2"></i>Pagar com Mercado Pago
                             </button>
-                        </form>
-                        <a href="{% url 'orders:cart' event.pk %}" class="btn btn-outline-secondary">
-                            <i class="bi bi-arrow-left me-1"></i>Voltar
-                        </a>
-                    </div>
+                            <a href="{% url 'orders:cart' event.pk %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-arrow-left me-1"></i>Voltar
+                            </a>
+                        </div>
+                    </form>
                 </div>
             </div>
-            
+
             <!-- Terms -->
             <div class="card">
                 <div class="card-body">
                     <div class="form-check">
                         <input type="checkbox" class="form-check-input" id="terms" required>
                         <label class="form-check-label small" for="terms">
-                            Li e concordo com os <a href="{% url 'terms' %}" target="_blank">Termos de Uso</a> 
+                            Li e concordo com os <a href="{% url 'terms' %}" target="_blank">Termos de Uso</a>
                             e a <a href="{% url 'privacy_policy' %}" target="_blank">Política de Privacidade</a>.
-                            Entendo que ao comprar, recebo licença pessoal, não exclusiva e intransferível 
+                            Entendo que ao comprar, recebo licença pessoal, não exclusiva e intransferível
                             para uso privado das fotografias.
                         </label>
                     </div>
@@ -109,7 +122,22 @@ document.getElementById('checkout-form').addEventListener('submit', function(e) 
     if (!document.getElementById('terms').checked) {
         e.preventDefault();
         alert('Você deve aceitar os termos para continuar.');
+        return;
     }
+
+    {% if is_guest %}
+    const guestEmail = document.getElementById('guest_email').value;
+    if (!guestEmail || !guestEmail.includes('@')) {
+        e.preventDefault();
+        alert('Por favor, insira um e-mail válido para compra como convidado.');
+        return;
+    }
+    document.getElementById('guest_email_hidden').value = guestEmail;
+    {% endif %}
+
+    const btn = document.getElementById('checkout-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Processando...';
 });
 </script>
 {% endblock %}

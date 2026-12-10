@@ -4,6 +4,10 @@
 {% block title %}{{ event.title }} - Buscar Fotos - {{ SITE_NAME }}{% endblock %}
 {% block meta_description %}Busque suas fotos no evento {{ event.title }} usando reconhecimento facial.{% endblock %}
 
+{% block extra_js %}
+<script src="{% static 'js/face-search.js' %}"></script>
+{% endblock %}
+
 {% block breadcrumb %}
 <nav class="container" aria-label="Breadcrumb" style="padding-top: var(--gw-space-3); padding-bottom: var(--gw-space-2);">
     <ol class="breadcrumb mb-0">
@@ -58,29 +62,73 @@
     </div>
     
     <!-- Search Form -->
-    <div class="card mb-4">
-        <div class="card-header">
+    <div class="card mb-4" id="search-form-card">
+        <div class="card-header d-flex justify-content-between align-items-center">
             <h5 class="mb-0"><i class="bi bi-camera-video me-2"></i>Enviar Selfie para Busca</h5>
+            <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="retry-selfie-btn">
+                <i class="bi bi-camera me-1"></i>Tentar outra selfie
+            </button>
         </div>
         <div class="card-body">
             <form id="face-search-form" enctype="multipart/form-data">
                 {% csrf_token %}
-                
+
                 <div class="row g-3">
-                    <div class="col-md-6">
+                    <div class="col-md-7">
                         <label for="id_selfie" class="form-label">Sua Selfie <span class="text-danger">*</span></label>
-                        <input type="file" name="selfie" id="id_selfie" accept="image/*" capture="user" class="form-control" required>
-                        <div class="form-text">Tire uma foto do seu rosto agora. Use boa iluminação, sem óculos escuros.</div>
-                        <div id="selfie-preview" class="mt-2 d-none">
-                            <img id="preview-img" src="" alt="Prévia" class="img-thumbnail" style="max-width: 200px;">
+
+                        <!-- Camera Preview Area -->
+                        <div id="camera-preview-area" class="position-relative bg-dark rounded overflow-hidden" style="aspect-ratio: 4/3; min-height: 300px;">
+                            <video id="selfie-video" autoplay playsinline muted class="w-100 h-100 object-fit-cover d-none" aria-hidden="true"></video>
+                            <canvas id="selfie-overlay" class="position-absolute top-0 start-0 w-100 h-100 d-none" aria-hidden="true"></canvas>
+                            <img id="preview-img" src="" alt="Prévia da selfie" class="w-100 h-100 object-fit-cover d-none">
+
+                            <!-- Camera placeholder -->
+                            <div id="camera-placeholder" class="position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center text-white bg-dark">
+                                <i class="bi bi-camera-video" style="font-size: 3rem;"></i>
+                                <p class="mt-2 mb-0">Clique em "Abrir Câmera" ou selecione um arquivo</p>
+                                <small class="text-muted">Use boa iluminação, rosto centralizado, sem óculos escuros</small>
+                            </div>
+
+                            <!-- Camera controls -->
+                            <div id="camera-controls" class="position-absolute bottom-0 start-0 end-0 p-3 bg-gradient d-none">
+                                <div class="d-flex gap-2 justify-content-center flex-wrap">
+                                    <button type="button" class="btn btn-warning" id="start-camera-btn">
+                                        <i class="bi bi-camera-fill me-1"></i>Abrir Câmera
+                                    </button>
+                                    <button type="button" class="btn btn-outline-light" id="capture-btn" disabled>
+                                        <i class="bi bi-camera me-1"></i>Capturar
+                                    </button>
+                                    <button type="button" class="btn btn-outline-light" id="switch-camera-btn">
+                                        <i class="bi bi-camera-reels me-1"></i>Trocar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- File input fallback -->
+                        <div class="mt-2">
+                            <input type="file" name="selfie" id="id_selfie" accept="image/*" capture="user" class="form-control d-none" required>
+                            <div class="form-text">
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="file-input-btn">
+                                    <i class="bi bi-upload me-1"></i>Selecionar arquivo
+                                </button>
+                                <span class="ms-2">ou</span>
+                            </div>
+                        </div>
+
+                        <!-- Quality Panel -->
+                        <div id="quality-panel" class="mt-3 p-3 bg-light rounded d-none" style="max-height: 200px; overflow-y: auto;">
+                            <h6 class="mb-2"><i class="bi bi-graph-up me-1"></i>Qualidade da Selfie</h6>
+                            <div class="quality-checks small"></div>
                         </div>
                     </div>
-                    
-                    <div class="col-md-6 d-flex flex-column justify-content-end">
+
+                    <div class="col-md-5 d-flex flex-column justify-content-end">
                         <div class="form-check mb-2">
                             <input type="checkbox" class="form-check-input" id="id_consent" name="consent" required>
                             <label class="form-check-label" for="id_consent">
-                                <strong>Consinto</strong> o tratamento da minha selfie para reconhecimento facial neste evento, 
+                                <strong>Consinto</strong> o tratamento da minha selfie para reconhecimento facial neste evento,
                                 conforme a <a href="{% url 'privacy_policy' %}" target="_blank">Política de Privacidade</a>.
                             </label>
                         </div>
@@ -92,9 +140,9 @@
                         </div>
                     </div>
                 </div>
-                
+
                 <div class="mt-3">
-                    <button type="submit" class="btn btn-warning btn-lg" id="search-btn">
+                    <button type="submit" class="btn btn-warning btn-lg w-100" id="search-btn" disabled>
                         <i class="bi bi-search me-2"></i>Buscar Minhas Fotos
                     </button>
                 </div>
@@ -130,59 +178,242 @@
 </div>
 
 <script>
-// Preview da selfie
-document.getElementById('id_selfie').addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            document.getElementById('preview-img').src = e.target.result;
-            document.getElementById('selfie-preview').classList.remove('d-none');
-        };
-        reader.readAsDataURL(file);
-    }
-});
+// ========================================================================
+// GhostWire Photo - Face Search Integration
+// ========================================================================
 
-// Submit via HTMX
-document.getElementById('face-search-form').addEventListener('submit', function(e) {
+let currentStream = null;
+let currentFacingMode = 'user'; // 'user' = front, 'environment' = back
+let hasCapturedImage = false;
+
+const elements = {
+    // Camera
+    video: document.getElementById('selfie-video'),
+    overlayCanvas: document.getElementById('selfie-overlay'),
+    previewImg: document.getElementById('preview-img'),
+    cameraPlaceholder: document.getElementById('camera-placeholder'),
+    cameraControls: document.getElementById('camera-controls'),
+    startCameraBtn: document.getElementById('start-camera-btn'),
+    captureBtn: document.getElementById('capture-btn'),
+    switchCameraBtn: document.getElementById('switch-camera-btn'),
+    fileInputBtn: document.getElementById('file-input-btn'),
+    fileInput: document.getElementById('id_selfie'),
+
+    // Quality
+    qualityPanel: document.getElementById('quality-panel'),
+
+    // Form
+    form: document.getElementById('face-search-form'),
+    searchBtn: document.getElementById('search-btn'),
+    retryBtn: document.getElementById('retry-selfie-btn'),
+    consentCheckbox: document.getElementById('id_consent'),
+
+    // Results
+    loading: document.getElementById('search-loading'),
+    errorDiv: document.getElementById('search-error'),
+    resultsDiv: document.getElementById('search-results'),
+    grid: document.getElementById('results-grid'),
+    count: document.getElementById('results-count'),
+
+    // Cards
+    searchFormCard: document.getElementById('search-form-card'),
+};
+
+// ========================================================================
+// Camera Handling
+// ========================================================================
+async function startCamera() {
+    try {
+        if (currentStream) {
+            currentStream.getTracks().forEach(t => t.stop());
+        }
+
+        currentStream = await navigator.mediaDevices.getUserMedia({
+            video: {
+                facingMode: currentFacingMode,
+                width: { ideal: 1280 },
+                height: { ideal: 720 },
+            },
+            audio: false,
+        });
+
+        elements.video.srcObject = currentStream;
+        await elements.video.play();
+
+        // Show video, hide placeholder
+        elements.video.classList.remove('d-none');
+        elements.overlayCanvas.classList.remove('d-none');
+        elements.cameraPlaceholder.classList.add('d-none');
+        elements.cameraControls.classList.remove('d-none');
+        elements.captureBtn.disabled = false;
+        elements.startCameraBtn.classList.add('d-none');
+
+        // Initialize face search quality analysis
+        if (window.GWFaceSearch) {
+            window.GWFaceSearch.init(elements.video, elements.overlayCanvas, elements.qualityPanel);
+        }
+
+    } catch (err) {
+        console.error('Camera error:', err);
+        showError('Não foi possível acessar a câmera. Use "Selecionar arquivo".');
+        elements.cameraPlaceholder.classList.remove('d-none');
+        elements.cameraControls.classList.add('d-none');
+    }
+}
+
+function stopCamera() {
+    if (currentStream) {
+        currentStream.getTracks().forEach(t => t.stop());
+        currentStream = null;
+    }
+    elements.video.classList.add('d-none');
+    elements.overlayCanvas.classList.add('d-none');
+    elements.cameraControls.classList.add('d-none');
+    elements.startCameraBtn.classList.remove('d-none');
+    elements.cameraPlaceholder.classList.remove('d-none');
+}
+
+async function switchCamera() {
+    currentFacingMode = currentFacingMode === 'user' ? 'environment' : 'user';
+    await startCamera();
+}
+
+function capturePhoto() {
+    if (!currentStream) return;
+
+    // Set canvas size to video size
+    elements.overlayCanvas.width = elements.video.videoWidth;
+    elements.overlayCanvas.height = elements.video.videoHeight;
+
+    // Draw current frame to preview image (via canvas)
+    const ctx = elements.overlayCanvas.getContext('2d');
+    ctx.drawImage(elements.video, 0, 0);
+
+    // Convert to blob and create file for form submission
+    elements.overlayCanvas.toBlob((blob) => {
+        if (!blob) return;
+
+        const file = new File([blob], 'selfie.jpg', { type: 'image/jpeg' });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        elements.fileInput.files = dt.files;
+
+        // Show preview image, hide video
+        elements.previewImg.src = URL.createObjectURL(blob);
+        elements.previewImg.classList.remove('d-none');
+        elements.video.classList.add('d-none');
+        elements.overlayCanvas.classList.add('d-none');
+        elements.cameraControls.classList.add('d-none');
+        elements.cameraPlaceholder.classList.add('d-none');
+
+        // Stop camera to save battery
+        stopCamera();
+
+        // Analyze static image
+        if (window.GWFaceSearch) {
+            window.GWFaceSearch.analyzeStaticImage(elements.previewImg, elements.qualityPanel);
+        }
+
+        hasCapturedImage = true;
+        updateSearchButtonState();
+
+    }, 'image/jpeg', 0.9);
+}
+
+function resetToCamera() {
+    // Clear file input
+    elements.fileInput.value = '';
+    elements.previewImg.classList.add('d-none');
+    elements.previewImg.src = '';
+    hasCapturedImage = false;
+
+    // Restart camera
+    startCamera();
+    updateSearchButtonState();
+}
+
+// ========================================================================
+// File Input Handling
+// ========================================================================
+function handleFileSelect(file) {
+    if (!file) return;
+
+    if (!file.type.startsWith('image/')) {
+        showError('Por favor, selecione uma imagem válida.');
+        return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = (e) => {
+        elements.previewImg.src = e.target.result;
+        elements.previewImg.classList.remove('d-none');
+        elements.video.classList.add('d-none');
+        elements.overlayCanvas.classList.add('d-none');
+        elements.cameraControls.classList.add('d-none');
+        elements.cameraPlaceholder.classList.add('d-none');
+        stopCamera();
+
+        // Analyze after image loads
+        elements.previewImg.onload = () => {
+            if (window.GWFaceSearch) {
+                window.GWFaceSearch.analyzeStaticImage(elements.previewImg, elements.qualityPanel);
+            }
+        };
+
+        hasCapturedImage = true;
+        updateSearchButtonState();
+    };
+    reader.readAsDataURL(file);
+}
+
+function updateSearchButtonState() {
+    const hasConsent = elements.consentCheckbox.checked;
+    const hasImage = hasCapturedImage || elements.fileInput.files.length > 0;
+    elements.searchBtn.disabled = !(hasConsent && hasImage);
+}
+
+// ========================================================================
+// Search Form Submission
+// ========================================================================
+async function handleSearch(e) {
     e.preventDefault();
-    
-    const form = this;
-    const formData = new FormData(form);
-    const btn = document.getElementById('search-btn');
-    const loading = document.getElementById('search-loading');
-    const errorDiv = document.getElementById('search-error');
-    const resultsDiv = document.getElementById('search-results');
-    const grid = document.getElementById('results-grid');
-    const count = document.getElementById('results-count');
-    
+
+    if (elements.searchBtn.disabled) return;
+
+    const formData = new FormData(elements.form);
+
     // UI states
-    btn.disabled = true;
-    loading.classList.remove('d-none');
-    errorDiv.classList.add('d-none');
-    resultsDiv.classList.add('d-none');
-    grid.innerHTML = '';
-    
-    // HTMX request
-    fetch("{% url 'recognition:face_search' event.pk %}", {
-        method: 'POST',
-        body: formData,
-        headers: {
-            'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
-            'X-Requested-With': 'XMLHttpRequest',
-        },
-    })
-    .then(response => response.json())
-    .then(data => {
-        loading.classList.add('d-none');
-        btn.disabled = false;
-        
+    elements.searchBtn.disabled = true;
+    elements.searchBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status"></span>Buscando...';
+    elements.loading.classList.remove('d-none');
+    elements.errorDiv.classList.add('d-none');
+    elements.resultsDiv.classList.add('d-none');
+    elements.grid.innerHTML = '';
+    elements.retryBtn.classList.add('d-none');
+
+    try {
+        const response = await fetch("{% url 'recognition:face_search' event.pk %}", {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': formData.get('csrfmiddlewaretoken'),
+                'X-Requested-With': 'XMLHttpRequest',
+            },
+        });
+
+        const data = await response.json();
+
+        elements.loading.classList.add('d-none');
+        elements.searchBtn.disabled = false;
+        elements.searchBtn.innerHTML = '<i class="bi bi-search me-2"></i>Buscar Minhas Fotos';
+
         if (data.success) {
-            count.textContent = `${data.matches.length} foto${data.matches.length !== 1 ? 's' : ''}`;
-            resultsDiv.classList.remove('d-none');
-            
+            elements.count.textContent = `${data.matches.length} foto${data.matches.length !== 1 ? 's' : ''}`;
+            elements.resultsDiv.classList.remove('d-none');
+            elements.retryBtn.classList.remove('d-none'); // Show retry button
+
             if (data.matches.length === 0) {
-                grid.innerHTML = `
+                elements.grid.innerHTML = `
                     <div class="col-12 text-center py-4">
                         <i class="bi bi-search text-muted" style="font-size: 3rem;"></i>
                         <h5 class="mt-3">Nenhuma foto encontrada</h5>
@@ -193,6 +424,7 @@ document.getElementById('face-search-form').addEventListener('submit', function(
                 data.matches.forEach(match => {
                     const card = document.createElement('div');
                     card.className = 'photo-card';
+                    card.setAttribute('data-photo-id', match.photo_id);
                     card.innerHTML = `
                         <img src="${match.preview_url}" alt="Foto ${match.photo_id}" loading="lazy">
                         <div class="photo-card-body">
@@ -209,20 +441,20 @@ document.getElementById('face-search-form').addEventListener('submit', function(
                             </div>
                         </div>
                     `;
-                    grid.appendChild(card);
+                    elements.grid.appendChild(card);
                 });
 
                 // Re-init lightbox for new cards
                 if (window.GWLightbox) {
                     setTimeout(() => {
-                        const newCards = grid.querySelectorAll('.photo-card');
+                        const newCards = elements.grid.querySelectorAll('.photo-card');
                         newCards.forEach(card => {
                             const img = card.querySelector('img');
                             if (!img) return;
                             card.style.cursor = 'zoom-in';
                             card.addEventListener('click', (e) => {
                                 e.preventDefault();
-                                const photos = Array.from(grid.querySelectorAll('.photo-card img')).map((el, i) => ({
+                                const photos = Array.from(elements.grid.querySelectorAll('.photo-card img')).map((el, i) => ({
                                     src: el.src,
                                     alt: el.alt || `Foto ${i + 1}`,
                                     caption: el.closest('.photo-card')?.querySelector('.badge')?.textContent || ''
@@ -237,63 +469,57 @@ document.getElementById('face-search-form').addEventListener('submit', function(
                 }
             }
         } else {
-            errorDiv.textContent = data.error || 'Erro ao buscar fotos. Tente novamente.';
-            errorDiv.classList.remove('d-none');
+            showError(data.error || 'Erro ao buscar fotos. Tente novamente.');
         }
-    })
-    .catch(err => {
-        loading.classList.add('d-none');
-        btn.disabled = false;
-        errorDiv.textContent = 'Erro de conexão. Verifique sua internet e tente novamente.';
-        errorDiv.classList.remove('d-none');
+    } catch (err) {
+        elements.loading.classList.add('d-none');
+        elements.searchBtn.disabled = false;
+        elements.searchBtn.innerHTML = '<i class="bi bi-search me-2"></i>Buscar Minhas Fotos';
+        showError('Erro de conexão. Verifique sua internet e tente novamente.');
         console.error(err);
-    });
-});
+    }
+}
 
-// Add to cart (simples - depois integra com orders)
+function showError(message) {
+    elements.errorDiv.textContent = message;
+    elements.errorDiv.classList.remove('d-none');
+}
+
+// ========================================================================
+// Add to Cart
+// ========================================================================
 document.addEventListener('click', function(e) {
     if (e.target.closest('.add-to-cart')) {
         const btn = e.target.closest('.add-to-cart');
         const photoId = btn.dataset.photoId;
-        const price = btn.dataset.price;
 
-        // Por enquanto, redireciona para carrinho
-        window.location.href = `{% url 'orders:add_to_cart' photo_pk=0 %}`.replace('/0/', `/${photoId}/`);
+        // Show feedback
+        const originalText = btn.innerHTML;
+        btn.innerHTML = '<i class="bi bi-check me-1"></i>Adicionado!';
+        btn.classList.remove('btn-outline-warning');
+        btn.classList.add('btn-success');
+        btn.disabled = true;
+
+        // Redirect to cart
+        setTimeout(() => {
+            window.location.href = `{% url 'orders:add_to_cart' photo_pk=0 %}`.replace('/0/', `/${photoId}/`);
+        }, 800);
     }
 });
 
-// Prevenção de screenshot/right-click em imagens
-document.addEventListener('contextmenu', function(e) {
-    // Bloqueia botão direito em imagens
-    if (e.target.tagName === 'IMG') {
-        e.preventDefault();
-        return false;
-    }
-});
+// ========================================================================
+// Event Listeners
+// ========================================================================
+elements.startCameraBtn.addEventListener('click', startCamera);
+elements.captureBtn.addEventListener('click', capturePhoto);
+elements.switchCameraBtn.addEventListener('click', switchCamera);
+elements.fileInputBtn.addEventListener('click', () => elements.fileInput.click());
+elements.fileInput.addEventListener('change', (e) => handleFileSelect(e.target.files[0]));
+elements.retryBtn.addEventListener('click', resetToCamera);
+elements.consentCheckbox.addEventListener('change', updateSearchButtonState);
+elements.form.addEventListener('submit', handleSearch);
 
-// Bloqueia teclas comuns de screenshot (PrintScreen, etc) - apenas aviso
-document.addEventListener('keydown', function(e) {
-    // PrintScreen key (não pode ser bloqueado totalmente, mas podemos detectar)
-    if (e.key === 'PrintScreen' || (e.ctrlKey && e.shiftKey && e.key === 'S')) {
-        // Não bloqueamos, apenas logamos para auditoria se necessário
-        console.warn('Tentativa de captura de tela detectada');
-    }
-});
-
-// Desabilita drag de imagens (previne arrastar para nova aba)
-document.addEventListener('dragstart', function(e) {
-    if (e.target.tagName === 'IMG') {
-        e.preventDefault();
-        return false;
-    }
-});
-
-// Desabilita seleção de texto em imagens
-document.addEventListener('selectstart', function(e) {
-    if (e.target.tagName === 'IMG') {
-        e.preventDefault();
-        return false;
-    }
-});
+// Cleanup on page unload
+window.addEventListener('beforeunload', stopCamera);
 </script>
 {% endblock %}
