@@ -104,7 +104,7 @@ class Motorcycle(models.Model):
 
     def get_daily_projection(self):
         """Projeção diária"""
-        daily_km = self.estimated_monthly_km / 30
+        daily_km = Decimal(self.estimated_monthly_km) / Decimal(30)
         revenue = daily_km * self.min_tariff_per_km
         costs = daily_km * self.cost_per_km
         profit = revenue - costs

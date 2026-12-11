@@ -132,7 +132,8 @@ class EventListView(SiteAdminRequiredMixin, ListView):
         user = self.request.user
         qs = Event.objects.select_related('photographer', 'cover_image').annotate(
             photos_count=Count('photos'),
-            orders_count=Count('orders')
+            orders_count=Count('orders'),
+            total_revenue=Sum('orders__total_amount', filter=Q(orders__status='completed'))
         )
 
         if not (user.is_superuser or getattr(user, 'is_admin', False)):
@@ -167,7 +168,7 @@ class EventCreateView(SiteAdminRequiredMixin, CreateView):
     model = Event
     template_name = 'admin_panel/events/form.html'
     fields = ['title', 'description', 'event_date', 'is_published', 'facial_recognition_enabled',
-              'cover_image', 'price_per_photo', 'allow_download']
+              'cover_image']
     success_url = reverse_lazy('admin_panel:event_list')
 
     def form_valid(self, form):
@@ -180,7 +181,7 @@ class EventUpdateView(SiteAdminRequiredMixin, UpdateView):
     model = Event
     template_name = 'admin_panel/events/form.html'
     fields = ['title', 'description', 'event_date', 'is_published', 'facial_recognition_enabled',
-              'cover_image', 'price_per_photo', 'allow_download']
+              'cover_image']
     success_url = reverse_lazy('admin_panel:event_list')
 
     def get_queryset(self):
@@ -252,7 +253,7 @@ class PhotoListView(SiteAdminRequiredMixin, ListView):
 
     def get_queryset(self):
         user = self.request.user
-        qs = Photo.objects.select_related('event', 'gallery').order_by('-uploaded_at')
+        qs = Photo.objects.select_related('event', 'gallery').order_by('-created_at')
 
         if not (user.is_superuser or getattr(user, 'is_admin', False)):
             qs = qs.filter(event__photographer=user)

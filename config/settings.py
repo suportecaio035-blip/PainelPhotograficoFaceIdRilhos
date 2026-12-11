@@ -217,6 +217,10 @@ SOCIALACCOUNT_ADAPTER = "apps.accounts.adapters.SocialAccountAdapter"
 # Social Account settings (Google OAuth)
 SOCIALACCOUNT_PROVIDERS = {
     "google": {
+        "APP": {
+            "client_id": env('GOOGLE_OAUTH_CLIENT_ID'),
+            "secret": env('GOOGLE_OAUTH_CLIENT_SECRET'),
+        },
         "SCOPE": ["profile", "email"],
         "AUTH_PARAMS": {"access_type": "online", "prompt": "select_account"},
         "OAUTH_PKCE_ENABLED": True,
@@ -333,21 +337,39 @@ PERMISSIONS_POLICY = {
 }
 
 # ==============================================================================
-# CACHE (for rate limiting) - Using Redis for shared cache
+# CACHE (for rate limiting) - Using Redis for shared cache, fallback to local
 # ==============================================================================
 redis_url = env('REDIS_URL', default='redis://localhost:6379/0')
-CACHES = {
-    'default': {
-        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': f'{redis_url}/2',
-    },
-    'ratelimit': {
-        'BACKEND': 'django.core.cache.backends.redis.RedisCache',
-        'LOCATION': f'{redis_url}/3',
+
+# Try Redis, fallback to local memory cache if not available
+try:
+    import redis
+    redis_client = redis.from_url(redis_url)
+    redis_client.ping()
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': f'{redis_url}/2',
+        },
+        'ratelimit': {
+            'BACKEND': 'django.core.cache.backends.redis.RedisCache',
+            'LOCATION': f'{redis_url}/3',
+        }
     }
-}
-RATELIMIT_USE_CACHE = 'ratelimit'
-RATELIMIT_HEADER = 'simple'
+    RATELIMIT_USE_CACHE = 'ratelimit'
+    RATELIMIT_HEADER = 'simple'
+except (redis.ConnectionError, redis.TimeoutError, ImportError):
+    # Fallback to local memory cache for development/testing without Redis
+    CACHES = {
+        'default': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        },
+        'ratelimit': {
+            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+        }
+    }
+    RATELIMIT_USE_CACHE = 'ratelimit'
+    RATELIMIT_HEADER = 'simple'
 
 CSRF_TRUSTED_ORIGINS = env('CSRF_TRUSTED_ORIGINS')
 

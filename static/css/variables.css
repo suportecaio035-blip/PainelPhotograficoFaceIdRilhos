@@ -119,8 +119,11 @@
 /* Dark mode (default) - explicit class for JS toggle */
 [data-theme="dark"] {
     --gw-bg: #0d1110;
+    --gw-bg-rgb: 13, 17, 16;
     --gw-bg-darker: #070908;
+    --gw-bg-darker-rgb: 7, 9, 8;
     --gw-bg-card: #141a18;
+    --gw-bg-card-rgb: 20, 26, 24;
     --gw-border: #1f2a25;
     --gw-border-light: #2a3a33;
     --gw-text: #e8ebe9;

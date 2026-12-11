@@ -1,5 +1,6 @@
 {% extends "admin_panel/base.html" %}
 {% load static %}
+{% load math_filters %}
 
 {% block title %}Eventos - {{ SITE_NAME }}{% endblock %}
 
@@ -85,7 +86,7 @@
                                 <td>{{ event.photos_count }}</td>
                                 <td>{{ event.orders_count }}</td>
                                 <td class="fw-semibold text-success">
-                                    R$ {% widthratio event.orders_count 1 1|mul:event.price_per_photo|floatformat:2 %}
+                                    R$ {{ event.total_revenue|floatformat:2|default:"0.00" }}
                                 </td>
                                 <td>
                                     <div class="btn-group btn-group-sm">

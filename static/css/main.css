@@ -880,6 +880,24 @@ section {
     outline-offset: 2px;
 }
 
+/* Remove caret/text cursor on buttons and non-input interactive elements */
+button, .btn, .nav-link, .dropdown-toggle, .theme-toggle, .magnetic, .magnetic * {
+    user-select: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    caret-color: transparent;
+}
+
+/* Ensure inputs still show caret */
+input, textarea, [contenteditable="true"] {
+    user-select: text;
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    caret-color: auto;
+}
+
 /* Hover micro-animation: step on hover, press on click */
 .btn:hover { transform: translateY(-1px); }
 .btn:active { transform: translateY(0); }
@@ -1212,7 +1230,6 @@ section {
     top: 0;
     z-index: var(--gw-z-fixed);
     backdrop-filter: blur(8px);
-    background-color: rgba(var(--gw-bg-darker-rgb), 0.95);
     min-height: 56px;
     padding-top: 0;
     padding-bottom: 0;

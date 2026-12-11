@@ -153,7 +153,7 @@ class EarningsDashboardView(LoginRequiredMixin, TemplateView):
             'recent_rides': recent_rides,
             'recent_quotes': recent_quotes,
             'target_per_km': motorcycle.min_tariff_per_km,
-            'target_per_hour': (motorcycle.min_tariff_per_km * Decimal(motorcycle.estimated_monthly_km / motorcycle.hours_online_per_day / motorcycle.work_days_per_week / 4)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP),
+            'target_per_hour': (motorcycle.min_tariff_per_km * (Decimal(motorcycle.estimated_monthly_km) / (Decimal(motorcycle.hours_online_per_day) * Decimal(motorcycle.work_days_per_week) * Decimal(4)))).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP),
         })
         return context
 

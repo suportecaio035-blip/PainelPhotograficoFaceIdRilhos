@@ -343,29 +343,6 @@
         });
     }
 
-    // --- Nav & Dropdown ---
-    function initNav() {
-        const toggler = document.querySelector('.navbar-toggler');
-        const collapse = document.querySelector('.navbar-collapse');
-
-        if (toggler && collapse) {
-            toggler.addEventListener('click', () => {
-                const expanded = toggler.getAttribute('aria-expanded') === 'true';
-                toggler.setAttribute('aria-expanded', !expanded);
-            });
-        }
-
-        // Dropdown keyboard navigation
-        document.querySelectorAll('.dropdown-toggle').forEach(toggle => {
-            toggle.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    toggle.click();
-                }
-            });
-        });
-    }
-
     // --- Focus Ring ---
     function initFocusRing() {
         document.addEventListener('keydown', (e) => {
@@ -1241,6 +1218,7 @@
         initScrollProgress();
         initNavbarScroll();
         initViewTransitions();
+        // initNav() removed - conflicts with Bootstrap native + initMobileMenu()
 
         // Phase 3
         initPasswordStrength();

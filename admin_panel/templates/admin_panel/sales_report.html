@@ -1,0 +1,187 @@
+{% extends "admin_panel/base.html" %}
+{% load static %}
+{% load math_filters %}
+
+{% block title %}Relatório de Vendas - {{ SITE_NAME }}{% endblock %}
+
+{% block page_title %}Relatório de Vendas{% endblock %}
+
+{% block content %}
+<div data-enter>
+    <!-- Header -->
+    <div class="admin-page-header">
+        <h1><i class="bi bi-graph-up-arrow me-2"></i>Relatório de Vendas</h1>
+    </div>
+
+    <!-- Period Filter -->
+    <form class="filter-form row g-3 mb-4" method="get">
+        <div class="col-md-3">
+            <label for="id_period" class="form-label visually-hidden">Período</label>
+            <select name="period" id="id_period" class="form-select" onchange="this.form.submit()">
+                {% for value, label in periods %}
+                    <option value="{{ value }}" {% if value == period %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </form>
+
+    <!-- Stats Cards -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card h-100 d-flex flex-column">
+                <div class="stat-icon bg-success d-flex align-items-center justify-content-center">
+                    <i class="bi bi-cash-coin" style="font-size: 1.5rem;"></i>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <h3 class="fw-bold text-success counter mb-0" data-count="{{ total_revenue|floatformat:2|multiply:100 }}" data-duration="1500">R$ {{ total_revenue|floatformat:2 }}</h3>
+                    <p class="text-muted mb-0 mt-auto">Receita Total</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card h-100 d-flex flex-column">
+                <div class="stat-icon bg-primary d-flex align-items-center justify-content-center">
+                    <i class="bi bi-bag-check" style="font-size: 1.5rem;"></i>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <h3 class="fw-bold text-primary counter mb-0" data-count="{{ total_orders }}" data-duration="1500">{{ total_orders }}</h3>
+                    <p class="text-muted mb-0 mt-auto">Pedidos Concluídos</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card h-100 d-flex flex-column">
+                <div class="stat-icon bg-info d-flex align-items-center justify-content-center">
+                    <i class="bi bi-images" style="font-size: 1.5rem;"></i>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <h3 class="fw-bold text-info counter mb-0" data-count="{{ total_photos_sold }}" data-duration="1500">{{ total_photos_sold }}</h3>
+                    <p class="text-muted mb-0 mt-auto">Fotos Vendidas</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card h-100 d-flex flex-column">
+                <div class="stat-icon bg-warning d-flex align-items-center justify-content-center">
+                    <i class="bi bi-tag" style="font-size: 1.5rem;"></i>
+                </div>
+                <div class="d-flex flex-column gap-2">
+                    <h3 class="fw-bold text-warning counter mb-0" data-count="{{ avg_ticket|floatformat:2|multiply:100 }}" data-duration="1500">R$ {{ avg_ticket|floatformat:2 }}</h3>
+                    <p class="text-muted mb-0 mt-auto">Ticket Médio</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Chart -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h5 class="mb-0">Vendas por Dia</h5>
+        </div>
+        <div class="card-body">
+            <div class="chart-container" style="height: 300px;">
+                <canvas id="salesChart" aria-label="Gráfico de vendas por dia"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Events -->
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Top Eventos por Receita</h5>
+        </div>
+        <div class="card-body p-0">
+            {% if top_events %}
+                <div class="table-responsive">
+                    <table class="admin-table mb-0">
+                        <thead>
+                            <tr>
+                                <th>Evento</th>
+                                <th>Fotógrafo</th>
+                                <th>Pedidos</th>
+                                <th>Receita</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for event in top_events %}
+                            <tr>
+                                <td>
+                                    <div class="fw-semibold">{{ event.title }}</div>
+                                    <small class="text-muted">{{ event.event_date|date:"d/m/Y" }}</small>
+                                </td>
+                                <td>{{ event.photographer.get_short_name|default:event.photographer.email }}</td>
+                                <td class="fw-semibold">{{ event.orders_count }}</td>
+                                <td class="fw-semibold text-success">R$ {{ event.revenue|floatformat:2 }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="admin-empty">
+                    <i class="bi bi-graph-up"></i>
+                    <h5 class="mt-3">Nenhuma venda no período</h5>
+                    <p class="text-muted">As vendas aparecerão aqui quando houver pedidos concluídos.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Sales Chart
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('salesChart');
+    if (ctx) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: {{ chart_labels|safe }},
+                datasets: [{
+                    label: 'Receita (R$)',
+                    data: {{ chart_data|safe }},
+                    borderColor: 'var(--gw-accent-amber)',
+                    backgroundColor: 'rgba(var(--gw-accent-amber-rgb), 0.1)',
+                    fill: true,
+                    tension: 0.3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'var(--gw-bg-card)',
+                        titleColor: 'var(--gw-text)',
+                        bodyColor: 'var(--gw-text-muted)',
+                        borderColor: 'var(--gw-border)',
+                        borderWidth: 1,
+                        padding: 12,
+                        callbacks: {
+                            label: function(context) {
+                                return 'R$ ' + context.parsed.y.toLocaleString('pt-BR', {minimumFractionDigits: 2});
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: { grid: { display: false }, ticks: { color: 'var(--gw-text-muted)' } },
+                    y: {
+                        grid: { color: 'var(--gw-border)' },
+                        ticks: {
+                            color: 'var(--gw-text-muted)',
+                            callback: function(value) { return 'R$ ' + value.toLocaleString('pt-BR'); }
+                        }
+                    }
+                }
+            }
+        });
+    }
+});
+</script>
+{% endblock %}

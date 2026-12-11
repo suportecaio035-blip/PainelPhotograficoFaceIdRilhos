@@ -183,7 +183,7 @@
                 <div class="cost-breakdown">
                     {% for key, cost in cost_breakdown.items %}
                         <div class="cost-breakdown-item">
-                            <div class="cost-color" style="background: {% cycle var(--green-500) var(--blue-500) var(--amber-500) var(--red-500) var(--purple-500) var(--pink-500) %};"></div>
+                            <div class="cost-color" style="background: var(--cost-color-{{ forloop.counter }});"></div>
                             <div class="cost-info">
                                 <div class="cost-label">{{ cost.label }}</div>
                                 <div class="cost-value">R$ {{ cost.value|floatformat:2 }}/mês • R$ {{ cost.per_km|floatformat:2 }}/km</div>

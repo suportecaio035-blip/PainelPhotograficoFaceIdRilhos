@@ -22,6 +22,24 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 
     {% block extra_head %}{% endblock %}
+    <style>
+        :root {
+            --cost-color-1: var(--green-500);
+            --cost-color-2: var(--blue-500);
+            --cost-color-3: var(--amber-500);
+            --cost-color-4: var(--red-500);
+            --cost-color-5: var(--purple-500);
+            --cost-color-6: var(--pink-500);
+        }
+        [data-theme="dark"] {
+            --cost-color-1: var(--green-400);
+            --cost-color-2: var(--blue-400);
+            --cost-color-3: var(--amber-400);
+            --cost-color-4: var(--red-400);
+            --cost-color-5: var(--purple-400);
+            --cost-color-6: var(--pink-400);
+        }
+    </style>
 </head>
 <body>
     <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
@@ -51,7 +69,7 @@
                 {% if user.is_authenticated %}
                     <div class="navbar-user">
                         <span class="navbar-user-name">{{ user.name|default:user.email }}</span>
-                        <a href="{% url 'accounts:logout' %}" class="btn btn-ghost btn-sm dropdown-item-danger">Sair</a>
+                        <a href="{% url 'account_logout' %}" class="btn btn-ghost btn-sm dropdown-item-danger">Sair</a>
                     </div>
                 {% endif %}
             </div>
