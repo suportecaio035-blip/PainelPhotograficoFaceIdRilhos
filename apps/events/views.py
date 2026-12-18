@@ -7,7 +7,7 @@ from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
 from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import CreateView, DeleteView, DetailView, ListView, UpdateView
 from django.utils.translation import gettext_lazy as _
 from django.utils.decorators import method_decorator
@@ -222,7 +222,11 @@ class EventUnpublishView(LoginRequiredMixin, PhotographerOwnershipMixin, DetailV
 # View pública para participantes (busca facial)
 @ratelimit(key='ip', rate='20/m', method='GET', block=True)
 def event_public_view(request, pk):
-    """Página pública do evento para busca facial ou galeria."""
+    """Página pública do evento para busca facial ou galeria.
+
+    Requer autenticação para eventos com reconhecimento facial ativo.
+    Para modo galeria (facial desativado), mostra apenas galerias públicas.
+    """
     event = get_object_or_404(
         Event,
         pk=pk,
@@ -232,6 +236,13 @@ def event_public_view(request, pk):
 
     # Verifica se reconhecimento facial está ativo
     if event.facial_recognition_enabled:
+        # Requer autenticação para busca facial (protege dados biométricos)
+        if not request.user.is_authenticated:
+            from django.contrib.auth.views import redirect_to_login
+            return redirect_to_login(
+                request.get_full_path(),
+                reverse('account_login')
+            )
         # Template com busca facial
         template = 'events/event_public.html'
         context = {
@@ -240,8 +251,8 @@ def event_public_view(request, pk):
         }
     else:
         # Template com galeria de fotos (sem busca facial)
+        # Só mostra galerias marcadas como públicas
         template = 'events/event_public_gallery.html'
-        # Pre-filtrar fotos para evitar sintaxe complexa no template
         galleries = event.galleries.filter(is_public=True).order_by('order')
         gallery_data = []
         for gallery in galleries:
@@ -251,8 +262,11 @@ def event_public_view(request, pk):
                     'gallery': gallery,
                     'photos': photos,
                 })
-        # Fotos sem galeria
+        # Fotos sem galeria - só mostra se não há galerias ou se usuário autenticado
         unassigned_photos = event.photos.filter(processing_status='completed', gallery__isnull=True)
+        if not request.user.is_authenticated and galleries.exists():
+            # Se tem galerias públicas, não mostra fotos sem galeria para anônimos
+            unassigned_photos = unassigned_photos.none()
 
         context = {
             'event': event,

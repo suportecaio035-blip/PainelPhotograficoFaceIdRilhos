@@ -97,7 +97,7 @@ class BaseFaceProvider(ABC):
     @property
     @abstractmethod
     def provider_name(self) -> str:
-        """Nome do provedor (ex: 'aws_rekognition')."""
+        """Nome do provedor (ex: 'rilios_local')."""
         pass
 
 

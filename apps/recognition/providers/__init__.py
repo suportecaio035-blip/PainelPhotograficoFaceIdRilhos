@@ -1,29 +1,18 @@
 """
-GhostWire Photo - Recognition Providers Package
-================================================
+Recognition Providers Package
+=============================
 Factory para obter provedor facial configurado.
-Suporta AWS Rekognition e Rilios Local Engine.
+Usa apenas provedor local (rilhos_local).
 """
 from django.conf import settings
 
 from .base import BaseFaceProvider, FaceProviderError
-from .aws_rekognition import AWSRekognitionProvider
 from .local_engine import LocalEngineProvider, LocalEngineConfig
 
 
 def get_face_provider() -> BaseFaceProvider:
-    """
-    Retorna instância do provedor facial configurado.
-    Suporta 'aws_rekognition' e 'rilios_local'.
-    """
-    provider_type = getattr(settings, 'FACE_PROVIDER', 'aws_rekognition')
-
-    if provider_type == 'aws_rekognition':
-        return AWSRekognitionProvider()
-    elif provider_type == 'rilios_local':
-        return LocalEngineProvider()
-    else:
-        raise FaceProviderError(f'Provedor facial não suportado: {provider_type}')
+    """Retorna instância do provedor facial local."""
+    return LocalEngineProvider()
 
 
 def get_local_engine_config() -> LocalEngineConfig:
@@ -44,7 +33,6 @@ __all__ = [
     'BaseFaceProvider',
     'FaceProviderError',
     'get_face_provider',
-    'AWSRekognitionProvider',
     'LocalEngineProvider',
     'LocalEngineConfig',
     'get_local_engine_config',

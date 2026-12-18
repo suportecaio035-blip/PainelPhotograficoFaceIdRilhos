@@ -29,12 +29,6 @@ env = environ.Env(
     AWS_QUERYSTRING_AUTH=(bool, True),
     AWS_QUERYSTRING_EXPIRE=(int, 3600),
     
-    # Rekognition
-    AWS_REKOGNITION_REGION=(str, 'us-east-1'),
-    AWS_REKOGNITION_COLLECTION_PREFIX=(str, 'ghostwire-event-'),
-    FACE_SIMILARITY_THRESHOLD=(int, 90),
-    FACE_MAX_FACES=(int, 50),
-    
     # Mercado Pago
     MERCADO_PAGO_ACCESS_TOKEN=(str, ''),
     MERCADO_PAGO_PUBLIC_KEY=(str, ''),
@@ -359,17 +353,34 @@ try:
     RATELIMIT_USE_CACHE = 'ratelimit'
     RATELIMIT_HEADER = 'simple'
 except (redis.ConnectionError, redis.TimeoutError, ImportError):
-    # Fallback to local memory cache for development/testing without Redis
-    CACHES = {
-        'default': {
-            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
-        },
-        'ratelimit': {
-            'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+    # Fallback to fakeredis for development/testing without Redis
+    # LocMemCache não funciona com django_ratelimit (E003)
+    try:
+        import fakeredis
+        CACHES = {
+            'default': {
+                'BACKEND': 'apps.core.cache.fakeredis_backend.FakeRedisCache',
+                'LOCATION': 'redis://localhost:6379/2',
+            },
+            'ratelimit': {
+                'BACKEND': 'apps.core.cache.fakeredis_backend.FakeRedisCache',
+                'LOCATION': 'redis://localhost:6379/3',
+            }
         }
-    }
-    RATELIMIT_USE_CACHE = 'ratelimit'
-    RATELIMIT_HEADER = 'simple'
+        RATELIMIT_USE_CACHE = 'ratelimit'
+        RATELIMIT_HEADER = 'simple'
+    except ImportError:
+        # Last resort: locmem (will cause django_ratelimit E003 warning)
+        CACHES = {
+            'default': {
+                'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            },
+            'ratelimit': {
+                'BACKEND': 'django.core.cache.backends.locmem.LocMemCache',
+            }
+        }
+        RATELIMIT_USE_CACHE = 'ratelimit'
+        RATELIMIT_HEADER = 'simple'
 
 CSRF_TRUSTED_ORIGINS = env('CSRF_TRUSTED_ORIGINS')
 
@@ -431,12 +442,6 @@ RATELIMIT_VIEW = 'config.views.ratelimited'
 # ==============================================================================
 # GHOSTWIRE CUSTOM SETTINGS
 # ==============================================================================
-# Rekognition
-AWS_REKOGNITION_REGION = env('AWS_REKOGNITION_REGION')
-AWS_REKOGNITION_COLLECTION_PREFIX = env('AWS_REKOGNITION_COLLECTION_PREFIX')
-FACE_SIMILARITY_THRESHOLD = env('FACE_SIMILARITY_THRESHOLD')
-FACE_MAX_FACES = env('FACE_MAX_FACES')
-
 # Mercado Pago
 MERCADO_PAGO_ACCESS_TOKEN = env('MERCADO_PAGO_ACCESS_TOKEN')
 MERCADO_PAGO_PUBLIC_KEY = env('MERCADO_PAGO_PUBLIC_KEY')
@@ -472,8 +477,8 @@ RILIOS_QUALITY_THRESHOLD = env.float('RILIOS_QUALITY_THRESHOLD', default=0.5)
 # Recognition parameters
 RILIOS_SIMILARITY_THRESHOLD = env.float('RILIOS_SIMILARITY_THRESHOLD', default=0.4)
 
-# Face provider selection: 'aws_rekognition' or 'rilios_local'
-FACE_PROVIDER = env('FACE_PROVIDER', default='aws_rekognition')
+# Face provider selection: 'rilios_local' (only local provider supported)
+FACE_PROVIDER = env('FACE_PROVIDER', default='rilios_local')
 
 # ==============================================================================
 # LOGGING

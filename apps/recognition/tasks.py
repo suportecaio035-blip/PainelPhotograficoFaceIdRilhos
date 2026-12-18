@@ -1,7 +1,7 @@
 """
 GhostWire Photo - Recognition Celery Tasks
 ==========================================
-Tarefas assíncronas para reconhecimento facial (AWS Rekognition + Rilios Local).
+Tarefas assíncronas para reconhecimento facial local (Rilios Face Engine).
 """
 import logging
 from celery import shared_task
@@ -12,14 +12,14 @@ logger = logging.getLogger(__name__)
 
 
 # ==============================================================================
-# AWS Rekognition Tasks (Existing)
+# Rilios Local Engine Tasks
 # ==============================================================================
 
 @shared_task(bind=True, max_retries=3, default_retry_delay=60)
 def process_photo_faces(self, photo_id: int):
-    """Processa faces de uma foto (indexação no Rekognition)."""
+    """Processa faces de uma foto usando engine local Rilios."""
     from apps.photos.models import Photo
-    from apps.recognition.services import FaceIndexingService
+    from apps.recognition.core.services import LocalFaceIndexingService
 
     try:
         photo = Photo.objects.select_related('event').get(pk=photo_id)
@@ -29,65 +29,6 @@ def process_photo_faces(self, photo_id: int):
 
     if photo.face_references.exists():
         logger.info(f'Photo {photo_id} já tem faces indexadas')
-        return
-
-    service = FaceIndexingService(photo.event)
-
-    if not service.ensure_collection():
-        logger.error(f'Falha ao criar/verificar collection para evento {photo.event_id}')
-        photo.mark_failed('Falha ao acessar serviço de reconhecimento facial')
-        return
-
-    count, face_ids = service.index_photo_faces(photo)
-
-    if count == 0 and photo.processing_status == Photo.ProcessingStatus.FAILED:
-        try:
-            raise self.retry(exc=Exception(photo.processing_error))
-        except self.MaxRetriesExceededError:
-            logger.error(f'Max retries exceeded para indexação facial da foto {photo_id}')
-
-
-@shared_task
-def process_event_faces(event_id: int):
-    """Processa faces de todas as fotos de um evento (AWS)."""
-    from apps.events.models import Event
-    from apps.recognition.services import FaceIndexingService
-
-    try:
-        event = Event.objects.get(pk=event_id)
-    except Event.DoesNotExist:
-        logger.warning(f'Event {event_id} não encontrado para processamento facial')
-        return
-
-    service = FaceIndexingService(event)
-
-    if not service.ensure_collection():
-        logger.error(f'Falha ao criar collection para evento {event_id}')
-        event.complete_processing(success=False, error='Falha ao acessar serviço facial')
-        return
-
-    processed, total_faces = service.index_event_photos()
-    logger.info(f'Evento {event_id}: {processed} fotos processadas, {total_faces} faces indexadas')
-
-
-# ==============================================================================
-# Rilios Local Engine Tasks (New)
-# ==============================================================================
-
-@shared_task(bind=True, max_retries=3, default_retry_delay=60)
-def process_photo_faces_local(self, photo_id: int):
-    """Processa faces de uma foto usando engine local Rilios."""
-    from apps.photos.models import Photo
-    from apps.recognition.core.services import LocalFaceIndexingService
-
-    try:
-        photo = Photo.objects.select_related('event').get(pk=photo_id)
-    except Photo.DoesNotExist:
-        logger.warning(f'Photo {photo_id} não encontrada para processamento facial local')
-        return
-
-    if photo.face_references.exists():
-        logger.info(f'Photo {photo_id} já tem faces indexadas localmente')
         return
 
     service = LocalFaceIndexingService(photo.event)
@@ -104,11 +45,11 @@ def process_photo_faces_local(self, photo_id: int):
         try:
             raise self.retry(exc=Exception(result.error or 'Erro desconhecido'))
         except self.MaxRetriesExceededError:
-            logger.error(f'Max retries exceeded para indexação local da foto {photo_id}')
+            logger.error(f'Max retries exceeded para indexação facial da foto {photo_id}')
 
 
 @shared_task
-def process_event_faces_local(event_id: int):
+def process_event_faces(event_id: int):
     """Processa faces de todas as fotos de um evento usando engine local."""
     from apps.events.models import Event
     from apps.recognition.core.services import LocalFaceIndexingService
@@ -116,7 +57,7 @@ def process_event_faces_local(event_id: int):
     try:
         event = Event.objects.get(pk=event_id)
     except Event.DoesNotExist:
-        logger.warning(f'Event {event_id} não encontrado para processamento facial local')
+        logger.warning(f'Event {event_id} não encontrado para processamento facial')
         return
 
     service = LocalFaceIndexingService(event)
@@ -127,7 +68,7 @@ def process_event_faces_local(event_id: int):
         return
 
     processed, total_faces = service.index_event_photos()
-    logger.info(f'Evento {event_id} (local): {processed} fotos processadas, {total_faces} faces indexadas')
+    logger.info(f'Evento {event_id}: {processed} fotos processadas, {total_faces} faces indexadas')
 
 
 @shared_task
@@ -250,24 +191,13 @@ def cleanup_expired_biometric_data():
 
 @shared_task
 def delete_event_collection(event_id: int):
-    """Deleta collection do Rekognition e embeddings locais quando evento é excluído (administrativo).
+    """Deleta embeddings locais quando evento é excluído (administrativo).
 
     WARNING: This deletes ALL embeddings for the event.
     Use delete_photographer_embeddings for photographer-scoped deletion.
     """
-    from apps.recognition.providers import get_face_provider
     from apps.recognition.core.stores.pgvector import PgVectorStore
     from django.conf import settings
-
-    # Delete AWS collection
-    provider = get_face_provider()
-    collection_id = provider._get_collection_id(event_id)
-
-    try:
-        provider.delete_collection(collection_id)
-        logger.info(f'Collection AWS {collection_id} deletada para evento {event_id}')
-    except Exception as e:
-        logger.exception(f'Erro ao deletar collection AWS {collection_id}')
 
     # Delete local embeddings (administrative - all embeddings for event)
     try:
@@ -318,7 +248,7 @@ def delete_photographer_embeddings(user_id: int, event_id: int):
 
 
 @shared_task
-def reindex_event_faces(event_id: int, use_local: bool = True):
+def reindex_event_faces(event_id: int):
     """Reindexa todas as faces de um evento (útil após mudança de modelo/threshold)."""
     from apps.events.models import Event
     from apps.photos.models import Photo
@@ -351,94 +281,6 @@ def reindex_event_faces(event_id: int, use_local: bool = True):
         logger.warning(f'Could not clear local embeddings: {e}')
 
     # Trigger reindexing
-    if use_local:
-        process_event_faces_local.delay(event_id)
-    else:
-        process_event_faces.delay(event_id)
+    process_event_faces.delay(event_id)
 
-    logger.info(f'Reindexação iniciada para evento {event_id} (local={use_local})')
-
-
-@shared_task
-def benchmark_local_vs_aws(event_id: int, sample_size: int = 10):
-    """Benchmark comparativo entre engine local e AWS Rekognition."""
-    from apps.events.models import Event
-    from apps.photos.models import Photo
-    from apps.recognition.core.services import HybridFaceSearchService
-    from apps.recognition.models import BiometricConsent
-    from django.contrib.auth import get_user_model
-    import random
-
-    User = get_user_model()
-
-    try:
-        event = Event.objects.get(pk=event_id)
-    except Event.DoesNotExist:
-        return {'error': 'Event not found'}
-
-    # Get sample photos with faces
-    photos = list(event.photos.filter(
-        processing_status=Photo.ProcessingStatus.COMPLETED,
-        face_references__isnull=False
-    ).distinct()[:sample_size])
-
-    if not photos:
-        return {'error': 'No photos with faces found'}
-
-    # Get a test user with consent
-    try:
-        user = User.objects.filter(
-            biometric_consents__event=event,
-            biometric_consents__consent_status=BiometricConsent.ConsentStatus.GIVEN
-        ).first()
-
-        if not user:
-            return {'error': 'No user with valid consent'}
-
-        consent = BiometricConsent.objects.get(user=user, event=event)
-    except BiometricConsent.DoesNotExist:
-        return {'error': 'No valid consent'}
-
-    hybrid = HybridFaceSearchService(event)
-    results = []
-
-    for photo in photos:
-        # Use first face reference as "selfie" for testing
-        face_ref = photo.face_references.first()
-        if not face_ref:
-            continue
-
-        # Create synthetic selfie from face crop (in practice, use real selfie)
-        # For benchmark, we'll use the photo itself
-        try:
-            original_file = photo.original_file.open('rb')
-            selfie_bytes = original_file.read()
-            original_file.close()
-
-            # Run both backends
-            comparison = hybrid.compare_backends(user, selfie_bytes, consent)
-            comparison['photo_id'] = photo.pk
-            results.append(comparison)
-
-        except Exception as e:
-            logger.warning(f'Benchmark failed for photo {photo.pk}: {e}')
-
-    # Aggregate results
-    if results:
-        local_matches = sum(r['local']['matches'] for r in results)
-        aws_matches = sum(r['aws']['matches'] for r in results)
-        local_time = sum(r['local']['time_ms'] for r in results if r['local']['time_ms']) / len(results)
-
-        summary = {
-            'total_photos_tested': len(results),
-            'local_total_matches': local_matches,
-            'aws_total_matches': aws_matches,
-            'local_avg_time_ms': local_time,
-            'match_agreement_rate': 0,  # Would need detailed comparison
-            'details': results,
-        }
-    else:
-        summary = {'error': 'No successful comparisons'}
-
-    logger.info(f'Benchmark event {event_id}: {summary}')
-    return summary
+    logger.info(f'Reindexação iniciada para evento {event_id}')

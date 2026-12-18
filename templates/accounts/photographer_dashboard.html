@@ -152,17 +152,42 @@
                                             <!-- Facial Recognition Toggle -->
                                             <form action="{% url 'events:event_facial_toggle' event.pk %}" method="post" class="d-inline" onsubmit="return confirmFacialToggle(this, event)">
                                                 {% csrf_token %}
-                                                <input type="hidden" name="facial_recognition_password" value="31915">
                                                 {% if event.facial_recognition_enabled %}
-                                                    <button type="submit" class="btn btn-outline-warning magnetic" data-magnetic-strength="0.1" title="Desativar reconhecimento facial (senha: 31915)" aria-label="Desativar reconhecimento facial">
+                                                    <button type="submit" class="btn btn-outline-warning magnetic" data-magnetic-strength="0.1" title="Desativar reconhecimento facial" aria-label="Desativar reconhecimento facial">
                                                         <i class="bi bi-face"></i>
                                                     </button>
                                                 {% else %}
-                                                    <button type="submit" class="btn btn-outline-secondary magnetic" data-magnetic-strength="0.1" title="Ativar reconhecimento facial (senha: 31915)" aria-label="Ativar reconhecimento facial">
+                                                    <button type="button" class="btn btn-outline-secondary magnetic" data-magnetic-strength="0.1" title="Ativar reconhecimento facial" aria-label="Ativar reconhecimento facial" data-bs-toggle="modal" data-bs-target="#facialModal{{ event.pk }}">
                                                         <i class="bi bi-face"></i>
                                                     </button>
                                                 {% endif %}
                                             </form>
+
+                                            <!-- Modal for facial recognition activation password -->
+                                            <div class="modal fade" id="facialModal{{ event.pk }}" tabindex="-1" aria-labelledby="facialModalLabel{{ event.pk }}" aria-hidden="true">
+                                                <div class="modal-dialog modal-dialog-centered">
+                                                    <div class="modal-content">
+                                                        <div class="modal-header">
+                                                            <h5 class="modal-title" id="facialModalLabel{{ event.pk }}"><i class="bi bi-face me-2"></i>Ativar Reconhecimento Facial</h5>
+                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                                                        </div>
+                                                        <form action="{% url 'events:event_facial_toggle' event.pk %}" method="post" onsubmit="return confirmFacialToggle(this, event)">
+                                                            {% csrf_token %}
+                                                            <div class="modal-body">
+                                                                <p>Digite a senha de reconhecimento facial para ativar a busca por selfie neste evento:</p>
+                                                                <div class="mb-3">
+                                                                    <label for="facial_password_{{ event.pk }}" class="form-label">Senha</label>
+                                                                    <input type="password" class="form-control" id="facial_password_{{ event.pk }}" name="facial_recognition_password" required autocomplete="new-password">
+                                                                </div>
+                                                            </div>
+                                                            <div class="modal-footer">
+                                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                                <button type="submit" class="btn btn-warning">Ativar</button>
+                                                            </div>
+                                                        </form>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                     </td>
                                 </tr>

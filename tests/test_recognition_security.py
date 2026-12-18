@@ -847,37 +847,35 @@ class TestReferentialIntegrity(TestCase):
         assert not LocalFaceEmbedding.objects.filter(event_id=event.id).exists()
 
 
-class TestAWSProviderUnchanged(TestCase):
-    """Verify AWS Rekognition provider remains default and functional."""
+class TestLocalProviderDefault(TestCase):
+    """Verify local provider is now default and functional."""
 
-    def test_aws_provider_is_default(self):
-        """AWS Rekognition should be the default provider."""
-        from apps.recognition.providers import get_face_provider
-        from django.conf import settings
-
-        # Check default setting
-        assert getattr(settings, 'FACE_PROVIDER', 'aws_rekognition') == 'aws_rekognition'
-
-        # Factory should return AWS provider by default
-        provider = get_face_provider()
-        assert provider.provider_name == 'aws_rekognition'
-
-    def test_local_provider_can_be_selected(self):
-        """Local provider can be selected via setting."""
+    def test_local_provider_is_default(self):
+        """Local provider (rilios_local) should be the default provider."""
         from apps.recognition.providers import get_face_provider
         from django.conf import settings
         from apps.recognition.providers.local_engine import LocalEngineProvider
 
-        # Temporarily change setting
-        original = getattr(settings, 'FACE_PROVIDER', 'aws_rekognition')
-        settings.FACE_PROVIDER = 'rilios_local'
+        # Check default setting
+        assert getattr(settings, 'FACE_PROVIDER', 'rilios_local') == 'rilios_local'
 
-        try:
-            provider = get_face_provider()
-            assert isinstance(provider, LocalEngineProvider)
-            assert provider.provider_name == 'rilios_local'
-        finally:
-            settings.FACE_PROVIDER = original
+        # Factory should return local provider by default
+        provider = get_face_provider()
+        assert isinstance(provider, LocalEngineProvider)
+        assert provider.provider_name == 'rilios_local'
+
+    def test_aws_provider_removed(self):
+        """AWS Rekognition provider should no longer be available."""
+        from apps.recognition.providers import get_face_provider
+        from django.conf import settings
+
+        # AWS provider should not be the default
+        assert getattr(settings, 'FACE_PROVIDER', 'rilios_local') != 'aws_rekognition'
+
+        # Factory should return local provider
+        provider = get_face_provider()
+        assert provider.provider_name == 'rilios_local'
+        assert provider.provider_name != 'aws_rekognition'
 
 
 if __name__ == '__main__':

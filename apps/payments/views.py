@@ -155,31 +155,45 @@ class DownloadPhotoView(LoginRequiredMixin, View):
 
 
 class DownloadExecuteView(View):
-    """Executa download usando token (não requer login, token é o segredo)."""
-    
+    """Executa download usando token single-use (token + autenticação opcional para segurança extra)."""
+
     def get(self, request, token):
         order_item = DownloadService.validate_and_consume_token(token, request)
-        
+
         if not order_item:
             return render(request, 'payments/download_error.html', {
                 'error': 'Link de download inválido, expirado ou já utilizado.',
             }, status=403)
-        
+
+        # Security: Se usuário logado, verificar que é dono do pedido
+        if request.user.is_authenticated and order_item.order.customer_id != request.user.pk:
+            return render(request, 'payments/download_error.html', {
+                'error': 'Você não tem permissão para acessar este download.',
+            }, status=403)
+
+        # Security: Se usuário não logado, verificar token na sessão (guest order)
+        if not request.user.is_authenticated:
+            guest_token = request.session.get('guest_order_token')
+            if not guest_token or order_item.order.guest_token != guest_token:
+                return render(request, 'payments/download_error.html', {
+                    'error': 'Sessão inválida. Acesse o download através do seu pedido.',
+                }, status=403)
+
         # Obter URL assinada do arquivo original
         photo = order_item.photo
         if not photo.original_file:
             return render(request, 'payments/download_error.html', {
                 'error': 'Arquivo original não encontrado.',
             }, status=404)
-        
+
         # URL assinada do S3 (válida por 1 hora)
         signed_url = photo.get_signed_download_url(expiry=3600)
-        
+
         if not signed_url:
             return render(request, 'payments/download_error.html', {
                 'error': 'Erro ao gerar link de download.',
             }, status=500)
-        
+
         # Registrar log de download
         from apps.privacy.models import DownloadLog
         DownloadLog.objects.create(
@@ -189,6 +203,6 @@ class DownloadExecuteView(View):
             ip_address=request.META.get('REMOTE_ADDR'),
             user_agent=request.META.get('HTTP_USER_AGENT', ''),
         )
-        
+
         # Redirecionar para URL assinada
         return redirect(signed_url)

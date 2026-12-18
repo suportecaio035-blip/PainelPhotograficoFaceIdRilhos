@@ -108,7 +108,7 @@ class DeleteAccountView(LoginRequiredMixin, View):
 
 class ExportDataView(LoginRequiredMixin, View):
     """Exportação de dados do usuário (Portabilidade - LGPD Art. 18, V)."""
-    
+
     def get(self, request):
         import json
         from django.core.serializers import serialize
@@ -117,9 +117,29 @@ class ExportDataView(LoginRequiredMixin, View):
         from apps.orders.models import Order, OrderItem
         from apps.payments.models import Payment, DownloadLog
         from apps.recognition.models import BiometricConsent, FaceSearch, FaceMatch
-        
+
         user = request.user
-        
+
+        # Biometric consents - exclude selfie_hash and IP/UA
+        biometric_consents = list(BiometricConsent.objects.filter(user=user).values(
+            'id', 'event_id', 'purpose', 'notice_version', 'consent_status',
+            'consented_at', 'withdrawn_at', 'selfie_stored', 'selfie_deleted_at',
+            'created_at', 'updated_at'
+        ))
+
+        # Face searches - exclude selfie_hash (biometric data)
+        face_searches = list(FaceSearch.objects.filter(user=user).values(
+            'id', 'event_id', 'consent_id', 'status', 'matches_found',
+            'max_similarity', 'similarity_threshold', 'max_faces',
+            'error_message', 'completed_at', 'created_at'
+        ))
+
+        # Face matches - exclude similarity scores (biometric inference)
+        face_matches = list(FaceMatch.objects.filter(search__user=user).values(
+            'id', 'search_id', 'face_reference_id', 'photo_id',
+            'confidence', 'user_feedback', 'feedback_at', 'created_at'
+        ))
+
         data = {
             'user': {
                 'id': user.pk,
@@ -135,9 +155,9 @@ class ExportDataView(LoginRequiredMixin, View):
             'order_items': list(OrderItem.objects.filter(order__customer=user).values()),
             'payments': list(Payment.objects.filter(order__customer=user).values()),
             'downloads': list(DownloadLog.objects.filter(user=user).values()),
-            'biometric_consents': list(BiometricConsent.objects.filter(user=user).values()),
-            'face_searches': list(FaceSearch.objects.filter(user=user).values()),
-            'face_matches': list(FaceMatch.objects.filter(search__user=user).values()),
+            'biometric_consents': biometric_consents,
+            'face_searches': face_searches,
+            'face_matches': face_matches,
         }
         
         response = HttpResponse(

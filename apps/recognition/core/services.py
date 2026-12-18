@@ -1,8 +1,7 @@
 """
 Rilios Face Engine - Django Integration Services
 =================================================
-Services that bridge the core FaceEngine with Django models,
-Celery tasks, and the existing provider abstraction.
+Services for local face recognition using Rilios Face Engine.
 """
 from __future__ import annotations
 
@@ -22,7 +21,7 @@ from apps.photos.models import Photo
 from apps.recognition.models import (
     FaceReference, BiometricConsent, FaceSearch, FaceMatch
 )
-from apps.recognition.providers import get_face_provider, FaceProviderError
+from apps.recognition.providers import get_local_engine_config
 
 from . import FaceEngine, FaceEmbedding, SearchResult
 from .types import QualityMetrics
@@ -51,16 +50,11 @@ class SearchResultWrapper:
 
 
 class LocalFaceIndexingService:
-    """Service for indexing faces using the local Rilios Face Engine.
-
-    Replaces FaceIndexingService for local processing.
-    Integrates with existing FaceReference, Photo, and Event models.
-    """
+    """Service for indexing faces using the local Rilios Face Engine."""
 
     def __init__(self, event: Event, engine: FaceEngine = None):
         self.event = event
         self.engine = engine or self._create_engine()
-        self.provider = get_face_provider()  # Keep for fallback/comparison
 
     def _create_engine(self) -> FaceEngine:
         """Create engine from settings."""
@@ -93,20 +87,7 @@ class LocalFaceIndexingService:
             return False
 
     def index_photo_faces(self, photo: Photo) -> IndexingResult:
-        """
-        Index faces from a photo using local engine.
-
-        Process:
-        1. Load image from storage
-        2. Detect faces (RetinaFace)
-        3. Align faces (ArcFace)
-        4. Extract embeddings (EdgeFace)
-        5. Store in pgvector + create FaceReference records
-        6. Update Photo processing status
-
-        Returns:
-            IndexingResult with created FaceReferences
-        """
+        """Index faces from a photo using local engine."""
         start_time = time.perf_counter()
 
         if photo.processing_status != Photo.ProcessingStatus.QUEUED:
@@ -287,20 +268,7 @@ class LocalFaceSearchService:
         similarity_threshold: float = None,
         max_faces: int = None,
     ) -> SearchResultWrapper:
-        """
-        Search for matching faces using local engine.
-
-        Process:
-        1. Validate consent
-        2. Decode selfie image
-        3. Detect, align, embed selfie
-        4. Search pgvector within event
-        5. Create FaceSearch and FaceMatch records
-        6. Schedule selfie deletion
-
-        Returns:
-            SearchResultWrapper with FaceSearch and matches
-        """
+        """Search for matching faces using local engine."""
         start_time = time.perf_counter()
 
         if similarity_threshold is None:
@@ -432,65 +400,3 @@ class LocalFaceSearchService:
                 local_matches=[],
                 processing_time_ms=(time.perf_counter() - start_time) * 1000,
             )
-
-
-class HybridFaceSearchService:
-    """Hybrid service that can use either local engine or AWS Rekognition.
-
-    Allows gradual migration and fallback.
-    """
-
-    def __init__(self, event: Event):
-        self.event = event
-        self.local_service = LocalFaceSearchService(event)
-        self.aws_service = None  # Lazy init
-
-    def _get_aws_service(self):
-        if self.aws_service is None:
-            from apps.recognition.services import FaceSearchService
-            self.aws_service = FaceSearchService(self.event)
-        return self.aws_service
-
-    def search(
-        self,
-        user,
-        selfie_bytes: bytes,
-        consent: BiometricConsent,
-        use_local: bool = True,
-        **kwargs
-    ) -> SearchResultWrapper:
-        """Search using local or AWS backend."""
-        if use_local:
-            return self.local_service.search(user, selfie_bytes, consent, **kwargs)
-        else:
-            # Use AWS service (returns FaceSearch, need to wrap)
-            aws_result = self._get_aws_service().search(user, selfie_bytes, consent, **kwargs)
-            return SearchResultWrapper(
-                face_search=aws_result,
-                matches=list(aws_result.matches.all()),
-                local_matches=[],
-            )
-
-    def compare_backends(
-        self,
-        user,
-        selfie_bytes: bytes,
-        consent: BiometricConsent,
-        **kwargs
-    ) -> dict:
-        """Run search on both backends and compare results."""
-        local_result = self.local_service.search(user, selfie_bytes, consent, **kwargs)
-        aws_result = self._get_aws_service().search(user, selfie_bytes, consent, **kwargs)
-
-        return {
-            'local': {
-                'matches': local_result.matches_created,
-                'max_similarity': local_result.face_search.max_similarity,
-                'time_ms': local_result.processing_time_ms,
-            },
-            'aws': {
-                'matches': aws_result.matches_found,
-                'max_similarity': aws_result.max_similarity,
-                'time_ms': None,  # Not tracked in AWS service
-            },
-        }

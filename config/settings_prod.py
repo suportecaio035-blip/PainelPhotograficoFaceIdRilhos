@@ -141,25 +141,15 @@ EMAIL_USE_TLS = True
 DEFAULT_FROM_EMAIL = os.environ["DEFAULT_FROM_EMAIL"]
 
 # ==============================================================================
-# AWS REKOGNITION (se usar)
+# RILIOS LOCAL (Local Face Recognition)
 # ==============================================================================
-if os.environ.get("AWS_ACCESS_KEY_ID"):
-    AWS_ACCESS_KEY_ID = os.environ["AWS_ACCESS_KEY_ID"]
-    AWS_SECRET_ACCESS_KEY = os.environ["AWS_SECRET_ACCESS_KEY"]
-    AWS_REKOGNITION_REGION = os.environ.get("AWS_REKOGNITION_REGION", "us-east-1")
-    AWS_REKOGNITION_COLLECTION_PREFIX = os.environ.get("AWS_REKOGNITION_COLLECTION_PREFIX", "ghostwire-event-")
+RILIOS_DETECTOR_PATH = os.environ["RILIOS_DETECTOR_PATH"]
+RILIOS_EMBEDDER_PATH = os.environ["RILIOS_EMBEDDER_PATH"]
+RILIOS_DB_URL = os.environ.get("RILIOS_DB_URL", os.environ["DATABASE_URL"])
+RILIOS_PROVIDERS = os.environ.get("RILIOS_PROVIDERS", "CPUExecutionProvider").split(",")
 
-# ==============================================================================
-# RILIOS LOCAL (se usar)
-# ==============================================================================
-if os.environ.get("RILIOS_DETECTOR_PATH"):
-    RILIOS_DETECTOR_PATH = os.environ["RILIOS_DETECTOR_PATH"]
-    RILIOS_EMBEDDER_PATH = os.environ["RILIOS_EMBEDDER_PATH"]
-    RILIOS_DB_URL = os.environ.get("RILIOS_DB_URL", os.environ["DATABASE_URL"])
-    RILIOS_PROVIDERS = os.environ.get("RILIOS_PROVIDERS", "CPUExecutionProvider").split(",")
-
-# Face provider selection
-FACE_PROVIDER = os.environ.get("FACE_PROVIDER", "aws_rekognition")
+# Face provider selection: only local provider supported
+FACE_PROVIDER = os.environ.get("FACE_PROVIDER", "rilhos_local")
 
 # ==============================================================================
 # LOGGING - Produção

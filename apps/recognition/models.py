@@ -11,15 +11,15 @@ from django.utils.translation import gettext_lazy as _
 
 
 class FaceReference(models.Model):
-    """Referência de rosto indexado no serviço facial (Amazon Rekognition)."""
-    
+    """Referência de rosto indexado no serviço facial (Rilhos Face Engine)."""
+
     class ProcessingStatus(models.TextChoices):
         PENDING = 'pending', _('Pendente')
         INDEXING = 'indexing', _('Indexando')
         INDEXED = 'indexed', _('Indexado')
         FAILED = 'failed', _('Falhou')
         DELETED = 'deleted', _('Deletado')
-    
+
     photo = models.ForeignKey(
         'photos.Photo',
         on_delete=models.CASCADE,
@@ -32,10 +32,10 @@ class FaceReference(models.Model):
         related_name='face_references',
         verbose_name=_('evento'),
     )
-    
-    # Identificador do provedor (Rekognition FaceId)
+
+    # Identificador do provedor (local face ID)
     provider_face_id = models.CharField(_('ID do provedor'), max_length=100, unique=True)
-    provider = models.CharField(_('provedor'), max_length=50, default='aws_rekognition')
+    provider = models.CharField(_('provedor'), max_length=50, default='rilhos_local')
     
     # Metadados da detecção
     bounding_box = models.JSONField(_('bounding box'), default=dict)  # {left, top, width, height}

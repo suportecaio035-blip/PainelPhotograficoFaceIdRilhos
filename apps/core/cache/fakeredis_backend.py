@@ -22,7 +22,11 @@ class FakeRedisCache(BaseCache):
     def add(self, key, value, timeout=300, version=None):
         """Add a value to the cache only if the key doesn't exist."""
         key = self.make_key(key, version=version)
-        result = self._fake_redis.set(key, value, nx=True, ex=timeout)
+        # fakeredis doesn't support nx parameter, use SETNX + EXPIRE
+        result = self._fake_redis.setnx(key, value)
+        if result:
+            if timeout:
+                self._fake_redis.expire(key, timeout)
         return result
 
     def get(self, key, default=None, version=None):

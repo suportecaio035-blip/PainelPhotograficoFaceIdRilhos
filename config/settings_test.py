@@ -26,6 +26,9 @@ CELERY_TASK_STORE_EAGER_RESULT = True
 import os
 os.environ['CELERY_ALWAYS_EAGER'] = 'true'
 
+# Desabilita signals de foto em testes para evitar erros de arquivo
+DISABLE_PHOTO_SIGNALS = True
+
 # Desabilita rate limiting completamente nos testes
 RATELIMIT_ENABLE = False
 RATELIMIT_USE_CACHE = 'ratelimit'

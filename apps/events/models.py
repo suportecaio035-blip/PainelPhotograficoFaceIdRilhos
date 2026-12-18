@@ -4,6 +4,8 @@ GhostWire Photo - Events Models
 Evento fotográfico com gestão de status e fotógrafo responsável.
 """
 import hashlib
+import secrets
+import string
 from django.conf import settings
 from django.db import models
 from django.urls import reverse
@@ -136,8 +138,11 @@ class Event(models.Model):
         self.processing_completed_at = timezone.now()
         self.save(update_fields=['processing_status', 'processing_completed_at', 'updated_at'])
 
-    # Default password for facial recognition toggle (only the photographer knows this)
-    DEFAULT_FACIAL_PASSWORD = '31915'
+    @staticmethod
+    def generate_facial_password(length=12):
+        """Gera senha aleatória segura para reconhecimento facial."""
+        alphabet = string.ascii_letters + string.digits
+        return ''.join(secrets.choice(alphabet) for _ in range(length))
 
     def set_facial_recognition_password(self, password):
         """Define a senha para ativar/desativar reconhecimento facial (hash SHA-256)."""
@@ -147,10 +152,13 @@ class Event(models.Model):
             self.facial_recognition_password_hash = ''
 
     def ensure_facial_password(self):
-        """Garante que existe uma senha padrão se não houver nenhuma."""
+        """Garante que existe uma senha segura se não houver nenhuma."""
         if not self.facial_recognition_password_hash:
-            self.set_facial_recognition_password(self.DEFAULT_FACIAL_PASSWORD)
+            password = self.generate_facial_password()
+            self.set_facial_recognition_password(password)
             self.save(update_fields=['facial_recognition_password_hash', 'updated_at'])
+            return password
+        return None
 
     def check_facial_recognition_password(self, password):
         """Verifica se a senha está correta."""
